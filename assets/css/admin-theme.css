@@ -1,0 +1,647 @@
+/* مظهرا لوحة التحكم: داكن (html.glass — admin-glass*.css) وفاتح (html.white — هذا الملف).
+   الألوان من متغيّر --ac (اللون الأساسي) يضبطه AdminTheme من إعدادات كل مظهر. */
+
+/* ── مفتاح التبديل في شريط اللوحة العلوي (للمظهرين) ── */
+.theme-sw{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(128,140,150,.35);background:rgba(128,140,150,.12);vertical-align:middle}
+.theme-sw button{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .75rem;border-radius:999px;background:transparent;color:inherit;font-size:.8rem;font-weight:800;opacity:.75;border:0;cursor:pointer;transition:background .15s,opacity .15s,transform .15s}
+.theme-sw button svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.theme-sw button:hover{opacity:1;transform:translateY(-1px)}
+.theme-sw button.on{opacity:1;color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--ac,#059669) 85%,#fff),color-mix(in srgb,var(--ac,#059669) 85%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.18)}
+html.glass .theme-sw{color:#e8f5ee}
+html.glass .theme-sw button.on{color:#06210f;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05)),var(--g-mint)}
+
+/* ── بطاقة «مظهر لوحة التحكم» في صفحة المظهر ── */
+.atm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;margin-top:.8rem}
+.atm-card{border:1.5px solid rgba(128,140,150,.35);border-radius:16px;padding:1rem;display:flex;flex-direction:column;gap:.7rem;background:rgba(128,140,150,.06)}
+.atm-card.on{border-color:var(--ac,#059669);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac,#059669) 20%,transparent)}
+.atm-h{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.atm-h b{font-size:1.05rem}
+.atm-badge{font-size:.72rem;font-weight:800;padding:.15rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--ac,#059669) 18%,transparent);color:var(--ac,#059669);border:1px solid color-mix(in srgb,var(--ac,#059669) 45%,transparent)}
+.atm-pv{height:96px;border-radius:12px;display:grid;grid-template-columns:34px 1fr;gap:6px;padding:8px;border:1px solid rgba(128,140,150,.3)}
+.atm-pv i{display:block;border-radius:8px}
+.atm-pv .s{background:var(--pv-s)}.atm-pv .m{display:grid;grid-template-rows:14px 1fr 1fr;gap:6px}
+.atm-pv .m i{background:var(--pv-c)}.atm-pv .m i.t{background:var(--pv-a);opacity:.9;width:46%}
+.atm-pv.d{background:#05100b;--pv-s:rgba(134,240,106,.14);--pv-c:rgba(255,255,255,.08);--pv-a:var(--pv-ac)}
+.atm-pv.w{background:#f3f5f8;--pv-s:#fff;--pv-c:#fff;--pv-a:var(--pv-ac)}
+.atm-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.atm-row label{font-size:.8rem;font-weight:800;min-width:96px;opacity:.85}
+.atm-sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:0 0 0 1px rgba(128,140,150,.5)}
+.atm-sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--ac,#059669)}
+.atm-card input[type=color]{width:34px;height:28px;padding:0;margin:0;border:1px solid rgba(128,140,150,.5);border-radius:8px;background:none}
+.atm-card select{width:auto;margin:0;min-width:130px}
+.atm-act{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}
+
+/* ══════════ المظهر الفاتح (white) ══════════ */
+html.white{--ac:#059669;--green:color-mix(in srgb,var(--ac) 40%,#0a2e1a);--gold:var(--ac);--gold2:color-mix(in srgb,var(--ac) 45%,#fff);--bg:#f3f5f8;--line:#e4e8ee;--blue:#2563eb;--red:#dc2626;color-scheme:light}
+html.white body{background:#f3f5f8;color:#0f172a}
+html.white .login,html.white .card,html.white .side-nav,html.white .stat div,html.white .modal{background:#fff;border:1px solid #e6eaf0;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.05)}
+html.white .card,html.white .side-nav{border-radius:18px}
+html.white .top{background:#fff;border:1px solid #e6eaf0;border-radius:18px;padding:.7rem 1rem;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.05)}
+html.white .top h1,html.white .card h2,html.white .card h3,html.white .section-title,html.white .stat b{color:#0f172a}
+html.white .section-title{border-bottom:2px solid color-mix(in srgb,var(--ac) 35%,#fff)}
+html.white .hint,html.white .stat span,html.white .side-nav-intro p,html.white .nav-txt small{color:#0b0f14}
+html.white .side-nav-intro b{color:#0f172a}
+html.white .side-nav-intro{border-bottom-color:#e6eaf0}
+/* القائمة الجانبية */
+html.white .nav-btn{color:#1e293b}
+html.white .nav-btn:hover{background:#f1f5f9;border-color:#e2e8f0}
+html.white .nav-btn.on{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 92%,#fff),color-mix(in srgb,var(--ac) 80%,#000));color:#fff;box-shadow:0 8px 18px color-mix(in srgb,var(--ac) 30%,transparent)}
+html.white .nav-btn.on .nav-txt small{color:rgba(255,255,255,.85)}
+html.white .nav-ic{background:#eef2f7;color:var(--green)}
+html.white .nav-btn.on .nav-ic{background:rgba(255,255,255,.2);color:#fff}
+html.white .nav-groups .ng{background:#f8fafc;border:1.5px solid #e2e8f0;color:#0b0f14}
+html.white .nav-groups .ng:hover{background:#f1f5f9}
+html.white .nav-groups .ng.on{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 92%,#fff),color-mix(in srgb,var(--ac) 80%,#000));border-color:var(--ac);color:#fff}
+/* الأزرار: زجاج ملوّن منتفخ بنص أبيض */
+html.white .btn,html.white .small,html.white .top button.logout{color:#fff;border:1px solid rgba(255,255,255,.35);background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),color-mix(in srgb,var(--ac) 88%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 5px rgba(0,0,0,.16),0 3px 8px rgba(15,23,42,.14);text-shadow:0 1px 1px rgba(0,0,0,.18);transition:transform .15s,filter .15s}
+html.white .small.gold{background:linear-gradient(180deg,#fbbf5a,#e08a12)}
+html.white .small.blue{background:linear-gradient(180deg,#5b8def,#2457c9)}
+html.white .small.gray{background:linear-gradient(180deg,#94a3b8,#64748b)}
+html.white .small.warn,html.white .top button.logout{background:linear-gradient(180deg,#f06b6b,#cf2d2d)}
+html.white .btn:hover,html.white .small:hover,html.white .top button.logout:hover{transform:translateY(-2px);filter:brightness(1.05)}
+html.white .btn:active,html.white .small:active{transform:translateY(0)}
+/* الحقول */
+html.white input,html.white select,html.white textarea{background:#fff;border-color:#dbe1ea;color:#0f172a}
+html.white input:focus,html.white select:focus,html.white textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+html.white input::placeholder,html.white textarea::placeholder{color:#94a3b8}
+/* الجداول والشارات */
+html.white td{border-bottom-color:#eef1f5}
+html.white .rt th{color:#0b0f14}
+html.white .pill{border:1px solid rgba(15,23,42,.06)}
+/* خانات الاختيار */
+html.white input[type=checkbox],html.white input[type=radio]{accent-color:var(--ac)}
+/* الإشعارات */
+html.white #toast2{background:#0f172a;color:#fff}
+/* شريط التمرير */
+html.white ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ac) 55%,#fff);border-radius:6px}
+/* بطاقات إعدادات المظهر داخل المظهر الفاتح */
+html.white .atm-card{background:#f8fafc;border-color:#dbe1ea}
+html.white .atm-card.on{background:#fff}
+html.white .theme-sw{border-color:#dbe1ea;background:#f1f5f9;color:#0b0f14}
+
+/* ── وحدات صُمّمت بنص أبيض للمظهر الداكن: نعيد ألوانها في المظهر الفاتح ── */
+html.white :is(#ahome,#op-bar,#sm,#bulk-products-app,#rt,#pm,#seo-content,#customers-app,#ai-insights) :is(h1,h2,h3,h4,p,span,small,b,strong,label,div,td,th,li,i,em){color:#1e293b}
+html.white :is(#ahome,#op-bar,#sm,#bulk-products-app,#rt,#pm,#seo-content,#customers-app,#ai-insights) :is(h1,h2,h3,h4){color:#0f172a}
+html.white :is(#ahome,#sm,#bulk-products-app,#rt,#pm,#seo-content,#customers-app) :is(.cc-muted,.rt-note,.pm-note,.seo-note,.sm-s,.bp-count,small){color:#0b0f14}
+html.white :is(#ahome,#op-bar,#sm,#bulk-products-app,#rt,#pm,#seo-content,#customers-app) button{color:#fff;border:1px solid rgba(255,255,255,.35);background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),color-mix(in srgb,var(--ac) 88%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 5px rgba(0,0,0,.16),0 3px 8px rgba(15,23,42,.14);text-shadow:0 1px 1px rgba(0,0,0,.18);transition:transform .15s,filter .15s}
+html.white :is(#ahome,#op-bar,#sm,#bulk-products-app,#rt,#pm,#seo-content,#customers-app) button:hover{transform:translateY(-2px);filter:brightness(1.05)}
+html.white :is(#ahome,#op-bar,#sm,#bulk-products-app,#rt,#pm,#seo-content,#customers-app) button:not(.on):not(.primary):not(.gh):not(.ah-btn){background:linear-gradient(180deg,#94a3b8,#64748b)}
+html.white :is(#ahome,#op-bar,#sm,#bulk-products-app,#rt,#pm,#seo-content,#customers-app) button :is(span,b,i,svg,small,div){color:#fff}
+html.white :is(#ahome,#sm,#bulk-products-app,#rt,#pm,#seo-content,#customers-app,#op-bar) :is(.card,.sm-c,.cc-card,.bp-card,.rt-card,.pm-card,.seo-card,.ah-card,[class*="-card"]){background:#fff;border:1px solid #e6eaf0;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+html.white :is(#ahome,#op-bar,#sm,#bulk-products-app,#rt,#pm,#seo-content,#customers-app) button:is(.on,.primary,.gh,.ah-btn,[class*="primary"]){background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),color-mix(in srgb,var(--ac) 88%,#000))!important;color:#fff!important}
+html.white :is(#bulk-products-app,#rt,#pm,#seo-content,#customers-app,#ahome) th{color:#0b0f14;background:transparent}
+html.white #ahome .kpi .v{color:#0f172a}
+html.white #ahome .kpi .lb,html.white #ahome .kpi .d.eq,html.white #ahome .kpi .d span{color:#0b0f14}
+html.white #ahome .kpi .d.up{color:#059669}html.white #ahome .kpi .d.dn{color:#dc2626}
+html.white #ahome .at button{background:#f8fafc!important;color:#1e293b!important;border:1px solid #e6eaf0;box-shadow:none;text-shadow:none;transform:none}
+html.white #ahome .at button:hover{background:#f1f5f9!important}
+html.white #ahome .at button *{color:inherit!important}html.white #ahome .at button b{color:var(--ac)!important}
+
+/* ── مفتاح التنقل بين المواقع (أعلى اللوحة) ── */
+.ssw{position:relative;display:inline-block}
+.ssw .ssw-b{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ssw-m{position:absolute;top:calc(100% + 6px);inset-inline-start:0;min-width:270px;z-index:300;padding:.4rem;border-radius:14px;border:1px solid rgba(128,140,150,.4);background:rgba(9,24,18,.985);color:#e8f5ee;box-shadow:0 14px 36px rgba(0,0,0,.4);display:grid;gap:2px}
+.ssw-m[hidden]{display:none}
+.ssw-i{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:start;padding:.5rem .7rem;border-radius:10px;background:transparent;color:inherit;font-weight:800;font-size:.86rem;border:0;cursor:pointer;width:100%}
+.ssw-i small{font-weight:600;font-size:.7rem;opacity:.65}
+.ssw-i:hover{background:rgba(255,255,255,.1)}
+.ssw-i.on{cursor:default;background:rgba(134,240,106,.12)}
+.ssw-i.add{color:var(--g-mint,#e2fe17);border-top:1px solid rgba(255,255,255,.12);border-radius:0 0 10px 10px;margin-top:2px}
+html.white .ssw-m{background:#fff;color:#0f172a;border-color:#e2e8f0;box-shadow:0 14px 36px rgba(15,23,42,.18)}
+html.white .ssw-i:hover{background:#f1f5f9}
+html.white .ssw-i.on{background:color-mix(in srgb,var(--ac) 12%,#fff)}
+html.white .ssw-i.add{color:var(--green);border-top-color:#e2e8f0}
+
+/* ── المظهر الفاتح: تباين أوضح بين البطاقات والخلفية (رمادي خفيف للصفحة، أبيض للبطاقات، وسطوح داخلية رمادية فاتحة) ── */
+html.white{--bg:#e3e7ed;--line:#d2d9e3}
+html.white body{background:#e3e7ed}
+html.white .login,html.white .card,html.white .side-nav,html.white .stat div,html.white .modal,html.white .top{border-color:#d2d9e3;box-shadow:0 1px 2px rgba(15,23,42,.07),0 10px 26px rgba(15,23,42,.10)}
+html.white .card .card,html.white .card .ap-sec,html.white .ap-sec,html.white .tl-c,html.white .atm-card,html.white .nav-groups .ng{background:#f3f5f9;border-color:#dce2ea}
+html.white .atm-card.on{background:#fff}
+html.white .nav-ic{background:#e8ecf2}
+html.white .nav-btn:hover{background:#eef1f6;border-color:#dce2ea}
+html.white input,html.white select,html.white textarea{border-color:#cdd5e0}
+html.white .atm-pv.w{background:#e3e7ed}
+html.white th{background:#eef1f6}
+html.white tbody tr:nth-child(even) td{background:#f7f9fb}
+html.white .hint{color:#5b6677}
+
+/* أكورديون المجموعات في الشريط الجانبي (كل العروض): رأس لكل مجموعة (#nav-groups مستنسخة)، وأقسام المجموعة المفتوحة تحته مباشرة (ترتيب flex بالـorder) */
+#app .side-nav>.nav-gh{display:flex!important;align-items:center;gap:.7rem;width:100%;min-height:48px;padding:.55rem .8rem;border-radius:14px;font-weight:800;text-align:start;background:rgba(128,128,128,.14);color:inherit;border:1px solid rgba(128,128,128,.25);margin-top:.3rem}
+#app .side-nav>.nav-gh.rl-hid{display:none!important}
+#app .side-nav>.nav-gh .ng-ic{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;flex:none}
+#app .side-nav>.nav-gh b{font-size:.98rem}
+#app .side-nav>.nav-gh svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#app .side-nav>.nav-gh::after{content:"";margin-inline-start:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+#app .side-nav>.nav-gh.on::after{transform:rotate(225deg)}
+html:is(.glass,.white) body #app .side-nav>.nav-gh.on:not(#_){background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important;border-color:transparent!important;box-shadow:none!important}
+/* «الرئيسية» (لوحة التحكم) تُنزع من المجموعة العامة في الدرج وتُوضع أعلاه؛ المجموعة العامة (الإعدادات) آخر المجموعات */
+#app .side-nav>.nav-btn[onclick*="'home'"]:not(.nav-home){display:none!important}
+#app .side-nav>.nav-btn.nav-home{order:-1;display:flex!important;margin-inline-start:0;margin-top:.3rem}
+#app .side-nav>.nav-btn.nav-home.rl-hid{display:none!important}
+#app .side-nav.acc-closed>.nav-btn.nav-home{display:flex!important}
+#app .side-nav>.nav-q{order:-2}
+#app .side-nav>.side-nav-intro{order:-1}
+#app .side-nav>.nav-gh[data-g="gen"]{order:50}#app .side-nav>.nav-gh[data-g="products"]{order:10}#app .side-nav>.nav-gh[data-g="shop"]{order:20}#app .side-nav>.nav-gh[data-g="look"]{order:30}#app .side-nav>.nav-gh[data-g="apps"]{order:40}
+#app .side-nav>.nav-btn[data-grp="gen"]{order:51}#app .side-nav>.nav-btn[data-grp="products"]{order:11}#app .side-nav>.nav-btn[data-grp="shop"],#app .side-nav>.nav-sec{order:21}#app .side-nav>.nav-btn[data-grp="look"]{order:31}#app .side-nav>.nav-btn[data-grp="apps"]{order:41}
+#app .side-nav.acc-closed>.nav-btn,#app .side-nav.acc-closed>.nav-sec{display:none!important}
+#app .side-nav>.nav-btn{margin-inline-start:.5rem}
+#app .nav-groups{display:none!important}      /* صف تبويبات المجموعات القديم: حلّت محلّه رؤوس الأكورديون داخل الشريط الجانبي */
+
+/* ── الهاتف (v1.89.924، على نمط WeCan): شريط علوي واحد [☰ · أليسوم · بحث · رصيد · اسألني · الصورة]؛ القائمة الجانبية ومجموعاتها درج يُفتح بـ☰؛
+   والإعدادات القديمة للشريط (زيارة الموقع، المظهر، تحديث، مسح الكاش، خروج، الزوار) تُفتح من صورة الحساب داخل الشريط نفسه ── */
+#app .top>#top-more,#app .top>#top-menu,#app .top>#top-search,#app .top>#top-acct,#nav-bg{display:none!important}
+#app .side-nav>#nav-hd{display:none!important}
+#acct-dr{display:none!important}
+@media (max-width:760px){
+  #app .top{display:flex!important;flex-wrap:wrap;gap:4px;align-items:center;padding:8px 8px!important;position:sticky;top:0;z-index:40;border-radius:16px}
+  html.glass #app .top{background:#0b1210!important;backdrop-filter:none!important}
+  html.white #app .top{background:#fff!important}
+  #app .top>*{min-width:0;margin:0!important;box-sizing:border-box}
+  #app .top>h1{order:2;flex:1 1 0!important;font-size:0!important;line-height:1;white-space:nowrap;overflow:hidden;text-align:start;min-width:0!important}      /* !important لتتغلّب على «#app .top>*{flex:0 0 auto!important}» في admin.html */
+  #app .top>h1{display:block!important}      /* قاعدة «.top h1{display:none}» في admin.html كانت تُخفيه فيضيع الفاصل المرن ويلتصق الجميع باليمين والصورة بجانب الأزرار؛ بظهوره تذهب الصورة لأقصى اليسار */
+  #app .top>h1::before{content:""}      /* الشريط: ☰ ثم تنبيهات وبحث فقط — اسم المتجر في رأس القائمة */
+  #app .top>#top-menu,#app .top>#top-search,#app .top>#bell-btn{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:0;border-radius:13px;line-height:1}
+  #app .top>#top-menu{order:1}
+  #app .top>#top-search{order:3}
+  #app .top>#bell-btn{order:4;position:relative;flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:0;border-radius:13px;font-size:0;gap:0}
+  #app .top>#bell-btn svg{margin:0;vertical-align:0!important}
+  #app .top>#bell-btn #bell-n{font-size:.68rem}
+  /* بقية أزرار الشريط (رصيد، اسألني، الخدمة الذكية، اللغة، الحساب، تحديث) تنتقل إلى ذيل القائمة #nav-ft */
+  #app .top>#cr-top,#app .top>#ah-btn,#app .top>#ais-top,#app .top>#top-lang,#app .top>#top-more,#app .top>#top-acct,#app .top>#upd-btn,#app .top>#top-lang:not(#_){display:none!important}
+  #app .top>#pending-badge{order:8}
+  #app .top>#pending-badge:empty{display:none}
+  #app .top>#sec-title{order:9;flex:1 1 100%;text-align:start;font-size:.82rem;opacity:.8}
+  #app .top>#sec-title:empty{display:none}
+  #app .top>#store-sw,#app .top>button[onclick*="previewHomeBuilder"]{display:none!important}
+  /* الإعدادات القديمة: تظهر من صورة الحساب فقط */
+  #app .top>button[onclick*="SitePreview"],#app .top>#theme-sw,#app .top>#au-btn,#app .top>#au-cc,#app .top>.logout,#app .top>#live-now{display:none!important}
+  #app .top.more-open>#top-acct{order:10;display:flex!important;flex:1 1 100%;align-items:center;gap:.6rem;padding:.2rem .1rem .5rem;font-weight:800;border-bottom:1px solid rgba(128,128,128,.25)}
+  #app .top.more-open>#top-acct i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:rgba(128,128,128,.22)}
+  #app .top.more-open>button[onclick*="SitePreview"]{order:11;display:inline-flex!important;flex:1 1 100%;min-height:48px;align-items:center;justify-content:flex-start;gap:.4rem;font-size:.9rem;white-space:nowrap}
+  #app .top.more-open>#theme-sw{order:12;display:flex!important;flex:1 1 100%;width:100%}
+  #app .top.more-open>#theme-sw button{flex:1;justify-content:center}
+  #app .top.more-open>#live-now{order:13;display:inline-flex!important;flex:1 1 100%;justify-content:center}
+  #app .top.more-open>#au-btn,#app .top.more-open>#au-cc,#app .top.more-open>.logout{display:inline-flex!important;align-items:center;justify-content:center;gap:.4rem;flex:1 1 100%;min-height:48px;font-size:.95rem;padding:.5rem .9rem;white-space:nowrap;justify-content:flex-start!important}
+  #app .top.more-open>#au-btn{order:14}
+  #app .top.more-open>#au-cc{order:15}
+  #app .top.more-open>.logout{order:16;flex-basis:100%}
+  /* الدرج الجانبي: مجموعات الأقسام وقائمتها يخرجان من تدفق الصفحة ويُفتحان بـ☰ (أسطح عائمة بخلفية معتمة) */
+  #app .nav-groups,#app .side-nav{position:fixed!important;right:0;width:max-content!important;min-width:190px!important;max-width:84vw!important;z-index:1001;border-radius:0!important;margin:0!important;transform:translateX(110%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;backdrop-filter:none!important;box-shadow:-10px 0 40px rgba(0,0,0,.45)!important}
+  #app .side-nav{top:0;bottom:0;height:auto!important;max-height:none!important;overflow-y:auto!important;padding:.7rem!important;align-self:auto}
+  body.nav-open #app .nav-groups,body.nav-open #app .side-nav{transform:none;visibility:visible;transition:transform .22s ease}
+  html.glass #app .nav-groups,html.glass #app .side-nav{background:#0b1210!important;border:0!important;border-inline-start:1px solid rgba(255,255,255,.14)!important}
+  html.white #app .nav-groups,html.white #app .side-nav{background:#fff!important;border:0!important}
+  html{overscroll-behavior-y:none}      /* يعطّل «اسحب للتحديث» في المتصفح (كما WeCan) مع بقاء التمرير صعوداً ونزولاً؛ على html وحده لا body */
+  body{overflow-x:clip!important;overflow-y:visible!important}      /* hidden على body يجعله حاوية تمرير فيكسر position:sticky للشريط العلوي */
+  /* رأس الدرج (على نمط قائمة الإعدادات): حرف الحساب واسمه وزر × للإغلاق */
+  #app .side-nav>#nav-hd{display:flex!important;order:-5;align-items:center;gap:.7rem;padding:.2rem .1rem .7rem;margin-bottom:.3rem;font-weight:800;border-bottom:1px solid rgba(128,128,128,.25)}
+  #app .side-nav>#nav-hd i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:rgba(128,128,128,.22);flex:none}
+  #app .side-nav>#nav-hd span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #app .side-nav>#nav-hd #nav-x{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%}
+  #app .side-nav>.nav-q{order:-4}
+  #app .side-nav>.nav-q{width:0;min-width:100%;box-sizing:border-box}      /* لا يوسّع البحث الدرج: العرض = أطول عنوان */
+  #app .side-nav>.nav-q input{min-width:0;width:100%}
+  #app .side-nav>#nav-hd{width:0;min-width:100%;box-sizing:border-box}
+  /* قائمة الحساب كدرج جانبي من اليسار */
+  #acct-dr{display:flex!important;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:max-content;min-width:235px;max-width:84vw;z-index:1001;padding:.8rem;overflow-y:auto;transform:translateX(-110%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;box-shadow:10px 0 40px rgba(0,0,0,.45)}
+  body.acct-open #acct-dr{transform:none;visibility:visible;transition:transform .22s ease}
+  html.glass #acct-dr{background:#0b1210;color:#f4f9fc;border-inline-end:1px solid rgba(255,255,255,.14)}
+  html.white #acct-dr{background:#fff;color:#0f172a}
+  #acct-dr .acc-hd{display:flex;align-items:center;gap:.7rem;padding:.2rem .1rem .8rem;margin-bottom:.5rem;font-weight:800;border-bottom:1px solid rgba(128,128,128,.25)}
+  #acct-dr .acc-hd i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:rgba(128,128,128,.22);flex:none}
+  #acct-dr .acc-hd{width:0;min-width:100%;box-sizing:border-box}
+  #acct-dr .acc-hd span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #acct-dr #acct-x{display:inline-flex;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%}
+  #acct-dr .acc-list{display:flex;flex-direction:column;gap:.5rem}
+  #acct-dr .acc-row{width:100%;min-height:50px;display:flex;align-items:center;justify-content:flex-start;padding:.55rem .95rem;font-size:.95rem;white-space:nowrap}
+  #acct-dr .acc-lt{margin-top:auto;padding-top:1rem;font-size:.75rem;opacity:.65;line-height:1.7;width:0;min-width:100%;box-sizing:border-box}      /* سطر الزمن لا يوسّع الشريط */
+  #acct-dr .acc-seg{display:flex;gap:.5rem}
+  #acct-dr .acc-seg button{flex:1;min-height:46px;justify-content:center}
+  body.acct-open{overflow:hidden!important}
+  body.acct-open #nav-bg{display:block!important;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55)}
+  body.nav-open{overflow:hidden!important}
+  body.nav-open #nav-bg{display:block!important;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55)}
+}
+
+/* ── محرّر رسالة إعادة الشراء: شرائح العناصر التلقائية غير القابلة للتعديل ── */
+.rp-ed{min-height:150px;max-height:340px;overflow:auto;padding:.6rem .8rem;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.16);white-space:pre-wrap;word-break:break-word;line-height:1.9;outline:none}
+.rp-ed:focus{border-color:var(--g-mint,#e2fe17);box-shadow:0 0 0 3px rgba(134,240,106,.15)}
+.rp-tok{display:inline-block;padding:0 .5rem;margin:0 .1rem;border-radius:8px;background:rgba(134,239,172,.16);border:1px solid rgba(134,239,172,.5);color:var(--g-mint,#16a34a);font-weight:800;font-size:.88em;direction:ltr;cursor:default}
+.rp-prev{margin-top:.4rem;padding:.6rem .8rem;border-radius:12px;border:1px dashed rgba(255,255,255,.25);white-space:pre-wrap;line-height:1.8;font-size:.9rem;max-height:260px;overflow:auto}
+html.white .rp-ed{background:#fff;border-color:#cdd5e0;color:#0f172a}
+html.white .rp-tok{background:#e8f8ee;border-color:#86d39e;color:#15803d}
+html.white .rp-prev{border-color:#cdd5e0;background:#f7f9fb}
+
+/* ── زر الاتصال الهاتفي: يظهر في الهاتف فقط (يُحذف من المكتب والتابلت) ── */
+.call-lnk{display:none!important}
+@media (max-width:767px){.call-lnk{display:inline!important;font-size:1.05rem}}
+
+/* ── معاينة الطلب + شارة الحظر القابلة للتبديل ── */
+#ord-prev-b .kv td{padding:.32rem .2rem;border-bottom:1px dashed rgba(255,255,255,.12);font-size:.88rem;word-break:break-word}
+html.white #ord-prev-b .kv td{border-bottom-color:#dde3ec}
+.bl-tg{font-size:.72rem}
+
+/* ── الهاتف: أزرار منتظمة في الطلبات وكل صفحات الإعدادات ── */
+@media (max-width:760px){
+  .orders-compact{font-size:.8rem}
+  .orders-compact .act-sel{width:auto;max-width:150px;min-height:38px;font-size:.84rem}
+  .orders-compact td.nw .small,.orders-compact td .small{min-height:38px;min-width:42px;font-size:.95rem}
+  .orders-compact td.nm{max-width:none}
+  .action-bar,.card .row-btns,.card>.row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .action-bar>button,.action-bar>a,.card .row-btns>button{width:100%;min-height:44px;margin:0!important;display:inline-flex;align-items:center;justify-content:center;gap:.35rem;font-size:.88rem;padding:.4rem .5rem;white-space:normal;line-height:1.25}
+  .action-bar>button:only-child,.action-bar>button:last-child:nth-child(odd){grid-column:1/-1}
+  .tab>.card button.small,.tab .card .btns button{min-height:42px}
+  .ord-prev-act{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* ── الهاتف: جدول الطلبات بطاقات + شريط البحث والأزرار شبكة منتظمة ── */
+@media (max-width:760px){
+  .search-bar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+  .search-bar>input,.search-bar>select,.search-bar>.date-field{grid-column:1/-1;width:100%;min-width:0;margin:0!important}
+  .search-bar>.date-field{display:flex;align-items:center;gap:.5rem;white-space:normal}
+  .search-bar>.date-field input{flex:1;min-width:0}
+  .search-bar>button{width:100%;min-height:44px;margin:0!important;display:inline-flex;align-items:center;justify-content:center;text-align:center;font-size:.86rem;padding:.4rem .5rem;white-space:normal;line-height:1.25}
+  .rtw{padding:.5rem!important}
+}
+.ord-prev-act a.small{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:44px;padding:.4rem .9rem;border-radius:12px;cursor:pointer;font-weight:800;color:#fff}
+
+/* ── الطلبات: صف مضغوط بسطر واحد على الشاشات الكبيرة + زر إغلاق المعاينة ── */
+.orders-compact td.nm{max-width:210px}.orders-compact td.c-items{max-width:260px}
+.orders-compact .o-wil{color:#8a8f8c;font-weight:600}
+.o-sd{color:var(--red);font-weight:900;letter-spacing:.03em}
+.o-src{display:inline-block;padding:.05rem .45rem;border-radius:99px;font-size:.68rem;font-weight:800;line-height:1.5;vertical-align:middle;white-space:nowrap;border:1px solid transparent}
+.o-src.man{background:rgba(var(--g-amber-rgb,180,83,9),.18);color:var(--g-amber,#b45309);border-color:rgba(var(--g-amber-rgb,180,83,9),.4)}
+.o-src.web{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue);border-color:color-mix(in srgb,var(--blue) 38%,transparent)}
+.o-src.sd{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red);border-color:color-mix(in srgb,var(--red) 38%,transparent);letter-spacing:.03em}
+.orders-compact td.o-btns{white-space:nowrap}.orders-compact td.o-btns .small{padding:.28rem .6rem;margin:0 .1rem}
+.orders-compact .ord-sent{font-weight:800}
+.ord-x{position:absolute;top:.7rem;inset-inline-end:.8rem;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;font-size:1rem;cursor:pointer;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.2);transition:transform .15s,background .15s}
+.ord-x:hover{transform:translateY(-2px);background:rgba(239,68,68,.35)}
+html.white .ord-x{color:#0b0f14;border-color:#cdd5e0;background:#eef1f6}
+@media (max-width:760px){.orders-compact td.nm,.orders-compact td.c-items{max-width:none}}
+.ts-menu .ts-i.danger{color:#fca5a5!important}.ts-menu .ts-i.danger:hover{background:rgba(239,68,68,.28)!important}
+#yd-card .yd-b.ydc{cursor:pointer;transition:transform .15s}#yd-card .yd-b.ydc:hover{transform:translateY(-2px)}
+
+/* ── إصلاحات لجنة الخبراء (v1.89.132) ── */
+html.white .sec-title,html.white #sec-title{color:#92400e!important;background:rgba(217,119,6,.14)!important;border-color:rgba(146,64,14,.35)!important}   /* كان عنبرياً فاتحاً على كريمي (تباين ~1.7) */
+@media(min-width:901px){.side-nav{max-height:calc(100vh - 2rem);overflow-y:auto;overscroll-behavior:contain}}      /* القائمة الطويلة تُمرَّر داخلها (لجنة الخبراء v1.89.133) */
+html.white .nav-groups{background:#fff!important;border:1px solid #d2d9e3!important;box-shadow:0 4px 14px -8px rgba(15,23,42,.25)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.white .nav-groups .ng .ng-ic{background:#eef1f6}
+html.white .nav-groups .ng.on .ng-ic{background:rgba(255,255,255,.25)}
+/* v1.89.700: جداول الحملات على الهاتف = بطاقات (عنوان فوق كل قيمة) بدل جدول عريض مقصوص */
+@media(max-width:700px){
+  table.m-cards{min-width:0!important;display:block}
+  table.m-cards thead{display:none}
+  table.m-cards tbody{display:block}
+  table.m-cards tr{display:block;border:1px solid var(--line);border-radius:14px;padding:.55rem .75rem;margin:0 0 .75rem;background:rgba(255,255,255,.04)}
+  table.m-cards td{display:block;border:0!important;padding:.35rem 0!important;text-align:start!important;white-space:normal!important}
+  table.m-cards td[data-l]::before{content:attr(data-l);display:block;font-size:.74rem;font-weight:800;color:var(--g-mint,#e2fe17);margin-bottom:.15rem}
+  table.m-cards td:first-child{border-bottom:1px solid var(--line)!important;padding-bottom:.5rem!important;margin-bottom:.2rem}
+  table.m-cards td input,table.m-cards td select{max-width:100%!important;box-sizing:border-box}
+  table.m-cards td[dir=ltr]{direction:ltr}
+}
+/* v1.89.701: صف عناوين داخل tbody يُخفى في وضع البطاقات؛ الخلايا بلا عنوان تبقى بلا سطر عنوان */
+@media(max-width:700px){
+  table.m-cards tr:has(>th){display:none}
+  table.m-cards td:empty{display:none}
+  table.m-cards td .small{margin:.15rem .15rem .15rem 0}
+}
+@media(max-width:700px){table.rt[style*="min-width"]{min-width:0!important}}
+/* v1.89.702: قائمة Action تظهر كاملة على الهاتف (ورقة سفلية بعرض الشاشة بدل قائمة مطلقة تُقصّ) */
+@media(max-width:700px){
+  .ts-menu{position:fixed!important;inset:auto 8px 8px 8px!important;top:auto!important;width:auto!important;min-width:0!important;max-height:72vh;overflow-y:auto;z-index:100000!important;box-shadow:0 -10px 40px rgba(0,0,0,.6)!important}
+  .ts-menu .ts-i{padding:.8rem .9rem!important;font-size:.95rem!important;min-height:44px;text-align:start}
+}
+/* v1.89.703: الطلبات جدول بعناوينه على الهاتف والمكتب (بدل بطاقات) مع شريط سحب أفقي علوي بسمك 6 مم ≈ 23px */
+#orders-table.orders-compact{min-width:760px}
+.rtw:has(>#orders-table){overflow-x:auto!important;padding:.5rem!important}
+.rtw:has(>#orders-table)::-webkit-scrollbar{height:0!important}
+#ord-hs{overflow-x:scroll;overflow-y:hidden;height:23px;margin:0 0 .5rem;border-radius:12px;display:none;-webkit-overflow-scrolling:touch}
+#ord-hs.on{display:block}
+#ord-hs>div{height:1px}
+#ord-hs::-webkit-scrollbar{height:23px!important}
+#ord-hs::-webkit-scrollbar-track{background:rgba(255,255,255,.1);border-radius:12px}
+#ord-hs::-webkit-scrollbar-thumb{background:linear-gradient(#effe17,#e2fe17);border-radius:12px;border:3px solid transparent;background-clip:padding-box;min-width:60px}
+html.white #ord-hs::-webkit-scrollbar-track{background:#dfe5ee}
+html.white #ord-hs::-webkit-scrollbar-thumb{background:linear-gradient(#9bb90f,#7d9a07);background-clip:padding-box}
+#orders-table.orders-compact th,#orders-table.orders-compact td{padding:.55rem .5rem}
+#orders-table.orders-compact th{background:rgba(255,255,255,.07);text-align:start}
+#orders-table.orders-compact tbody tr:nth-child(even) td,#orders-table.orders-compact tr:nth-child(even) td{background:rgba(255,255,255,.035)}
+/* v1.89.703: أزرار Action أيقونية (أخضر معاينة، أزرق وصل، وردي تعديل، أحمر حذف) */
+.ord-ics{display:inline-flex;gap:6px;vertical-align:middle;margin-inline-start:6px}
+.ord-ic{width:36px;height:36px;min-width:36px!important;padding:0!important;border:0!important;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#fff!important;cursor:pointer;box-shadow:none!important;transition:transform .15s,filter .15s;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.ord-ic:hover{filter:brightness(1.1);transform:translateY(-2px)}}.ord-ic:active{transform:translateY(2px)}
+.ord-ic.g{background:#22a745!important}.ord-ic.b{background:#1a73e8!important}.ord-ic.e{background:#e0405e!important}.ord-ic.r{background:#d9293d!important}
+
+/* v1.89.705: على أجهزة اللمس (بلا مؤشر تحويم) لا تأثيرات تحويم تحرّك/تغيّر الأزرار — في iOS Safari الضغطة الأولى على عنصر يتغيّر عند التحويم تُعدّ «تحويماً» فقط ولا تُطلق النقر (فيفتح الزر بعد عدة محاولات) */
+@media(hover:none){
+  html body button:hover,html body a:hover,html body .small:hover,html body [role=button]:hover,html body label:hover,html body select:hover,html body .ord-ic:hover,html body .ts-btn:hover,html body .ts-i:hover{transform:none!important;filter:none!important;transition:none!important}
+  html body .small,html body button,html body .ord-ic{transition:none!important}
+}
+/* v1.89.706: جداول الهاتف تبقى جداول (صف لكل سجلّ) وتُسحب أفقياً بشريط علوي 6مم، بدل البطاقات العمودية */
+.hs-bar{display:none}
+@media(max-width:700px){
+  table.m-scroll{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+  table.m-scroll th,table.m-scroll td{white-space:nowrap}
+  table.m-scroll::-webkit-scrollbar{height:0!important}
+  .hs-bar.on{display:block;overflow-x:scroll;overflow-y:hidden;height:23px;margin:0 0 .5rem;border-radius:12px}
+  .hs-bar>div{height:1px}
+  .hs-bar::-webkit-scrollbar{height:23px!important}
+  .hs-bar::-webkit-scrollbar-track{background:rgba(255,255,255,.1);border-radius:12px}
+  .hs-bar::-webkit-scrollbar-thumb{background:linear-gradient(#effe17,#e2fe17);border-radius:12px;border:3px solid transparent;background-clip:padding-box;min-width:60px}
+}
+html.white .hs-bar::-webkit-scrollbar-track{background:#dfe5ee}html.white .hs-bar::-webkit-scrollbar-thumb{background:linear-gradient(#9bb90f,#7d9a07);background-clip:padding-box}
+/* v1.89.708: جداول .rt (المنتجات والمخزون والعملاء…) على الهاتف بنفس شكل الطلبات: جدول بعناوينه يُسحب أفقياً بدل بطاقات الحاوية */
+@media(max-width:700px){
+  html body table.rt.m-scroll{display:block!important;width:100%!important}
+  html body table.rt.m-scroll tbody{display:table-row-group!important;width:auto!important}
+  html body table.rt.m-scroll tr{display:table-row!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;background:transparent!important;gap:0!important}
+  html body table.rt.m-scroll tr:nth-child(even) td{background:rgba(255,255,255,.035)}
+  html body table.rt.m-scroll th{display:table-cell!important;padding:.55rem .6rem!important;text-align:start;white-space:nowrap;background:rgba(255,255,255,.07)!important}
+  html body table.rt.m-scroll td{display:table-cell!important;padding:.55rem .6rem!important;border-bottom:1px solid var(--line,rgba(255,255,255,.12))!important;border-top:0!important;white-space:nowrap;flex:none!important;vertical-align:middle}
+  html body table.rt.m-scroll td[data-l]::before{content:none!important}
+  html body table.rt.m-scroll td.t{white-space:normal;min-width:160px;max-width:240px}
+  html body table.rt.m-scroll td.act{display:table-cell!important}
+  html body table.rt.m-scroll td.act .small{margin:.1rem!important}
+  html body table.rt.m-scroll td.img img{max-width:56px;height:auto}
+}
+
+/* v1.89.712: ألوان الحالات كما في «Mes colis» لدى ياليدين — أخضر بحدّ = في المسار/مؤكَّد، أزرق ممتلئ = في الطريق، أخضر ممتلئ = مُسلَّم، أحمر ممتلئ = فشل/ملغاة، أصفر بحدّ = بانتظار/محاولة */
+html:is(.glass,.white) .pill:is(.st-fresh,.st-nouvelle,.st-pending,.st-confirmee,.st-expediee,.st-livree,.st-annulee,.st-echec){border-radius:5px;border:1.5px solid;padding:.18rem .6rem;font-weight:700;backdrop-filter:none;box-shadow:none}
+/* حالات الطلبات شفافة (طلب صاحب المتجر): خلفية بلون الحالة بشفافية خفيفة وحدّ ونص بلون الحالة */
+html:is(.glass,.white) .pill:is(.st-fresh,.st-confirmee){background:rgba(40,167,69,.12);color:#1a7f37;border-color:#28a745}
+html:is(.glass,.white) .pill:is(.st-nouvelle,.st-pending){background:rgba(255,193,7,.14);color:#a16207;border-color:#ffc107}
+html:is(.glass,.white) .pill.st-expediee{background:rgba(0,123,255,.13);color:#0b66c3;border-color:#007bff}
+html:is(.glass,.white) .pill.st-livree{background:rgba(40,167,69,.15);color:#1a7f37;border-color:#28a745}
+html:is(.glass,.white) .pill:is(.st-annulee,.st-echec){background:rgba(220,53,69,.13);color:#c1121f;border-color:#dc3545}
+html.glass .pill:is(.st-fresh,.st-confirmee,.st-livree){color:#4ade80}html.glass .pill:is(.st-nouvelle,.st-pending){color:#fcd34d}html.glass .pill.st-expediee{color:#60a5fa}html.glass .pill:is(.st-annulee,.st-echec){color:#fca5a5}
+
+/* v1.89.716: قائمة الصفحات على الهاتف بنفس هيئة بطاقة المنتج: صورة صغيرة + الاسم والرابط، وأزرار الإجراءات في صفّ مضغوط واحد/اثنين */
+@media(max-width:760px){
+  .pbx-pc{display:grid!important;grid-template-columns:56px minmax(0,1fr);gap:.45rem .7rem;align-items:center;padding:.7rem}
+  .pbx-pth{width:56px;height:56px}
+  .pbx-pin{min-width:0;flex:none}
+  .pbx-pin b{overflow-wrap:anywhere}
+  .pbx-pact{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:.35rem;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22px);mask-image:linear-gradient(to right,transparent 0,#000 22px)}
+  .pbx-pact::-webkit-scrollbar{display:none}
+  .pbx-pact .small{flex:0 0 auto;white-space:nowrap;justify-content:center;min-height:38px;padding:.35rem .7rem;font-size:.8rem;margin:0}
+  .pbx-pact .small.ico{flex:0 0 42px}
+}
+
+/* v1.89.717: أقسام اللوحة المبنية بشبكة (التقارير، المدفوعات، التوجيه…) تتسع لعرض الهاتف ولا يوسّعها جدول عريض؛ وإيقاف «اسحب للتحديث» على الهاتف */
+@media(max-width:900px){
+  #ar,#aa,#pm,#sm,#dp,#ahome,#ag-app,#ad-app,#as-app,#dg-app,#sp-app{grid-template-columns:minmax(0,1fr);max-width:100%;min-width:0}
+  #ar>*,#aa>*,#pm>*,#sm>*,#dp>*,#ahome>*,#ag-app>*,#ad-app>*,#as-app>*,#dg-app>*,#sp-app>*,#ar .ar-card{min-width:0;max-width:100%}
+  #ar .ar-head,#ar .ar-controls{min-width:0}#ar .ar-controls input{max-width:100%;min-width:0}
+  #ar-content{min-width:0}
+}
+/* v1.89.761: عدّاد الإرجاعات المُلوَّن نصّه أبيض في المظهر الفاتح أيضاً */
+html.white #rt .rt-cnt{color:#fff!important}
+/* v1.89.761: الهاتف — أهداف لمس لا تقل عن 32px لأزرار الشرح «?» وعيّنات اللون في الإعدادات (كانت 15px و26px) */
+@media(max-width:900px){.ctl-q{min-width:32px!important;min-height:32px!important;display:inline-flex!important;align-items:center;justify-content:center;font-size:.9rem}.atm-sw{min-width:34px!important;min-height:34px!important}}
+
+/* ── زر × لإغلاق النوافذ المنبثقة: ثابت أعلى النافذة أثناء تمريرها ── */
+.modal-bg>.modal>.modal-x{position:sticky;top:0;z-index:6;float:left;width:38px;height:38px;min-height:38px;padding:0;margin:0 0 .2rem .4rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid rgba(128,128,128,.4)}
+html.glass .modal-bg>.modal>.modal-x{background:#1a2320;color:#f4f9fc}
+html.white .modal-bg>.modal>.modal-x{background:#eef1f6;color:#0f172a}
+
+/* قائمة شركات التوصيل على الهاتف: بطاقة لكل شركة (الاسم، ثم التفعيل وزر الإعداد في صفّ واحد ظاهر بلا تمرير جانبي، ثم الأسعار) */
+@media(max-width:760px){
+  #delivery-table,#delivery-table tbody{display:block;width:100%}
+  #delivery-table tr{display:grid;grid-template-columns:1fr auto;gap:.5rem .8rem;align-items:center;padding:.8rem 0;border-bottom:1px solid rgba(255,255,255,.12)}
+  #delivery-table tr:first-child:has(th){display:none}
+  #delivery-table td{display:block;padding:0;border:0}
+  #delivery-table td:nth-child(1){grid-column:1/-1;grid-row:1}
+  #delivery-table td:nth-child(2){grid-column:1;grid-row:2}
+  #delivery-table td:nth-child(3){grid-column:1/-1;grid-row:3}
+  #delivery-table td:nth-child(4){grid-column:2;grid-row:2}
+  #delivery-table td:nth-child(4) button{min-height:42px;padding:.4rem 1rem;white-space:nowrap}
+  #delivery-table td[colspan]{grid-column:1/-1}
+}
+
+/* القالب الفاتح: نصوص بخط أسود واضح (العناوين الفرعية والتلميحات والرؤوس والأرقام الخضراء الباهتة) */
+html.white :is(.hint,small,th,label,.field label,.stat span,.nav-txt small,.side-nav-intro p){color:#0b0f14}
+html.white #ahome :is(.ah-hd p,.ah-card h3 small,.kpi .lb,.kpi .d,.kpi .d span,.at span,.tp span,td,th,.ah-pc span,.ah-rqs span){color:#0b0f14}
+html.white #ahome .kpi .d.up{color:#047857}html.white #ahome .kpi .d.dn{color:#b91c1c}
+html.white #ahome .at button b{color:#047857!important}html.white #ahome .at button.w b{color:#b45309!important}
+html.white :is([style*="color:#999"],[style*="color:#888"],[style*="color:#777"],[style*="color:#666"],[style*="color: #999"],[style*="color: #888"],[style*="color: #666"]){color:#1f2937!important}
+/* v1.89.1242: ألوان نصوص مضمَّنة صُمّمت للخلفية الداكنة (ليموني/أصفر/وردي/رمادي فاتح) لا تُقرأ على البطاقات البيضاء في المظهر الفاتح ⟵ تُستبدل بدرجات داكنة من اللون نفسه. تُستثنى العناصر التي تحمل خلفية مضمَّنة (شارات داكنة مقصودة) ولا يلمس «border-color» لأن الأنماط تبدأ بـ color: كأول خاصية أو بعد ; أو مسافة. */
+html.white :is(.card,.modal,.fp-pane,#tab-home,.ord-prev,#ord-prev-b,#ship-detail-body,table,details,.hint) :is([style^="color:#d4ff4d" i],[style^="color: #d4ff4d" i],[style*=";color:#d4ff4d" i],[style*="; color:#d4ff4d" i],[style*=" color:#d4ff4d" i],[style^="color:#e2fe17" i],[style^="color: #e2fe17" i],[style*=";color:#e2fe17" i],[style*="; color:#e2fe17" i],[style*=" color:#e2fe17" i],[style^="color:#d9f99d" i],[style^="color: #d9f99d" i],[style*=";color:#d9f99d" i],[style*="; color:#d9f99d" i],[style*=" color:#d9f99d" i],[style^="color:#bef264" i],[style^="color: #bef264" i],[style*=";color:#bef264" i],[style*="; color:#bef264" i],[style*=" color:#bef264" i],[style^="color:#effe17" i],[style^="color: #effe17" i],[style*=";color:#effe17" i],[style*="; color:#effe17" i],[style*=" color:#effe17" i]):not([style*="background"]){color:var(--green)!important}
+html.white :is(.card,.modal,.fp-pane,#tab-home,.ord-prev,#ord-prev-b,#ship-detail-body,table,details,.hint) :is([style^="color:#fca5a5" i],[style^="color: #fca5a5" i],[style*=";color:#fca5a5" i],[style*="; color:#fca5a5" i],[style*=" color:#fca5a5" i],[style^="color:#ff9aa2" i],[style^="color: #ff9aa2" i],[style*=";color:#ff9aa2" i],[style*="; color:#ff9aa2" i],[style*=" color:#ff9aa2" i],[style^="color:#fda4af" i],[style^="color: #fda4af" i],[style*=";color:#fda4af" i],[style*="; color:#fda4af" i],[style*=" color:#fda4af" i],[style^="color:#ff8a94" i],[style^="color: #ff8a94" i],[style*=";color:#ff8a94" i],[style*="; color:#ff8a94" i],[style*=" color:#ff8a94" i],[style^="color:#fecaca" i],[style^="color: #fecaca" i],[style*=";color:#fecaca" i],[style*="; color:#fecaca" i],[style*=" color:#fecaca" i],[style^="color:#ffc1c1" i],[style^="color: #ffc1c1" i],[style*=";color:#ffc1c1" i],[style*="; color:#ffc1c1" i],[style*=" color:#ffc1c1" i]):not([style*="background"]){color:#b42318!important}
+html.white :is(.card,.modal,.fp-pane,#tab-home,.ord-prev,#ord-prev-b,#ship-detail-body,table,details,.hint) :is([style^="color:#fdba74" i],[style^="color: #fdba74" i],[style*=";color:#fdba74" i],[style*="; color:#fdba74" i],[style*=" color:#fdba74" i],[style^="color:#fb923c" i],[style^="color: #fb923c" i],[style*=";color:#fb923c" i],[style*="; color:#fb923c" i],[style*=" color:#fb923c" i],[style^="color:#f5b04a" i],[style^="color: #f5b04a" i],[style*=";color:#f5b04a" i],[style*="; color:#f5b04a" i],[style*=" color:#f5b04a" i],[style^="color:#ffd08c" i],[style^="color: #ffd08c" i],[style*=";color:#ffd08c" i],[style*="; color:#ffd08c" i],[style*=" color:#ffd08c" i],[style^="color:#ffd08a" i],[style^="color: #ffd08a" i],[style*=";color:#ffd08a" i],[style*="; color:#ffd08a" i],[style*=" color:#ffd08a" i]):not([style*="background"]){color:#b45309!important}
+html.white :is(.card,.modal,.fp-pane,#tab-home,.ord-prev,#ord-prev-b,#ship-detail-body,table,details,.hint) :is([style^="color:#fbbf24" i],[style^="color: #fbbf24" i],[style*=";color:#fbbf24" i],[style*="; color:#fbbf24" i],[style*=" color:#fbbf24" i],[style^="color:#fde047" i],[style^="color: #fde047" i],[style*=";color:#fde047" i],[style*="; color:#fde047" i],[style*=" color:#fde047" i],[style^="color:#fde68a" i],[style^="color: #fde68a" i],[style*=";color:#fde68a" i],[style*="; color:#fde68a" i],[style*=" color:#fde68a" i],[style^="color:#f59e0b" i],[style^="color: #f59e0b" i],[style*=";color:#f59e0b" i],[style*="; color:#f59e0b" i],[style*=" color:#f59e0b" i],[style^="color:#fcd34d" i],[style^="color: #fcd34d" i],[style*=";color:#fcd34d" i],[style*="; color:#fcd34d" i],[style*=" color:#fcd34d" i],[style^="color:#ffc107" i],[style^="color: #ffc107" i],[style*=";color:#ffc107" i],[style*="; color:#ffc107" i],[style*=" color:#ffc107" i],[style^="color:#ffd45e" i],[style^="color: #ffd45e" i],[style*=";color:#ffd45e" i],[style*="; color:#ffd45e" i],[style*=" color:#ffd45e" i],[style^="color:#fef08a" i],[style^="color: #fef08a" i],[style*=";color:#fef08a" i],[style*="; color:#fef08a" i],[style*=" color:#fef08a" i],[style^="color:#ffe27a" i],[style^="color: #ffe27a" i],[style*=";color:#ffe27a" i],[style*="; color:#ffe27a" i],[style*=" color:#ffe27a" i],[style^="color:#ffd27a" i],[style^="color: #ffd27a" i],[style*=";color:#ffd27a" i],[style*="; color:#ffd27a" i],[style*=" color:#ffd27a" i],[style^="color:#f6b800" i],[style^="color: #f6b800" i],[style*=";color:#f6b800" i],[style*="; color:#f6b800" i],[style*=" color:#f6b800" i],[style^="color:#e0a800" i],[style^="color: #e0a800" i],[style*=";color:#e0a800" i],[style*="; color:#e0a800" i],[style*=" color:#e0a800" i]):not([style*="background"]){color:#92400e!important}
+html.white :is(.card,.modal,.fp-pane,#tab-home,.ord-prev,#ord-prev-b,#ship-detail-body,table,details,.hint) :is([style^="color:#b4c9be" i],[style^="color: #b4c9be" i],[style*=";color:#b4c9be" i],[style*="; color:#b4c9be" i],[style*=" color:#b4c9be" i],[style^="color:#9fb5a9" i],[style^="color: #9fb5a9" i],[style*=";color:#9fb5a9" i],[style*="; color:#9fb5a9" i],[style*=" color:#9fb5a9" i],[style^="color:#cce8ce" i],[style^="color: #cce8ce" i],[style*=";color:#cce8ce" i],[style*="; color:#cce8ce" i],[style*=" color:#cce8ce" i],[style^="color:#c5dccd" i],[style^="color: #c5dccd" i],[style*=";color:#c5dccd" i],[style*="; color:#c5dccd" i],[style*=" color:#c5dccd" i],[style^="color:#cde9d1" i],[style^="color: #cde9d1" i],[style*=";color:#cde9d1" i],[style*="; color:#cde9d1" i],[style*=" color:#cde9d1" i],[style^="color:#d4f4d8" i],[style^="color: #d4f4d8" i],[style*=";color:#d4f4d8" i],[style*="; color:#d4f4d8" i],[style*=" color:#d4f4d8" i],[style^="color:#c7d9ce" i],[style^="color: #c7d9ce" i],[style*=";color:#c7d9ce" i],[style*="; color:#c7d9ce" i],[style*=" color:#c7d9ce" i],[style^="color:#d1fae5" i],[style^="color: #d1fae5" i],[style*=";color:#d1fae5" i],[style*="; color:#d1fae5" i],[style*=" color:#d1fae5" i],[style^="color:#94a3b8" i],[style^="color: #94a3b8" i],[style*=";color:#94a3b8" i],[style*="; color:#94a3b8" i],[style*=" color:#94a3b8" i]):not([style*="background"]){color:#475467!important}
+html.white :is(.card,.modal,.fp-pane,#tab-home,.ord-prev,#ord-prev-b,#ship-detail-body,table,details,.hint) :is([style^="color:#9fb" i],[style^="color: #9fb" i],[style*=";color:#9fb" i],[style*="; color:#9fb" i],[style*=" color:#9fb" i],[style^="color:#35ff3a" i],[style^="color: #35ff3a" i],[style*=";color:#35ff3a" i],[style*="; color:#35ff3a" i],[style*=" color:#35ff3a" i],[style^="color:#7dffd0" i],[style^="color: #7dffd0" i],[style*=";color:#7dffd0" i],[style*="; color:#7dffd0" i],[style*=" color:#7dffd0" i],[style^="color:#86efac" i],[style^="color: #86efac" i],[style*=";color:#86efac" i],[style*="; color:#86efac" i],[style*=" color:#86efac" i],[style^="color:#6ee7b7" i],[style^="color: #6ee7b7" i],[style*=";color:#6ee7b7" i],[style*="; color:#6ee7b7" i],[style*=" color:#6ee7b7" i]):not([style*="background"]){color:#15803d!important}
+html.white :is(.card,.modal,.fp-pane,#tab-home,.ord-prev,#ord-prev-b,#ship-detail-body,table,details,.hint) :is([style^="color:#79b8f2" i],[style^="color: #79b8f2" i],[style*=";color:#79b8f2" i],[style*="; color:#79b8f2" i],[style*=" color:#79b8f2" i],[style^="color:#93c5fd" i],[style^="color: #93c5fd" i],[style*=";color:#93c5fd" i],[style*="; color:#93c5fd" i],[style*=" color:#93c5fd" i]):not([style*="background"]){color:#1d4ed8!important}
+html.white :is(.card,.modal,.fp-pane,#tab-home,.ord-prev,#ord-prev-b,#ship-detail-body,table,details,.hint) :is([style^="color:#6fe0ee" i],[style^="color: #6fe0ee" i],[style*=";color:#6fe0ee" i],[style*="; color:#6fe0ee" i],[style*=" color:#6fe0ee" i],[style^="color:#7dd3fc" i],[style^="color: #7dd3fc" i],[style*=";color:#7dd3fc" i],[style*="; color:#7dd3fc" i],[style*=" color:#7dd3fc" i]):not([style*="background"]){color:#0e7490!important}
+html.white table.m-cards td[data-l]::before{color:var(--green)}
+html.white #ahome .kpi .ic,html.white #ahome .kpi .ic svg{color:var(--green)}
+/* v1.89.1242: وحدات صُمّمت داكنة (تدقيق/مرتجعات/ربح/الرئيسية): ألوان الإبراز بدرجات داكنة على الأبيض */
+html.white #rt summary,html.white .pf-card .pos,html.white .pf-big.pos,html.white .pf-tbl .pos{color:var(--green)}
+html.white .pf-card .neg,html.white .pf-big.neg{color:#b42318}
+html.white #aa .high,html.white #aa .high b{color:#b45309}
+html.white #aa .medium,html.white #aa .medium b{color:#92400e}
+html.white #aa .low,html.white #aa .low b{color:#475467}
+html.white #ahome .ah-lnk,html.white #ahome .ah-lnk b{color:#92400e!important;background:none!important;box-shadow:none!important}
+html.white #ahome .rt-n[style]{color:#92400e!important}
+html.white #ahome .pf-v{color:var(--green)!important}
+html.white :is(.card,.modal,.fp-pane,#tab-home,.ord-prev,#ord-prev-b,#ship-detail-body,table,details,.hint) :is([style^="color:#e08a1a" i],[style^="color: #e08a1a" i],[style*=";color:#e08a1a" i],[style*="; color:#e08a1a" i],[style*=" color:#e08a1a" i]):not([style*="background"]){color:#b45309!important}
+html.white :is(.card,.modal,.fp-pane,#tab-home,.ord-prev,#ord-prev-b,#ship-detail-body,table,details,.hint) :is([style^="color:#e5484d" i],[style^="color: #e5484d" i],[style*=";color:#e5484d" i],[style*="; color:#e5484d" i],[style*=" color:#e5484d" i]):not([style*="background"]){color:#b42318!important}
+/* v1.89.1246: أزرار فترة الرئيسية في المظهر الفاتح: كانت تأخذ نمط الأزرار الرمادية العام (أبيض على رمادي مزرق، والمختار أبيض على ليموني) ⟵ شرائح مسطّحة بنص داكن والمختارة ليمونية بنص داكن */
+html.white #ahome .ah-seg{background:#fff;border:1px solid #d5dbe5}
+html.white #ahome .ah-seg button{background:transparent!important;box-shadow:none!important;border:0!important;color:#334155!important;text-shadow:none!important}
+html.white #ahome .ah-seg button.on{background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important}
+
+/* أزرار التواصل (اتصال/واتساب/فايبر/تلغرام) في المظهر الفاتح: كانت نصاً أبيض بلا خلفية فتظهر أشرطة بيضاء فارغة */
+html.white .yd-cb{background:#fff!important;background-image:none!important;color:#1f2123!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important;border:1.5px solid #cbd5e1!important}
+html.white .yd-cb.call{background:#fef3c7!important;border-color:#d97706!important;color:#92400e!important}
+html.white .yd-cb.wa{background:#dcfce7!important;border-color:#16a34a!important;color:#166534!important}
+html.white .yd-cb.vb{background:#f3e8ff!important;border-color:#7c3aed!important;color:#5b21b6!important}
+html.white .yd-cb.tg{background:#e0f2fe!important;border-color:#0284c7!important;color:#075985!important}
+html.white .yd-cb:hover{filter:brightness(.97)}
+
+/* المدفوعات في المظهر الفاتح: الأزرار الرمادية كانت تدرّجاً رمادياً داكناً بنص أسود/أبيض ضعيف التباين؛ صارت فاتحة بنص داكن واضح (الأساسي يبقى ليمونياً) */
+html.white #pm .pm-btn:not(.pm-primary){background:#fff!important;background-image:none!important;color:#1f2937!important;border:1.5px solid #cbd5e1!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
+html.white #pm .pm-btn:not(.pm-primary):hover{background:#f1f5f9!important}
+html.white #pm .pm-btn:not(.pm-primary) small{color:#475569!important;text-shadow:none!important}
+
+/* معاينة الطلب في المظهر الفاتح: الخطوط (العناوين والقيم والعنوان الرئيسي) بالأسود الواضح بدل الرمادي الباهت */
+html.white #ord-prev-b .kv td,html.white #ord-prev-b .kv td *:not(.o-src):not(.bl-tg):not(a):not(button){color:#000!important}
+html.white #ord-prev-b .kv td[style*="8a8f8c" i]{color:#000!important}
+html.white #ord-prev-b h3,html.white .modal #ord-prev-t,html.white #ord-prev-b>b{color:#000!important}
+
+/* جدول الطلبات على الهاتف: قوائم الصف (نتيجة الاتصال/تحويل) أضيق فتبقى مساحة فارغة بينها يُسحب منها الجدول يميناً ويساراً بسهولة */
+@media (max-width:700px){#orders-table td select{max-width:112px!important;min-width:0!important;font-size:.82rem!important}}
+
+/* المظهر الفاتح: النص الملوَّن بالنعناعي/الليموني الفاتح (مثل صف «الأرخص» في مقارنة الشركات) يُقرأ بأخضر داكن واضح */
+html.white [style*="color:var(--g-mint" i],html.white [style*="color: var(--g-mint" i]{color:#166534!important}
+html.white [style*="color:var(--g-ok" i],html.white [style*="color: var(--g-ok" i]{color:#166534!important}
+
+/* منشأ طلب الموقع: حملة (برتقالي) / رابط (رمادي مزرقّ) */
+.o-src.co{background:rgba(22,163,74,.14);color:#15803d;border-color:rgba(22,163,74,.4)}html.glass .o-src.co{color:#86efac}
+.o-src.camp{background:rgba(234,88,12,.14);color:#c2410c;border-color:rgba(234,88,12,.4)}
+.o-src.link{background:rgba(100,116,139,.14);color:#475569;border-color:rgba(100,116,139,.4)}
+html.glass .o-src.camp{color:#fdba74}html.glass .o-src.link{color:#cbd5e1}
+/* بطاقة المظهر الهولوغرافي: معاينة مصغّرة (أسطوانة + نواة) بتدرجات ثابتة بلا ألوان نص حرفية */
+.atm-pv.h{background:radial-gradient(120% 90% at 50% 100%,rgba(59,230,255,.22),transparent 60%),#050b14;position:relative;display:block;overflow:hidden}
+.atm-pv.h .cy{position:absolute;inset-inline:30%;top:10px;bottom:8px;border-radius:14px/10px;border:1.5px solid rgba(59,230,255,.55);background:linear-gradient(90deg,rgba(59,230,255,.10),rgba(226,254,23,.14),rgba(59,230,255,.10));box-shadow:0 0 14px rgba(59,230,255,.25)}
+.atm-pv.h .co{position:absolute;width:26px;height:26px;border-radius:50%;inset-inline-start:calc(50% - 13px);top:calc(50% - 13px);background:radial-gradient(circle at 35% 30%,#e2fe17,rgba(59,230,255,.55) 55%,transparent 72%);box-shadow:0 0 16px rgba(226,254,23,.55)}
+.atm-holo{border-color:rgba(59,230,255,.45)}
+.atm-holo .atm-beta{background:rgba(59,230,255,.16);color:#3be6ff;border:1px solid rgba(59,230,255,.4);font-size:.6rem;padding:.05rem .45rem;letter-spacing:.04em}
+
+/* التطبيق الذي فُتحت منه الصفحة (ماسنجر/فيسبوك/إنستغرام/تيك توك) */
+.o-src.app{background:rgba(37,99,235,.12);color:#1d4ed8;border-color:rgba(37,99,235,.35)}
+html.glass .o-src.app{color:#93c5fd}
+
+.o-src.ext{background:rgba(139,92,246,.14);color:#6d28d9;border-color:rgba(139,92,246,.4)}
+html.glass .o-src.ext{color:#c4b5fd}
+/* المظهر الفاتح: كل الخطوط سوداء بلا رمادي (الملوّنة على خلفيات ملوّنة كالأزرار والحالات تبقى) */
+html.white .nav-btn:not(.on),html.white .nav-btn:not(.on) .nav-txt b,html.white .nav-btn:not(.on) .nav-txt small{color:#0b0f14}
+html.white #pm .pm-btn:not(.pm-primary) small{color:#0b0f14!important}
+html.white #ahome .ah-seg button:not(.on),html.white #ahome .at button{color:#0b0f14!important}
+html.white body .cr-rem:not(#_){color:#0b0f14}
+html.white input::placeholder,html.white textarea::placeholder{color:#475569}
+/* لافتات داكنة ثابتة (تحديث/تنبيه): نصّها أبيض لا يشمله «كل الخطوط سوداء» في المظهر الفاتح */
+html.white :is(#au-banner,#au-auto,#au-cover,#toast2) :is(small,span,b,div,p,label):not(#_){color:#fff!important}
+/* الطلبات: خانة الحالة (الحالة + محاولات الاتصال + قائمة النتيجة) كانت تأخذ عرض أعرض صف فيظهر فراغ كبير في بقية الصفوف؛ تلتفّ الآن (الحالة فوق، القائمة تحتها) فتتساوى الصفوف */
+#tab-orders td.o-act{white-space:normal;width:1%;min-width:150px}
+#tab-orders td.o-act .act-sel{display:block;margin-top:.3rem;max-width:100%}
+/* تعديل المنتجات جماعياً في المظهر الفاتح: كان مكتوباً لمظهر داكن (حقول شفافة ونص فاتح وبطاقة المعاينة داكنة) */
+html.white #bulk-products-app{color:#0b0f14}
+html.white #bulk-products-app input:not([type=checkbox]),html.white #bulk-products-app select{background:#fff;color:#0b0f14;border:1px solid #cfd6e0}
+html.white #bulk-products-app input::placeholder{color:#475569}
+html.white #bulk-products-app th{color:#0b0f14;background:#eef1f6}
+html.white #bulk-products-app th,html.white #bulk-products-app td{border-bottom-color:#dbe1ea}
+html.white #bulk-products-app .bp-count{color:#0b0f14}
+html.white #bulk-products-app .bp-warning{color:#8a4b00}
+html.white #bulk-products-app .bp-changed{background:rgba(226,254,23,.38)}
+html.white #bulk-products-app .bp-modal{background:#fff;color:#0b0f14;border-color:#dbe1ea;box-shadow:0 30px 80px rgba(15,23,42,.35)}
+html.white #bulk-products-app .bp-btn:not(.primary){background:linear-gradient(180deg,#94a3b8,#64748b);color:#fff;border:1px solid rgba(255,255,255,.35)}
+html.white #bulk-products-app .bp-btn:not(.primary):hover{background:linear-gradient(180deg,#a3b1c4,#718096)}
+/* شارة موثوقية الزبون: أخضر سليم · برتقالي مرتجع · برتقالي غامق مرتجعان · أحمر 3+ أو محظور */
+.cb{display:inline-flex;align-items:center;justify-content:center;min-width:1.35rem;height:1.35rem;padding:0 .3rem;border-radius:999px;font-size:.72rem;font-weight:900;line-height:1;vertical-align:middle;border:1.5px solid transparent;color:#fff}
+.cb-g{background:#16a34a;border-color:#15803d}
+.cb-o1{background:#f59e0b;border-color:#d97706;color:#1f2123}
+.cb-o2{background:#ea580c;border-color:#c2410c}
+.cb-r{background:#dc2626;border-color:#b91c1c}
+/* شريط الجوال العلوي: اسم المنصة يُقصّ بنقاط بدل قصّ حرفه الأخير تحت زر البحث، وأزرار أضيق قليلاً لتبقى مساحة للاسم */
+@media (max-width:520px){#app .top{gap:3px}#app .top>#top-menu,#app .top>#top-search,#app .top>#bell-btn{flex-basis:38px;width:38px;height:38px;min-height:38px}}
+/* زرّ اللغة (FR / ع) في الشريط العلوي */
+#app .top>#top-lang{font-weight:900;min-width:42px;padding-inline:.6rem}
+@media (max-width:760px){#app .top>#top-lang{display:inline-flex!important;align-items:center;justify-content:center;order:3;flex:0 0 38px;width:38px;height:38px;min-height:38px;padding:0;border-radius:13px;font-size:.78rem}}
+/* الفرنسية: اتجاه يسار←يمين (body في admin.html مضبوط rtl) */
+html.lang-fr body,html.lang-fr #app,html.lang-fr .modal,html.lang-fr .modal-bg{direction:ltr}
+html.lang-fr .top,html.lang-fr .card,html.lang-fr table th,html.lang-fr table td{text-align:left}
+html.lang-fr #ahome .ah-seg button,html.lang-fr .nav-btn,html.lang-fr .nav-txt{text-align:left}
+html.lang-fr #app .top>h1::before{font-size:.85rem}
+/* أدوات 3D ذات الخلفية الداكنة تبقى كتابتها فاتحة في المظهر الفاتح (قاعدة «كل الخطوط سوداء» كانت تُسوّد التسميات فوق لوح داكن فلا تُقرأ) */
+html.white :is(#bp-bg,#p3-bg,#i3-bg) :is(.hint,small,th,label,.field label,.stat span){color:rgba(244,249,252,.9)}
+/* استوديو العلب داخل الثيم الفاتح: سطح داكن فالنص فاتح دائماً */
+html.white body.s3d-on #bs :is(.hint,small,th,label,.field label,.stat span,.muted){color:var(--ink)}
+html.white body.s3d-on #bs :is(input,select,textarea){background:var(--panel2);color:var(--ink);border-color:var(--line)}
+/* «ابدأ الآن» في صفحات الأدوات (الإضافات): زر أسود بنص أبيض بارز */
+html body #tab-studio .sd-act button:not(#_){background:#0b0f14!important;color:#fff!important;border:1px solid #0b0f14;border-radius:14px;box-shadow:none!important;font-weight:700;padding:.65rem 1.5rem}
+html body #tab-studio .sd-act button:not(#_):hover{background:#1c2430!important;transform:translateY(-1px)}
+html:not(.white) body #tab-studio .sd-act button:not(#_){border-color:rgba(255,255,255,.35)}
+
+/* ── ذيل القائمة على الهاتف (v1.89.1579): اختصارات + تفضيلات + الموقع + معلومات الأداء، و«خروج» آخر عنصر ── */
+#nav-ex{display:none}
+@media (max-width:760px){
+  #nav-ex{display:block;position:fixed;top:0;bottom:0;left:0;width:min(86vw,340px);overflow-y:auto;z-index:1001;padding:.7rem;transform:translateX(-110%);visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;box-shadow:10px 0 40px rgba(0,0,0,.45)}
+  body.nx-open #nav-ex{transform:none;visibility:visible;transition:transform .22s ease}
+  html.glass #nav-ex{background:#0b1210;color:#fff;border-inline-end:1px solid rgba(255,255,255,.14)}
+  html.white #nav-ex{background:#fff;color:#0f172a}
+  #nav-ex .nx-hd{display:flex;align-items:center;gap:.7rem;padding:.2rem .1rem .7rem;margin-bottom:.3rem;font-weight:800;border-bottom:1px solid rgba(128,128,128,.25)}
+  #nav-ex .nx-hd b{flex:1;min-width:0}
+  body.nx-open #nav-bg{display:block!important;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55)}
+  body.nx-open{overflow:hidden!important}
+  #nav-ex #nav-ft{display:block;width:100%;padding:.4rem 0 1.2rem}
+  #nav-ft .ft-h{margin:.8rem .3rem .45rem;font-size:.78rem;font-weight:800;opacity:.62;letter-spacing:.02em}
+  #nav-ft .ft-h:first-child{margin-top:0}
+  #nav-ex #nav-ft .ft-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.6rem;min-height:48px;margin:0 0 .4rem;padding:.5rem .95rem;border-radius:14px;text-align:start;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;background:rgba(128,128,128,.14)!important;color:inherit!important;border:1px solid rgba(128,128,128,.24)!important;box-shadow:none!important;transform:none!important}
+  #nav-ft .ft-row .v{font-size:.82rem;font-weight:800;opacity:.78;white-space:nowrap}
+  #nav-ex #nav-ft .ft-row.gold{background:rgba(var(--g-mint-rgb,226,254,23),.16)!important;border-color:rgba(var(--g-mint-rgb,226,254,23),.5)!important}
+  #nav-ex #nav-ft .ft-seg{display:flex;gap:.4rem;margin:0 0 .4rem}
+  #nav-ex #nav-ft .ft-seg button{flex:1;min-height:46px;border-radius:14px;font:inherit;font-size:.92rem;font-weight:800;cursor:pointer;background:rgba(128,128,128,.14)!important;color:inherit!important;border:1px solid rgba(128,128,128,.24)!important;box-shadow:none!important;transform:none!important}
+  #nav-ex #nav-ft .ft-seg button.on{background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important;border-color:transparent!important}
+  #nav-ft details.ft-info{margin:.2rem 0 .6rem;border:1px solid rgba(128,128,128,.24);border-radius:14px;background:rgba(128,128,128,.08)}
+  #nav-ft details.ft-info summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;padding:.4rem .95rem;font-size:.88rem;font-weight:700;opacity:.85}
+  #nav-ft details.ft-info summary::-webkit-details-marker{display:none}
+  #nav-ft details.ft-info pre{margin:0;padding:.2rem .95rem .8rem;white-space:pre-line;font:inherit;font-size:.8rem;line-height:1.7;opacity:.8}
+  #nav-ex #nav-ft .ft-row.out{margin-top:.8rem;margin-bottom:0;color:var(--g-err,#ef4444)!important;background:rgba(239,68,68,.12)!important;border-color:rgba(239,68,68,.45)!important;justify-content:center}
+}
+
+/* إعدادات «نموذج الطلب» داخل صفحة الإضافة: عنوان البطاقة مكرّر مع عنوان الإضافة فيُخفى ويبقى «حفظ ونشر» */
+#co-host>#tab-checkout>.card:first-child>div:first-child{display:none}
+#co-host>#tab-checkout>.card:first-child{justify-content:flex-end}
+
+/* شعار المتجر (أو اسمه) في الشريط العلوي — قاعدة المنصة لكل الزبائن (يمين الشريط بجانب زر لوحة التحكم الليموني، كتصميم صاحب المتجر) */
+#app .top>h1.brand{display:flex!important;align-items:center;font-weight:900;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .top>h1.brand::before{content:none!important}
+#app .top>h1.brand.brand-wait{visibility:hidden}
+#app .top>h1.brand img{display:block;max-height:34px;max-width:100%;width:auto;object-fit:contain}
+html.glass body #app .top>h1.brand:not(#_){color:#fff!important;background:none!important;text-shadow:none!important;box-shadow:none!important}
+html.glass #app .top>h1.brand img{background:rgba(255,255,255,.92);border-radius:8px;padding:2px 8px}
+#app .top>#top-home{display:none}
+@media (max-width:760px){
+  /* شريط الهاتف كتصميم صاحب المتجر: كبسولة بيضاء؛ يميناً: زر لوحة التحكم الليموني ثم اسم/شعار المتجر؛ يساراً دوائر: بحث، تنبيهات، قائمة */
+  #app .top{border-radius:34px!important;padding:8px 10px!important;gap:8px!important;min-height:58px}
+  #app .top>#top-home{display:inline-flex!important;order:1;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px;padding:0;border:0;border-radius:14px;background:linear-gradient(180deg,#effe17,#e2fe17);color:#1f2123;box-shadow:none;cursor:pointer}
+  /* شعار المتجر (أو اسمه) في منتصف الشريط وبحجم أكبر (طلب صاحب المتجر) */
+  #app .top>h1.brand{order:2;position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);flex:none!important;width:auto!important;max-width:46%;justify-content:center;font-size:1.15rem!important;margin:0!important;z-index:1}
+  #app .top>h1.brand img{height:54px;max-height:none;width:auto;max-width:100%}
+  #app .top:has(>h1.brand img){min-height:70px}
+  /* للشعار في المنتصف توازن الكتلتان: يميناً الزر الليموني + البحث، ويساراً التنبيهات + القائمة (ثلاثة أزرار يساراً كانت تضغط الشعار) */
+  #app .top>#top-search{order:2}#app .top>#bell-btn{order:3}#app .top>#top-menu{order:4}
+  html body #app .top>#bell-btn:not(#_){margin-inline-start:auto!important}
+  #app .top>#top-search{order:3}#app .top>#bell-btn{order:4}#app .top>#top-menu{order:5}
+  html body #app .top>#top-search:not(#_):not(#__),html body #app .top>#bell-btn:not(#_):not(#__),html body #app .top>#top-menu:not(#_):not(#__){border-radius:50%!important;width:40px;height:40px;flex:0 0 40px;background:#eef1f6!important;color:#0f172a!important;border:0!important;box-shadow:none!important}
+  html.glass body #app .top>#top-search:not(#_):not(#__),html.glass body #app .top>#bell-btn:not(#_):not(#__),html.glass body #app .top>#top-menu:not(#_):not(#__){background:rgba(255,255,255,.1)!important;color:#fff!important}
+  html body #app .top>#top-search:not(#_):not(#__) svg,html body #app .top>#bell-btn:not(#_):not(#__) svg,html body #app .top>#top-menu:not(#_):not(#__) svg{stroke:currentColor!important;color:inherit!important}
+  #app .top>#bell-btn #bell-n{top:-3px;inset-inline-end:-3px}
+}
+
+/* ── قائمة «الإعدادات والإجراءات» (☰ يسار الشريط) بالتصميم المعتمد: بطاقات بأيقونات ملوّنة، اللغتان متتاليتان، خيارات المظهر متتالية (فاتح · داكن · هولوغرافي) ── */
+@media (max-width:760px){
+  #nav-ex{width:min(86vw,350px)!important;padding:.8rem .65rem 1.1rem!important}
+  html.white #nav-ex{background:#f3f5f9!important;color:#0f172a}
+  #nav-ex .xm-hd{display:flex;align-items:center;gap:.7rem;padding:.1rem .1rem .8rem;margin:0;border:0}
+  #nav-ex .xm-hic{flex:none;width:52px;height:52px;border-radius:17px;display:grid;place-items:center;background:rgba(226,254,23,.4);color:#1f2123}
+  html.glass #nav-ex .xm-hic{background:rgba(226,254,23,.2);color:#e2fe17}
+  #nav-ex .xm-ht{display:flex;flex-direction:column;gap:.15rem;min-width:0}#nav-ex .xm-ht b{font-size:1.12rem;font-weight:900;line-height:1.25}#nav-ex .xm-ht small{font-size:.76rem;opacity:.68}
+  #nav-ex #nav-ft{padding:0 0 .6rem}
+  #nav-ft .xm-card{border-radius:20px;border:1px solid #e3e8ef;background:#fff;padding:.2rem .85rem;margin:0 0 .8rem;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  html.glass #nav-ft .xm-card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);box-shadow:none}
+  #nav-ft .xm-row{display:flex;align-items:center;gap:.8rem;width:100%;min-height:56px;padding:.45rem 0;background:transparent!important;border:0!important;border-radius:0!important;color:inherit!important;font:inherit;font-weight:800;font-size:.98rem;text-align:start;cursor:pointer;box-shadow:none!important;transform:none!important}
+  #nav-ft .xm-card>.xm-row+.xm-row,#nav-ft .xm-card>.xm-row+.xm-pre{border-top:1px solid #edf0f5!important}html.glass #nav-ft .xm-card>.xm-row+.xm-row{border-top-color:rgba(255,255,255,.1)!important}
+  #nav-ft .xm-lb{flex:1;min-width:0}
+  #nav-ft .xm-ic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center}
+  #nav-ft .xm-ic.lime{background:rgba(226,254,23,.42);color:#3f6212}#nav-ft .xm-ic.vio{background:rgba(139,92,246,.16);color:#6d28d9}#nav-ft .xm-ic.yel{background:rgba(250,204,21,.34);color:#a16207}
+  #nav-ft .xm-ic.gry{background:rgba(100,116,139,.15);color:#475569}#nav-ft .xm-ic.grn{background:rgba(34,197,94,.2);color:#15803d}#nav-ft .xm-ic.red{background:rgba(239,68,68,.16);color:#dc2626}
+  html.glass #nav-ft .xm-ic.lime{color:#e2fe17}html.glass #nav-ft .xm-ic.vio{color:#c4b5fd}html.glass #nav-ft .xm-ic.yel{color:#fde047}html.glass #nav-ft .xm-ic.gry{color:#cbd5e1}html.glass #nav-ft .xm-ic.grn{color:#86efac}html.glass #nav-ft .xm-ic.red{color:#fca5a5}
+  #nav-ft .xm-ch{flex:none;display:grid;place-items:center;opacity:.8}
+  #nav-ft .xm-badge{display:inline-block;min-width:2.1rem;padding:.2rem .7rem;border-radius:99px;background:rgba(226,254,23,.5);color:#3f6212;font-weight:900;font-size:.95rem;text-align:center}#nav-ft .xm-badge.off{background:rgba(128,128,128,.2);color:inherit}
+  html.glass #nav-ft .xm-badge{color:#e2fe17;background:rgba(226,254,23,.2)}
+  #nav-ft .xm-lang{background:rgba(226,254,23,.14);border-color:rgba(163,196,10,.55)}html.glass #nav-ft .xm-lang{background:rgba(226,254,23,.08);border-color:rgba(226,254,23,.4)}
+  #nav-ft .xm-two{display:flex;flex-direction:column;gap:.55rem;padding:.2rem 0 .75rem}
+  #nav-ft .xm-opt{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:.6rem;padding:.3rem .75rem;border-radius:14px;border:1.5px solid #dfe5ee!important;background:#fff!important;color:inherit!important;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:none!important;transform:none!important}
+  html.glass #nav-ft .xm-opt{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.2)!important}
+  #nav-ft .xm-opt.on{background:rgba(226,254,23,.34)!important;border-color:#a3c40a!important}html.glass #nav-ft .xm-opt.on{background:rgba(226,254,23,.2)!important;border-color:#e2fe17!important}
+  #nav-ft .xm-opt .xm-fl{display:grid;place-items:center;flex:none}#nav-ft .xm-opt .xm-ck{margin-inline-start:auto;color:#15803d;display:grid;place-items:center}
+  #nav-ft .xm-rowt{flex-wrap:wrap}#nav-ft .xm-rowt .xm-lb{flex:1 1 auto;min-width:3.2rem}#nav-ft .xm-rowt .xm-ic{width:42px;height:42px}
+  #nav-ft .xm-pills{display:flex;flex-direction:column;flex:1 1 100%;gap:.55rem;padding:0 0 .75rem}#nav-ft .xm-pills .xm-pill{display:flex;align-items:center;justify-content:flex-start;gap:.6rem;width:100%;min-height:46px;padding:.3rem .8rem;border-radius:14px;font-size:.95rem}#nav-ft .xm-pills .xm-pill svg{width:20px;height:20px}#nav-ft .xm-pills .xm-pill .xm-ck{margin-inline-start:auto;display:grid;place-items:center}
+  #nav-ft .xm-pill{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;padding:.3rem .85rem;border-radius:99px;border:1px solid rgba(128,128,128,.22)!important;background:rgba(128,128,128,.12)!important;color:inherit!important;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;box-shadow:none!important;transform:none!important}
+  #nav-ft .xm-pill.on{background:linear-gradient(180deg,#effe17,#e2fe17)!important;color:#1f2123!important;border-color:transparent!important}
+  #nav-ft .xm-pill.xm-holo{background:rgba(139,92,246,.14)!important;color:#6d28d9!important;border-color:rgba(139,92,246,.4)!important}html.glass #nav-ft .xm-pill.xm-holo{color:#c4b5fd!important}
+  #nav-ft .xm-pre{margin:0;padding:.2rem 0 .8rem;white-space:pre-line;font:inherit;font-size:.82rem;line-height:1.7;opacity:.8}
+  #nav-ft .xm-out{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.07)}html.glass #nav-ft .xm-out{background:rgba(239,68,68,.12)}
+  #nav-ft .xm-outr .xm-lb{color:#dc2626;font-weight:900}html.glass #nav-ft .xm-outr .xm-lb{color:#fca5a5}
+}
+@media (max-width:760px){html.glass #nav-ft .xm-opt .xm-ck{color:#bef264}}
+
+@media (max-width:760px){#nav-ex .xm-hd .xm-back{margin-inline-start:auto;flex:none;width:40px;height:40px;border-radius:15px;display:grid;place-items:center;padding:0;cursor:pointer;background:rgba(100,116,139,.14)!important;color:inherit!important;border:1px solid rgba(100,116,139,.22)!important;box-shadow:none!important}html.glass #nav-ex .xm-hd .xm-back{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.2)!important}}
+
+/* وسم «جديد» على صف «تحديث الموقع» في قائمة الإعدادات */
+#nav-ft .xm-badge.xm-new{background:#e53935;color:#fff;direction:ltr}
+html.glass #nav-ft .xm-badge.xm-new{background:#e53935;color:#fff}

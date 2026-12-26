@@ -1,0 +1,42 @@
+{
+ "v": 1,
+ "settings": {
+  "domain": "alyssumdz.com",
+  "runner": false,
+  "fbNative": true,
+  "hashtags": [
+   {
+    "n": "عام",
+    "t": "#الجزائر #دفع_عند_الاستلام #توصيل_58_ولاية"
+   },
+   {
+    "n": "طبيعي",
+    "t": "#منتجات_طبيعية #عناية_طبيعية #أعشاب"
+   }
+  ],
+  "jpg": {
+   "assets/img/anti-acne/presentation/anti-acne 004.webp": "assets/img/pages/social-ig-1791563791862.jpg"
+  }
+ },
+ "rule": {
+  "perDay": 3,
+  "start": "10:00",
+  "end": "21:00",
+  "days": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "channels": [
+   "fb",
+   "ig"
+  ],
+  "jitter": true
+ },
+ "posts": [],
+ "campaigns": []
+}

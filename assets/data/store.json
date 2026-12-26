@@ -1,0 +1,35 @@
+{
+  "name": "ALYSSUM",
+  "tagline": "ALYSSUM علامة تجارية متخصصة في المنتجات الطبيعية للعناية بالجمال والصحة، تقدم مستحضرات ومنتجات مختارة بعناية تجمع بين جودة المكونات والاهتمام باحتياجاتك اليومية، لتمنحك تجربة عناية مميزة تجمع بين الطبيعة والجودة والثقة.",
+  "email": "contact.alyssumbio@gmail.com",
+  "phone": "",
+  "wa": "213541138189",
+  "instagram": "alyssumdzofficiel",
+  "social": {
+    "instagram": "https://instagram.com/alyssumdzofficiel"
+  },
+  "address": "الجزائر العاصمة",
+  "country": "DZ",
+  "lang": "ar",
+  "langSwitch": false,
+  "tz": "Africa/Algiers",
+  "dateFmt": "DD/MM/YYYY",
+  "timeFmt": "24",
+  "weekStart": "sat",
+  "currency": "دج",
+  "currencyCode": "DZD",
+  "maintenance": false,
+  "maintMsg": "",
+  "kind": "physical",
+  "kindAsk": false,
+  "deletion": null,
+  "domain": {
+    "mode": "platform",
+    "value": "",
+    "status": "requested",
+    "at": "2026-10-10T00:10:57.026Z",
+    "requests": []
+  },
+  "updatedAt": "2026-12-02T12:43:30.882Z",
+  "edition": "pro"
+}

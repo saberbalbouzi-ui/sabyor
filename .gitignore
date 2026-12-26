@@ -1,0 +1,19 @@
+dist/
+
+# أسرار محلية (لا تُرفع أبداً)
+.env
+.env.*
+!.env.example
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+
+dist/
+
+# رابط محلي للاختبارات (لا يُرفع: يكسر بناء GitHub Pages)
+/node_modules
+
+__pycache__/
+*.pyc

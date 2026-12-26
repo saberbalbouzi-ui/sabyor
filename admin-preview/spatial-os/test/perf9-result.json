@@ -1,0 +1,317 @@
+{
+ "env": {},
+ "runs": [
+  {
+   "panels": 1,
+   "rep": 0,
+   "acceptedEvents": 4,
+   "refreshes": 0,
+   "noop": 0,
+   "refreshMsTotal": 0,
+   "bridgeMsTotal": 0,
+   "refreshMsMax": 0,
+   "eventToLastRefreshMs": 0,
+   "syncLatencyMs": {
+    "median": 0,
+    "max": 0
+   },
+   "wallMs": 7697,
+   "requests": {
+    "orders": 0,
+    "data": 1,
+    "put": 1,
+    "admin": 0,
+    "writes": 4,
+    "other": 2
+   },
+   "msgBytes": 938,
+   "longTasks": 0,
+   "longTaskMs": 0,
+   "perPanel": {
+    "ord": 0
+   }
+  },
+  {
+   "panels": 1,
+   "rep": 1,
+   "acceptedEvents": 4,
+   "refreshes": 0,
+   "noop": 0,
+   "refreshMsTotal": 0,
+   "bridgeMsTotal": 0,
+   "refreshMsMax": 0,
+   "eventToLastRefreshMs": 0,
+   "syncLatencyMs": {
+    "median": 0,
+    "max": 0
+   },
+   "wallMs": 7627,
+   "requests": {
+    "orders": 0,
+    "data": 1,
+    "put": 1,
+    "admin": 0,
+    "writes": 4,
+    "other": 0
+   },
+   "msgBytes": 938,
+   "longTasks": 2,
+   "longTaskMs": 177,
+   "perPanel": {
+    "ord": 0
+   }
+  },
+  {
+   "naive": {
+    "panels": 1,
+    "reloadAllMs": 1300,
+    "requests": {
+     "orders": 2,
+     "data": 1,
+     "put": 0,
+     "admin": 1,
+     "writes": 1,
+     "other": 65
+    },
+    "allRequests": 70
+   }
+  },
+  {
+   "panels": 2,
+   "rep": 0,
+   "acceptedEvents": 4,
+   "refreshes": 2,
+   "noop": 0,
+   "refreshMsTotal": 45,
+   "bridgeMsTotal": 24,
+   "refreshMsMax": 35,
+   "eventToLastRefreshMs": 5227,
+   "syncLatencyMs": {
+    "median": 286,
+    "max": 286
+   },
+   "wallMs": 7918,
+   "requests": {
+    "orders": 1,
+    "data": 2,
+    "put": 1,
+    "admin": 0,
+    "writes": 4,
+    "other": 3
+   },
+   "msgBytes": 1309,
+   "longTasks": 1,
+   "longTaskMs": 80,
+   "perPanel": {
+    "ord": 0,
+    "ana": 2
+   }
+  },
+  {
+   "panels": 2,
+   "rep": 1,
+   "acceptedEvents": 4,
+   "refreshes": 2,
+   "noop": 0,
+   "refreshMsTotal": 29,
+   "bridgeMsTotal": 27,
+   "refreshMsMax": 17,
+   "eventToLastRefreshMs": 5222,
+   "syncLatencyMs": {
+    "median": 267,
+    "max": 267
+   },
+   "wallMs": 8053,
+   "requests": {
+    "orders": 1,
+    "data": 2,
+    "put": 1,
+    "admin": 0,
+    "writes": 4,
+    "other": 0
+   },
+   "msgBytes": 1310,
+   "longTasks": 2,
+   "longTaskMs": 137,
+   "perPanel": {
+    "ord": 0,
+    "ana": 2
+   }
+  },
+  {
+   "naive": {
+    "panels": 2,
+    "reloadAllMs": 1923,
+    "requests": {
+     "orders": 4,
+     "data": 2,
+     "put": 0,
+     "admin": 2,
+     "writes": 2,
+     "other": 131
+    },
+    "allRequests": 141
+   }
+  },
+  {
+   "panels": 3,
+   "rep": 0,
+   "acceptedEvents": 4,
+   "refreshes": 4,
+   "noop": 0,
+   "refreshMsTotal": 148,
+   "bridgeMsTotal": 104,
+   "refreshMsMax": 74,
+   "eventToLastRefreshMs": 5247,
+   "syncLatencyMs": {
+    "median": 306,
+    "max": 346
+   },
+   "wallMs": 7733,
+   "requests": {
+    "orders": 2,
+    "data": 3,
+    "put": 1,
+    "admin": 0,
+    "writes": 4,
+    "other": 4
+   },
+   "msgBytes": 1612,
+   "longTasks": 1,
+   "longTaskMs": 71,
+   "perPanel": {
+    "ord": 0,
+    "ana": 2,
+    "inv": 2
+   }
+  },
+  {
+   "panels": 3,
+   "rep": 1,
+   "acceptedEvents": 4,
+   "refreshes": 4,
+   "noop": 0,
+   "refreshMsTotal": 133,
+   "bridgeMsTotal": 99,
+   "refreshMsMax": 56,
+   "eventToLastRefreshMs": 5228,
+   "syncLatencyMs": {
+    "median": 281,
+    "max": 307
+   },
+   "wallMs": 7876,
+   "requests": {
+    "orders": 2,
+    "data": 3,
+    "put": 1,
+    "admin": 0,
+    "writes": 4,
+    "other": 0
+   },
+   "msgBytes": 1612,
+   "longTasks": 3,
+   "longTaskMs": 293,
+   "perPanel": {
+    "ord": 0,
+    "ana": 2,
+    "inv": 2
+   }
+  },
+  {
+   "naive": {
+    "panels": 3,
+    "reloadAllMs": 3185,
+    "requests": {
+     "orders": 6,
+     "data": 3,
+     "put": 0,
+     "admin": 3,
+     "writes": 3,
+     "other": 197
+    },
+    "allRequests": 212
+   }
+  },
+  {
+   "panels": 4,
+   "rep": 0,
+   "acceptedEvents": 4,
+   "refreshes": 5,
+   "noop": 0,
+   "refreshMsTotal": 282,
+   "bridgeMsTotal": 162,
+   "refreshMsMax": 95,
+   "eventToLastRefreshMs": 5320,
+   "syncLatencyMs": {
+    "median": 312,
+    "max": 346
+   },
+   "wallMs": 7886,
+   "requests": {
+    "orders": 2,
+    "data": 4,
+    "put": 1,
+    "admin": 0,
+    "writes": 4,
+    "other": 4
+   },
+   "msgBytes": 1763,
+   "longTasks": 3,
+   "longTaskMs": 221,
+   "perPanel": {
+    "ord": 0,
+    "ana": 2,
+    "inv": 2,
+    "prod": 1
+   }
+  },
+  {
+   "panels": 4,
+   "rep": 1,
+   "acceptedEvents": 4,
+   "refreshes": 5,
+   "noop": 0,
+   "refreshMsTotal": 320,
+   "bridgeMsTotal": 137,
+   "refreshMsMax": 98,
+   "eventToLastRefreshMs": 5291,
+   "syncLatencyMs": {
+    "median": 319,
+    "max": 348
+   },
+   "wallMs": 8018,
+   "requests": {
+    "orders": 2,
+    "data": 4,
+    "put": 1,
+    "admin": 0,
+    "writes": 4,
+    "other": 0
+   },
+   "msgBytes": 1763,
+   "longTasks": 3,
+   "longTaskMs": 215,
+   "perPanel": {
+    "ord": 0,
+    "ana": 2,
+    "inv": 2,
+    "prod": 1
+   }
+  },
+  {
+   "naive": {
+    "panels": 4,
+    "reloadAllMs": 4620,
+    "requests": {
+     "orders": 8,
+     "data": 4,
+     "put": 0,
+     "admin": 4,
+     "writes": 4,
+     "other": 266
+    },
+    "allRequests": 286
+   }
+  }
+ ]
+}

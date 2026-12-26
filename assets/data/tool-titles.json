@@ -1,0 +1,557 @@
+{
+  "_doc": "عناوين وأوصاف أيقونات أدوات الصور كنصوص مستقلة عن الصور (قابلة للترجمة). أضف لغة جديدة بإضافة مفتاحها في t وd لكل أداة. الصور في assets/realistic_tool_icons_svg بلا أي كتابة.",
+  "langs": [
+    "ar",
+    "fr",
+    "en"
+  ],
+  "default": "ar",
+  "tools": {
+    "bg": {
+      "icon": "01-suppression-de-fond",
+      "t": {
+        "ar": "نزع الخلفية",
+        "fr": "Suppression de fond",
+        "en": "Remove background"
+      },
+      "d": {
+        "ar": "اجعل خلفية أي منتج شفافة بنقرة",
+        "fr": "Retirez le fond d'une image",
+        "en": "Remove an image background"
+      }
+    },
+    "gen": {
+      "icon": "02-generateur-d-images",
+      "t": {
+        "ar": "مولّد الصور",
+        "fr": "Générateur d'images",
+        "en": "Image generator"
+      },
+      "d": {
+        "ar": "ولّد صور منتجات وإعلانات بمقاسات المنصات",
+        "fr": "Générez des scènes et produits avec l'IA",
+        "en": "Generate scenes and products with AI"
+      }
+    },
+    "fashion": {
+      "icon": "04-modele-virtuel",
+      "t": {
+        "ar": "استوديو الأزياء",
+        "fr": "Studio de mode",
+        "en": "Fashion studio"
+      },
+      "d": {
+        "ar": "عارض افتراضي ومانيكان غير مرئي ومسطح",
+        "fr": "Modèle virtuel et mannequin invisible",
+        "en": "Virtual model and ghost mannequin"
+      }
+    },
+    "tryon": {
+      "icon": "05-essayage-virtuel",
+      "t": {
+        "ar": "تجربة افتراضية",
+        "fr": "Essayage virtuel",
+        "en": "Virtual try-on"
+      },
+      "d": {
+        "ar": "شاهد القطعة على جسم شخص حقيقي",
+        "fr": "Voyez l'article sur vous",
+        "en": "See the item on you"
+      }
+    },
+    "xp": {
+      "icon": "n-xp",
+      "t": {
+        "ar": "توسيع الخلفية",
+        "fr": "Extension du fond",
+        "en": "Expand background"
+      },
+      "d": {
+        "ar": "مدّ الصورة خارج إطارها",
+        "fr": "Étendez l'image hors du cadre",
+        "en": "Extend the image beyond its frame"
+      }
+    },
+    "erase": {
+      "icon": "09-supprimer-des-objets",
+      "t": {
+        "ar": "ممحاة",
+        "fr": "Gomme",
+        "en": "Eraser"
+      },
+      "d": {
+        "ar": "امسح الأشياء غير المرغوبة بالفرشاة",
+        "fr": "Effacez ce que vous ne voulez pas",
+        "en": "Erase what you don't want"
+      }
+    },
+    "recolor": {
+      "icon": "10-recolorer-vetements",
+      "t": {
+        "ar": "تلوين الملابس",
+        "fr": "Recolorer les vêtements",
+        "en": "Recolor clothing"
+      },
+      "d": {
+        "ar": "ألوان متعددة من صورة واحدة",
+        "fr": "Plusieurs couleurs depuis une image",
+        "en": "Several colors from one image"
+      }
+    },
+    "brand": {
+      "icon": "11-identite-visuelle",
+      "t": {
+        "ar": "الهوية البصرية",
+        "fr": "Identité visuelle",
+        "en": "Brand kit"
+      },
+      "d": {
+        "ar": "ألوان وخط وشعار علامتك في كل صورة",
+        "fr": "Polices, couleurs et logo",
+        "en": "Fonts, colors and logo"
+      }
+    },
+    "logo": {
+      "icon": "12-createur-de-logo",
+      "t": {
+        "ar": "منشئ الشعار",
+        "fr": "Créateur de logo",
+        "en": "Logo maker"
+      },
+      "d": {
+        "ar": "شعار بألوان علامتك",
+        "fr": "Logo aux couleurs de votre marque",
+        "en": "Logo in your brand colors"
+      }
+    },
+    "batch": {
+      "icon": "n-batch",
+      "t": {
+        "ar": "معالجة الدفعات",
+        "fr": "Traitement par lots",
+        "en": "Batch processing"
+      },
+      "d": {
+        "ar": "عدّل مئات الصور دفعة واحدة",
+        "fr": "Traitez beaucoup d'images à la fois",
+        "en": "Process many images at once"
+      }
+    },
+    "catalog": {
+      "icon": "n-catalog",
+      "t": {
+        "ar": "كتالوج المنتجات",
+        "fr": "Catalogue produits",
+        "en": "Product catalog"
+      },
+      "d": {
+        "ar": "افحص ووحّد أغلفة متجرك كله",
+        "fr": "Contrôlez les visuels de votre boutique",
+        "en": "Check your store visuals"
+      }
+    },
+    "vgen": {
+      "icon": "07-generateur-de-video",
+      "t": {
+        "ar": "مولّد الفيديو",
+        "fr": "Générateur de vidéo",
+        "en": "Video generator"
+      },
+      "d": {
+        "ar": "فيديو إعلاني من صورة ووصف أو قالب",
+        "fr": "Vidéo publicitaire à partir d'une image",
+        "en": "Ad video from an image"
+      }
+    },
+    "barcode": {
+      "icon": "n-barcode",
+      "t": {
+        "ar": "مولّد الباركود و QR",
+        "fr": "Générateur de code-barres et QR",
+        "en": "Barcode & QR generator"
+      },
+      "d": {
+        "ar": "رمز QR وباركود جاهزان للطباعة بصيغة PNG أو WebP",
+        "fr": "Créez un QR code ou un code-barres et téléchargez-le en PNG ou WebP",
+        "en": "Create a QR or barcode and download it as PNG or WebP"
+      }
+    },
+    "studio3d": {
+      "icon": "n-studio3d",
+      "t": {
+        "ar": "استوديو 3D",
+        "fr": "Studio 3D",
+        "en": "3D Studio"
+      },
+      "d": {
+        "ar": "علب وعبوات ثلاثية الأبعاد",
+        "fr": "Boîtes et emballages 3D",
+        "en": "3D boxes and packs"
+      }
+    },
+    "magiclayers": {
+      "icon": "n-magiclayers",
+      "t": {
+        "ar": "Magic Layers — تفكيك الصورة إلى طبقات",
+        "fr": "Magic Layers — séparer l'image en calques",
+        "en": "Magic Layers — split an image into layers"
+      },
+      "d": {
+        "ar": "حوّل أي صورة إلى طبقات مستقلة: كل عنصر على حدة والنصوص نصّ حقيقي قابل للتعديل",
+        "fr": "Transformez une image en calques indépendants : éléments et vrais textes sur un fond",
+        "en": "Turn any image into independent layers: elements and real text over a background"
+      }
+    },
+    "pagepilot": {
+      "icon": "n-pagepilot",
+      "t": {
+        "ar": "منشئ الصفحات",
+        "fr": "Créateur de pages",
+        "en": "Page builder"
+      },
+      "d": {
+        "ar": "من منتج أو رابط أو وصف إلى صفحة هبوط كاملة قابلة للتعديل في دقائق",
+        "fr": "Une page de vente complète éditable",
+        "en": "A complete editable landing page"
+      }
+    },
+    "st": {
+      "icon": "n-st",
+      "t": {
+        "ar": "استوديو المنتج",
+        "fr": "Studio produit",
+        "en": "Product studio"
+      },
+      "d": {
+        "ar": "مشهد بالوصف أو خلفية وظل ومقاس موحّد",
+        "fr": "Scène par description, fond, ombre et format",
+        "en": "Scene by description, background, shadow and size"
+      }
+    },
+    "vd": {
+      "icon": "n-vd",
+      "t": {
+        "ar": "تحريك الصورة",
+        "fr": "Animation d'image",
+        "en": "Image animation"
+      },
+      "d": {
+        "ar": "حرّك صورة منتجك لفيديو قصير",
+        "fr": "Animez votre image en courte vidéo",
+        "en": "Animate your image into a short video"
+      }
+    },
+    "vad": {
+      "icon": "22-video-ads",
+      "t": {
+        "ar": "إعلان فيديو",
+        "fr": "Vidéo publicitaire",
+        "en": "Video ad"
+      },
+      "d": {
+        "ar": "إعلانات UGC وتيك توك ومنتج بصوت ولغات متعددة",
+        "fr": "Vidéo publicitaire à partir de vos images",
+        "en": "Video ads from your images"
+      }
+    },
+    "v360": {
+      "icon": "n-v360",
+      "t": {
+        "ar": "عرض 360° للمنتج",
+        "fr": "Vue 360° du produit",
+        "en": "Product 360° view"
+      },
+      "d": {
+        "ar": "منتجك يدور بسحب الزائر",
+        "fr": "Vue rotative du produit",
+        "en": "Rotating product view"
+      }
+    },
+    "txt2img": {
+      "icon": "n-txt2img",
+      "t": {
+        "ar": "صورة من وصف نصي",
+        "fr": "Image à partir d'un texte",
+        "en": "Text to image"
+      },
+      "d": {
+        "ar": "اكتب فكرتك وتُولَّد صورة جديدة",
+        "fr": "Créez une image à partir d'une description",
+        "en": "Create an image from a description"
+      }
+    },
+    "mk": {
+      "icon": "n-mk",
+      "t": {
+        "ar": "ماسك",
+        "fr": "Masque",
+        "en": "Mask"
+      },
+      "d": {
+        "ar": "اقتطع الصورة بأي شكل",
+        "fr": "Découpez l'image en forme",
+        "en": "Cut the image into a shape"
+      }
+    },
+    "pz": {
+      "icon": "n-pz",
+      "t": {
+        "ar": "بازل",
+        "fr": "Puzzle",
+        "en": "Puzzle"
+      },
+      "d": {
+        "ar": "قسّم الصورة إلى قطع أحجية",
+        "fr": "Transformez l'image en puzzle",
+        "en": "Turn the image into a puzzle"
+      }
+    },
+    "cap": {
+      "icon": "n-cap",
+      "t": {
+        "ar": "التقاط العناصر",
+        "fr": "Capture d'éléments",
+        "en": "Capture elements"
+      },
+      "d": {
+        "ar": "استخرج كل عنصر في الصورة منفصلاً",
+        "fr": "Séparez les éléments de l'image",
+        "en": "Separate the image elements"
+      }
+    },
+    "rt": {
+      "icon": "n-rt",
+      "t": {
+        "ar": "لمسات وتصحيح",
+        "fr": "Retouche et correction",
+        "en": "Retouch & correct"
+      },
+      "d": {
+        "ar": "تحسين تلقائي وإضاءة وألوان",
+        "fr": "Corrigez couleurs, bruit et perspective",
+        "en": "Fix color, noise and perspective"
+      }
+    },
+    "ff": {
+      "icon": "28-soft-edges",
+      "t": {
+        "ar": "حواف ناعمة",
+        "fr": "Bords doux",
+        "en": "Soft edges"
+      },
+      "d": {
+        "ar": "ذوّب حواف الصورة في الخلفية",
+        "fr": "Fondez les bords de l'image",
+        "en": "Fade the image edges"
+      }
+    },
+    "fr": {
+      "icon": "29-frame",
+      "t": {
+        "ar": "إطار وهوية",
+        "fr": "Cadre et identité",
+        "en": "Frame & brand"
+      },
+      "d": {
+        "ar": "إطار وظل وشعار على الصورة",
+        "fr": "Cadre et logo de marque",
+        "en": "Frame and brand logo"
+      }
+    },
+    "bl": {
+      "icon": "n-bl",
+      "t": {
+        "ar": "دمج صور",
+        "fr": "Fusion d'images",
+        "en": "Merge images"
+      },
+      "d": {
+        "ar": "دمج صورة داخل صورة بحواف ناعمة",
+        "fr": "Fusionnez deux images en douceur",
+        "en": "Blend two images smoothly"
+      }
+    },
+    "cl": {
+      "icon": "n-cl",
+      "t": {
+        "ar": "كولاج",
+        "fr": "Collage",
+        "en": "Collage"
+      },
+      "d": {
+        "ar": "اجمع عدة صور في تصميم واحد",
+        "fr": "Assemblez vos images en collage",
+        "en": "Combine images into a collage"
+      }
+    },
+    "resize": {
+      "icon": "n-resize",
+      "t": {
+        "ar": "تغيير المقاس والتوسيع",
+        "fr": "Redimensionner",
+        "en": "Resize"
+      },
+      "d": {
+        "ar": "مقاس أي منصة بنقرة",
+        "fr": "Format adapté à chaque plateforme",
+        "en": "Size for every platform"
+      }
+    },
+    "sl": {
+      "icon": "n-sl",
+      "t": {
+        "ar": "أساليب التصوير",
+        "fr": "Styles de prise de vue",
+        "en": "Photo styles"
+      },
+      "d": {
+        "ar": "17 أسلوب تصوير جاهز",
+        "fr": "Plusieurs styles de photo",
+        "en": "Several photo styles"
+      }
+    },
+    "ai": {
+      "icon": "n-ai",
+      "t": {
+        "ar": "تعديل بالوصف",
+        "fr": "Modifier par description",
+        "en": "Edit by prompt"
+      },
+      "d": {
+        "ar": "اكتب ما تريد تغييره في الصورة",
+        "fr": "Modifiez l'image par une description",
+        "en": "Edit the image with a description"
+      }
+    },
+    "up": {
+      "icon": "n-up",
+      "t": {
+        "ar": "تحسين الجودة",
+        "fr": "Amélioration de la qualité",
+        "en": "Quality boost"
+      },
+      "d": {
+        "ar": "تكبير وحدّة وتقليل ضجيج",
+        "fr": "Plus de netteté et de résolution",
+        "en": "Sharper and higher resolution"
+      }
+    },
+    "relight": {
+      "icon": "n-relight",
+      "t": {
+        "ar": "إعادة الإضاءة",
+        "fr": "Relighting",
+        "en": "Relight"
+      },
+      "d": {
+        "ar": "صحّح الإضاءة الخاطئة دون تغيير المنتج",
+        "fr": "Changez l'éclairage du produit",
+        "en": "Change the product lighting"
+      }
+    },
+    "textrm": {
+      "icon": "n-textrm",
+      "t": {
+        "ar": "إزالة النص والعلامات",
+        "fr": "Retirer texte et marques",
+        "en": "Remove text & marks"
+      },
+      "d": {
+        "ar": "علامات مائية وملصقات ولافتات",
+        "fr": "Effacez textes et marques",
+        "en": "Erase text and watermarks"
+      }
+    },
+    "uncrop": {
+      "icon": "37-restore-crop",
+      "t": {
+        "ar": "استعادة الجزء المقطوع",
+        "fr": "Restaurer la partie coupée",
+        "en": "Restore cropped area"
+      },
+      "d": {
+        "ar": "أكمل المنتج المقطوع عند حافة الصورة",
+        "fr": "Restaurez la partie coupée",
+        "en": "Restore the cropped part"
+      }
+    },
+    "beautify": {
+      "icon": "n-beautify",
+      "t": {
+        "ar": "محسّن المنتج",
+        "fr": "Améliorateur produit",
+        "en": "Product enhancer"
+      },
+      "d": {
+        "ar": "صورة ضعيفة ← احترافية بنقرة",
+        "fr": "Améliorez une photo faible",
+        "en": "Enhance a weak photo"
+      }
+    },
+    "ast": {
+      "icon": "n-ast",
+      "t": {
+        "ar": "مكتبة الأصول",
+        "fr": "Bibliothèque d'assets",
+        "en": "Asset library"
+      },
+      "d": {
+        "ar": "صور وأيقونات وفيديو بلا علامات مائية",
+        "fr": "Photos, icônes et vidéos",
+        "en": "Photos, icons and videos"
+      }
+    },
+    "stk": {
+      "icon": "n-stk",
+      "t": {
+        "ar": "مكتبة الملصقات",
+        "fr": "Bibliothèque d'autocollants",
+        "en": "Sticker library"
+      },
+      "d": {
+        "ar": "آلاف الملصقات الملونة",
+        "fr": "Des milliers d'autocollants",
+        "en": "Thousands of stickers"
+      }
+    },
+    "blur": {
+      "icon": "n-blur",
+      "t": {
+        "ar": "تمويه",
+        "fr": "Flou",
+        "en": "Blur"
+      },
+      "d": {
+        "ar": "موّه جزءاً من الصورة بفرشاة أو الصورة كاملة",
+        "fr": "Floutez une zone au pinceau ou toute l'image",
+        "en": "Blur an area with a brush or the whole image"
+      }
+    },
+    "af": {
+      "icon": "n-af",
+      "t": {
+        "ar": "تركيز تلقائي",
+        "fr": "Mise au point automatique",
+        "en": "Auto focus"
+      },
+      "d": {
+        "ar": "حدّة ما تختاره وتمويه الباقي حسب بعده",
+        "fr": "Net là où vous voulez, flou ailleurs",
+        "en": "Keep your focus point sharp and blur the rest"
+      }
+    },
+    "pagerater": {
+      "icon": "n-catalog",
+      "t": {
+        "ar": "تقييم صفحة المنتج",
+        "fr": "Évaluer la page produit",
+        "en": "Product page score"
+      },
+      "d": {
+        "ar": "درجة لصفحة منتجك وما يحسّنها",
+        "fr": "Une note pour votre page produit",
+        "en": "Score your product page"
+      }
+    }
+  }
+}
