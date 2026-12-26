@@ -1,5 +1,6 @@
 // موزّع Sabyor: يحدّد الحساب/الموقع من اسم المضيف عبر tenancy_route (دالة علنية تعيد النوع والحالة فقط).
-// الحالة الراهنة بصدق: لا محتوى متجر ولا لوحة تاجر تُخدَم هنا بعد؛ المضيف المعروف يعرض صفحة «قيد الإعداد» والمجهول 404.
+// الحالة الراهنة بصدق: لوحة التاجر لا تُخدَم بعد. موقع نشط له source بصيغة sb:<uuid> يُقدَّم محتواه الثابت من حاوية Storage العلنية tenants/<uuid>/ (معرّف الموقع من tenancy_route فقط، لا من الطلب)؛
+// وما عدا ذلك: المضيف المعروف يعرض صفحة «قيد الإعداد» والمجهول 404.
 // الجذر وwww وorigin يمرّون إلى الأصل (Pages) دون لمس. أي فشل في البحث ⇒ 503 بلا تخزين (لا تخمين).
 const TTL = 20_000, UNKNOWN_TTL = 8_000, MEMO_MAX = 500, memo = new Map();
 const PASS = h => ["", "www", "origin"].includes(h);
@@ -37,6 +38,39 @@ export async function lookup(host, env, now = Date.now()) {
   return v;
 }
 
+// ---- تقديم المواقع المنشورة (sb:<uuid> ← tenants/<uuid>/...) ----
+const MIME = { html: "text/html; charset=utf-8", css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", mjs: "text/javascript; charset=utf-8", json: "application/json", webmanifest: "application/manifest+json",
+  txt: "text/plain; charset=utf-8", xml: "application/xml", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", avif: "image/avif", ico: "image/x-icon",
+  woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", otf: "font/otf", mp4: "video/mp4", webm: "video/webm", mp3: "audio/mpeg", pdf: "application/pdf" };
+export const siteIdOf = r => { const m = /^sb:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/.exec(String((r && r.source) || "")); return r && r.status === "active" && m ? m[1] : null; };
+// مسار الطلب ← مسار نسبي آمن داخل مجلد الموقع، أو null (ممنوع/غير معروف). لا ".." ولا ملفات مخفية ولا امتداد غير معروف (php/env/sql... ⇒ 404).
+export function relPath(pathname) {
+  let d; try { d = decodeURIComponent(pathname); } catch (_) { return null; }
+  if (/[\\\u0000-\u001f\u007f]/.test(d) || d.includes("//")) return null;
+  const segs = d.split("/").filter((x, i, a) => !(x === "" && i === 0)); const last = segs[segs.length - 1] ?? "";
+  const dir = d.endsWith("/") || last === "" || !last.includes(".");
+  const parts = dir ? segs.filter(x => x !== "") : segs;
+  if (parts.some(x => x === "." || x === ".." || x.startsWith("."))) return null;
+  const rel = dir ? [...parts, "index.html"].join("/") : parts.join("/");
+  return MIME[rel.slice(rel.lastIndexOf(".") + 1).toLowerCase()] ? rel : null;
+}
+async function serve(req, id, url, env, lang, official) {
+  if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { allow: "GET, HEAD", "cache-control": "no-store" } });
+  const rel = relPath(url.pathname); if (!rel) return page(lang, "nf", 404, official);
+  const get = async f => fetch(`${env.SUPABASE_URL}/storage/v1/object/public/tenants/${id}/${f.split("/").map(encodeURIComponent).join("/")}`, { method: "GET" });
+  let up, status = 200, file = rel;
+  try {
+    up = await get(rel);
+    if (up.status === 400 || up.status === 404) { if (rel !== "404.html") { const nf = await get("404.html"); if (nf.ok) { up = nf; status = 404; file = "404.html"; } else return page(lang, "nf", 404, official); } else return page(lang, "nf", 404, official); }
+    else if (!up.ok) throw new Error("storage_" + up.status);
+  } catch (_) { return page(lang, "err", 503, official, { "retry-after": "30" }); }
+  const ext = file.slice(file.lastIndexOf(".") + 1).toLowerCase();
+  const h = { "content-type": MIME[ext], "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "strict-transport-security": "max-age=31536000",
+    "cache-control": status === 404 ? "no-store" : ext === "html" ? "public, max-age=60" : "public, max-age=3600" };
+  const len = up.headers.get("content-length"); if (len) h["content-length"] = len;
+  return new Response(req.method === "HEAD" ? null : up.body, { status, headers: h });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), host = url.hostname.toLowerCase(), pd = String(env.PLATFORM_DOMAIN || "sabyor.com").toLowerCase();
@@ -51,6 +85,7 @@ export default {
       if (r.state === "archived") return page(lang, "arch", 410, official);
       if (r.state === "closed") return page(lang, "gone", 410, official);
       const dash = url.pathname === "/dashboard" || url.pathname.startsWith("/dashboard/");
+      const sid = dash ? null : siteIdOf(r); if (sid) return serve(req, sid, url, env, lang, official);
       return page(lang, dash ? "dash" : "setup", 200, official);
     }
     return page(lang, "nf", 404, official);
