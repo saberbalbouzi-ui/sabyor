@@ -32,3 +32,4 @@ jobs:
         run: node --test platform/sabyor-router/test/router.test.mjs
       - name: ترجمة لوحة المدير العام
         run: python3 scripts/sabyor/dashboard/preview/test-i18n.py
+        - run: sudo apt-get install -y python3-cryptography >/dev/null && python3 scripts/sabyor/updates/test-mirror.py

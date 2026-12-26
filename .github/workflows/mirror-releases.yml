@@ -1,0 +1,28 @@
+# يعكس قناة التحديث الموقَّعة من alyssumdz/releases إلى هذا المستودع (إضافي فقط، بعد التحقق من التوقيع وsha256).
+# لا أسرار: المصدر عام، والدفع بـGITHUB_TOKEN إلى هذا المستودع.
+name: mirror-releases
+on:
+  schedule: [{ cron: "17 */2 * * *" }]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: mirror-releases
+jobs:
+  mirror:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y python3-cryptography >/dev/null
+      - name: Fetch source channel
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/saberbalbouzi-ui/alyssumdz.git "$RUNNER_TEMP/src"
+          git -C "$RUNNER_TEMP/src" sparse-checkout set releases
+      - name: Verify and mirror
+        run: python3 scripts/sabyor/updates/mirror-releases.py --src "$RUNNER_TEMP/src/releases" --dst releases
+      - name: Commit
+        run: |
+          git add releases
+          git diff --cached --quiet && { echo "لا جديد"; exit 0; }
+          git config user.name "release-mirror"; git config user.email "release-mirror@users.noreply.github.com"
+          git commit -qm "مرآة قناة التحديث من alyssumdz (بعد التحقق من التوقيع)"
+          git push origin HEAD:main
