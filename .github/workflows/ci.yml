@@ -1,0 +1,34 @@
+# CI مستودع SABYOR (S2 — G3c). يبني حزمة sabyor.com بأمر Cloudflare نفسه ويفحصها.
+# بلا أسرار ولا نشر: النشر يتم عبر ربط Cloudflare Pages بهذا المستودع.
+name: ci
+on:
+  push:
+    branches: ['**']
+  pull_request:
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  sabyor:
+    name: SABYOR — بناء حزمة sabyor.com وفحصها
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: الموقع العام مطابق للمصدر
+        run: python3 scripts/sabyor/build.py --check
+      - name: بناء حزمة Pages وفحصها
+        run: |
+          python3 scripts/sabyor/deploy/make-package.py
+          python3 scripts/sabyor/deploy/verify-package.py
+      - name: متصفح حقيقي للحزمة
+        run: |
+          npm i --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
+          NODE_PATH=$PWD/node_modules node scripts/sabyor/deploy/test-package.js
+      - name: الموزّع
+        run: node --test platform/sabyor-router/test/router.test.mjs
+      - name: ترجمة لوحة المدير العام
+        run: python3 scripts/sabyor/dashboard/preview/test-i18n.py
