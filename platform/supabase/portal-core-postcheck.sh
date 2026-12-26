@@ -6,8 +6,8 @@
 # --before: يتوقّع 404 (الدالة غير موجودة بعد) بدل 401/403 — لإثبات سلامة السكربت قبل التطبيق.
 # ملاحظة: بيئة الجلسة السحابية تستبدل ترويسة Authorization، فالمرحلتان 2 و3 تُشغَّلان من جهاز المالك أو CI لا من الجلسة.
 set -u
-URL=${SB_URL:-https://qvdaiundlkfbmjlummni.supabase.co}
-KEY=${SB_ANON:-sb_publishable_1ZtNDbkZ0uLFEdJeGkX0mw_zwXVI59h}   # مفتاح عام (موجود في صفحات SDP)
+URL=${SB_URL:-https://qsbhblhzhjbyufnzqhqo.supabase.co}
+KEY=${SB_ANON:-sb_publishable_pJdDgr15GWNsvP1Tog5rCw_y6Ix5_Jm}   # مفتاح عام (موجود في صفحات SDP)
 MODE=${1:-anon}; BEFORE=0; [ "${2:-}" = "--before" ] && BEFORE=1
 PASS=0; FAIL=0
 req() { # method path [jwt] [body] -> "HTTP_CODE BODY"

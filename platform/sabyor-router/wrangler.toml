@@ -8,6 +8,6 @@ workers_dev = false
 routes = [{ pattern = "*.sabyor.com/*", zone_name = "sabyor.com" }]
 
 [vars]
-SUPABASE_URL = "https://qvdaiundlkfbmjlummni.supabase.co"
-SUPABASE_KEY = "sb_publishable_1ZtNDbkZ0uLFEdJeGkX0mw_zwXVI59h"   # المفتاح العام فقط؛ الدالة tenancy_route علنية بالتصميم وتعيد النوع والحالة فقط
+SUPABASE_URL = "https://qsbhblhzhjbyufnzqhqo.supabase.co"
+SUPABASE_KEY = "sb_publishable_pJdDgr15GWNsvP1Tog5rCw_y6Ix5_Jm"   # المفتاح العام فقط؛ الدالة tenancy_route علنية بالتصميم وتعيد النوع والحالة فقط
 PLATFORM_DOMAIN = "sabyor.com"

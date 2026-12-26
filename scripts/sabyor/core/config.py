@@ -68,8 +68,8 @@ _su = os.environ.get("SABYOR_SCOUT_URL", "").strip()
 SCOUT_URL = _su if _su.startswith("https://") else ""
 # خدمة الحساب: مشروع المنصة نفسه (alyssumdz). الرابط والمفتاح العام (publishable) آمنان للنشر العلني، وهما نفسهما في assets/js/config.js.
 # لا تضع هنا أبداً مفتاح service_role. للاختبار المحلي: SABYOR_API_URL=http://127.0.0.1:PORT (محاكاة).
-API_URL = os.environ.get("SABYOR_API_URL", "https://qvdaiundlkfbmjlummni.supabase.co").rstrip("/")
-API_KEY = os.environ.get("SABYOR_API_KEY", "sb_publishable_1ZtNDbkZ0uLFEdJeGkX0mw_zwXVI59h")
+API_URL = os.environ.get("SABYOR_API_URL", "https://qsbhblhzhjbyufnzqhqo.supabase.co").rstrip("/")
+API_KEY = os.environ.get("SABYOR_API_KEY", "sb_publishable_pJdDgr15GWNsvP1Tog5rCw_y6Ix5_Jm")
 # Google: الزر ظاهر افتراضياً في صفحة الدخول (قرار المالك) لكنه يبقى معطَّلاً ومعتَّماً بلا أي طلب شبكة لمزوّد غير مفعَّل: وقت التشغيل يقرأ
 # /auth/v1/settings ولا يُفعِّل الزر إلا إذا كان external.google === true. Apple مخفي إلى أن يُضاف صراحةً: SABYOR_SOCIAL=google,apple (يلزمه حساب مطوّر).
 # SABYOR_SOCIAL= (فارغ) يُخفي كل الأزرار والفاصل «أو».

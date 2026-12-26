@@ -11,7 +11,7 @@
   لا تجاوز لهذه البوابة بأي خيار. (تنبيه: من يملك مفتاح الخدمة ويكتب إلى Storage بطريقة أخرى لا تحميه أداة سطر أوامر؛ الحماية الأقوى سياسة Storage/دالة خادمية وهي تغيير إنتاجي خارج هذه الأداة.)"""
 import concurrent.futures, importlib.util, json, mimetypes, os, pathlib, re, sys, urllib.error, urllib.parse, urllib.request
 
-URL = "https://qvdaiundlkfbmjlummni.supabase.co"
+URL = "https://qsbhblhzhjbyufnzqhqo.supabase.co"
 BUCKET = "tenants"
 SKIP_DIRS = {"api", "supabase", "platform", "scripts", "ext", ".git", "node_modules", "_data"}
 SKIP_FILES = {"install.php", ".htaccess", "config.php", "LICENSE.md", "README.md", "README-UPDATE.txt", "sw.js.map"}

@@ -1,6 +1,6 @@
 /* إعداد لوحة المزوّد — المفتاح العام (publishable) آمن للنشر؛ لا تضع هنا أبداً مفتاح service_role. */
 window.SAAS_CFG = {
-  URL: "https://qvdaiundlkfbmjlummni.supabase.co",
-  KEY: "sb_publishable_1ZtNDbkZ0uLFEdJeGkX0mw_zwXVI59h",
+  URL: "https://qsbhblhzhjbyufnzqhqo.supabase.co",
+  KEY: "sb_publishable_pJdDgr15GWNsvP1Tog5rCw_y6Ix5_Jm",
   POLL_MS: 25000
 };

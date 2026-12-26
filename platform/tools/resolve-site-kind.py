@@ -52,7 +52,7 @@ def resolve_for_site(url, key, sid, override=""):
 
 def main():
     sid, key = os.environ.get("SITE_ID", ""), os.environ.get("SUPABASE_SERVICE_KEY", "")
-    url = os.environ.get("SUPABASE_URL", "https://qvdaiundlkfbmjlummni.supabase.co").rstrip("/")
+    url = os.environ.get("SUPABASE_URL", "https://qsbhblhzhjbyufnzqhqo.supabase.co").rstrip("/")
     try: kind, notes = resolve_for_site(url, key, sid, os.environ.get("KIND_OVERRIDE"))
     except Refuse as e:
         print("::error::رُفض النشر: %s" % e); sys.exit(1)
