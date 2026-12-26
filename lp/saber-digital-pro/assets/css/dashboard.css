@@ -23,6 +23,7 @@
 .lgc{position:relative;width:min(440px,100%);background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:28px 24px}
 .lgc h1{margin:18px 0 4px;font-size:24px}.lead{margin:0 0 18px;color:var(--mut);font-size:14px}
 .lgl{position:absolute;inset-block-start:14px;inset-inline-end:14px}
+.lgo{display:flex;align-items:center;gap:12px;margin:16px 0 12px;color:var(--mut);font-size:13px}.lgo::before,.lgo::after{content:"";flex:1;height:1px;background:var(--ln)}.gbtn{width:100%}
 .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--lime-a)}
 .brand .mk{width:34px;height:34px;border-radius:22%}.wm{display:flex;flex-direction:column;line-height:1}.wm b{font-size:18px;letter-spacing:.06em;color:var(--tx)}.wm i{font-style:normal;font-size:12.5px;letter-spacing:.14em;color:var(--lime-a);margin-block-start:3px}
 /* الحقول */

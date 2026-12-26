@@ -238,7 +238,7 @@
   function langSwitch(cls) { return '<div class="lsw ' + (cls || "") + '" role="group" aria-label="' + esc(t("اللغة")) + '" dir="ltr">' + ["ar", "fr", "en"].map(function (l) { return '<button type="button" data-a="lang" data-v="' + l + '"' + (l === lang ? ' aria-pressed="true" class="on"' : ' aria-pressed="false"') + ">" + l.toUpperCase() + "</button>"; }).join("") + "</div>"; }
   function applyLang() { var d = document.documentElement; d.lang = lang; d.dir = LANGS[lang].dir; }
   function showLogin(msg) {
-    applyLang(); $("root").innerHTML = '<section class="lg"><div class="lgc">' + langSwitch("lgl") + brand().replace('href="#/overview"', 'href="#"') + "<h1>" + esc(t("لوحة المدير العام")) + '</h1><p class="lead">' + esc(t("دخول مديري المنصة فقط. هذه اللوحة منفصلة عن لوحة التاجر.")) + '</p><form class="af" novalidate><label class="fld"><span>' + esc(t("البريد الإلكتروني")) + '</span><input name="email" type="email" dir="ltr" autocomplete="username" required></label><label class="fld"><span>' + esc(t("كلمة المرور")) + '</span><input name="password" type="password" dir="ltr" autocomplete="current-password" required></label><p class="msg" id="lg-msg" role="alert"' + (msg ? "" : " hidden") + ">" + esc(msg || "") + '</p><button class="btn" type="submit">' + esc(t("دخول")) + "</button></form></div></section>";
+    applyLang(); $("root").innerHTML = '<section class="lg"><div class="lgc">' + langSwitch("lgl") + brand().replace('href="#/overview"', 'href="#"') + "<h1>" + esc(t("لوحة المدير العام")) + '</h1><p class="lead">' + esc(t("دخول مديري المنصة فقط. هذه اللوحة منفصلة عن لوحة التاجر.")) + '</p><form class="af" novalidate><label class="fld"><span>' + esc(t("البريد الإلكتروني")) + '</span><input name="email" type="email" dir="ltr" autocomplete="username" required></label><label class="fld"><span>' + esc(t("كلمة المرور")) + '</span><input name="password" type="password" dir="ltr" autocomplete="current-password" required></label><p class="msg" id="lg-msg" role="alert"' + (msg ? "" : " hidden") + ">" + esc(msg || "") + '</p><button class="btn" type="submit">' + esc(t("دخول")) + '</button></form><div class="lgo"><span>' + esc(t("أو")) + '</span></div><button class="btn g gbtn" type="button" data-a="google">' + esc(t("الدخول بحساب Google")) + "</button></div></section>";
     var f = $("root").querySelector("form"), m = $("lg-msg");
     f.addEventListener("submit", async function (ev) {
       ev.preventDefault(); m.hidden = true; var b = f.querySelector("button"); b.disabled = true;
@@ -323,6 +323,7 @@
   /* ───── الأحداث ───── */
   var A = SBD.A;
   A.logout = function () { saveSess(null); showLogin(); };
+  A.google = function () { location.href = API + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(location.origin + location.pathname); };
   A.menu = function () { $("app").classList.toggle("open"); };
   A.amenu = function () { var m = $("amd"); m.hidden = !m.hidden; };
   A.lang = function (v) { if (!LANGS[v]) return; lang = v; try { localStorage.setItem(LK, v); } catch (e) { /* لا شيء */ } applyLang(); if (sess) { shell(); route(false); refreshBell(); } else showLogin(); };
@@ -359,5 +360,20 @@
   });
 
   /* الإقلاع: يستدعيه dash-boot.js بعد تسجيل كل الأقسام */
-  SBD.boot = function () { loadSess(); if (sess && sess.at) enter(); else showLogin(); };
+  /* الدخول بـGoogle: يعود المزوّد إلى هذه الصفحة برمز في الـfragment (#access_token=…) أو بخطأ (#error=…)؛ يُقرأ ثم يُمسح من الرابط قبل أي رسم.
+     مسارات اللوحة تبدأ بـ«#/» فلا تلتبس بهذا. صلاحية المدير تُتحقَّق بعدها في enter() كأي دخول. */
+  async function fromHash() {
+    var h = location.hash || ""; if (!/^#(access_token|error)=|[#&](access_token|error)=/.test(h)) return null;
+    var p = {}; h.replace(/^#/, "").split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) { try { p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, " ")); } catch (e) { /* قيمة تالفة تُتجاهل */ } } });
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* يبقى الرابط */ }
+    if (!p.access_token) return "";
+    var s = setFromToken({ access_token: p.access_token, refresh_token: p.refresh_token, expires_in: +p.expires_in || 3600 });
+    try { var r = await fetch(API + "/auth/v1/user", { headers: authHdr(s.at) }), u = await r.json(); s.email = (u && u.email) || ""; } catch (e) { /* البريد للعرض فقط */ }
+    saveSess(s); return "ok";
+  }
+  SBD.boot = async function () {
+    loadSess(); var g = await fromHash();
+    if (g === "ok" || (sess && sess.at)) return enter();
+    showLogin(g === "" ? t("تعذّر الدخول عبر Google") : "");
+  };
 })();
