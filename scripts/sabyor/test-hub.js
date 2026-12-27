@@ -37,6 +37,7 @@ const ORDER = ["web", "commerce", "pagebuilder", "studio", "scout", "verify", "a
         outside: q(".dz-c,.dz-end,.dz-feat").filter(e => R(e).right > vw + 1 || R(e).left < -1).length,
         tiny: q(".dz-d,.dz-lead,.dz-ft b,.dz-c h3").filter(e => parseFloat(getComputedStyle(e).fontSize) < 11.5).length,
         tap: q(".dz-cta .dz-btn,.dz-c .dz-btn,.dz-start,.dz-end .dz-btn,.dz-hdr .menu-btn").filter(a => R(a).height < 36).length,
+        tapWho: q(".dz-cta .dz-btn,.dz-c .dz-btn,.dz-start,.dz-end .dz-btn,.dz-hdr .menu-btn").filter(a => R(a).height < 36).map(a => (a.className || "") + "|h=" + Math.round(R(a).height * 10) / 10 + "|w=" + Math.round(R(a).width) + "|" + (a.textContent || "").trim().slice(0, 24)).join(" ;; "),
         ld: q('script[type="application/ld+json"]').map(s => s.textContent).join(""), canon: (document.querySelector("link[rel=canonical]") || {}).href, form: !!document.querySelector("#contact-form"), faq: !!document.querySelector("#faq"),
         ids: q("[id]").map(e => e.id), endBtn: (document.querySelector(".dz-end .dz-btn") || {}).textContent };
     }, ORDER);
@@ -52,7 +53,7 @@ const ORDER = ["web", "commerce", "pagebuilder", "studio", "scout", "verify", "a
     else ck(T, "الهاتف: Web وCommerce بعرض كامل متتاليتان، ثم ثلاثة أزواج جنباً إلى جنب كالتصميم", (B.web[2] - B.web[0]) > W * 0.85 && B.commerce[1] > B.web[3] && (B.commerce[2] - B.commerce[0]) > W * 0.85 && row("pagebuilder", "studio") && row("scout", "verify") && row("assistants", "protect") && B.pagebuilder[1] > B.commerce[3], B);
     ck(T, "كل صور الواجهة تحمّلت ولها نص بديل", d.imgs.length >= 12 && d.imgs.every(Boolean) && d.imgAlt, [d.imgs.length, d.imgs.filter(x => !x).length]);
     ck(T, "لا تمرير أفقي ولا بطاقة خارج الشاشة ولا نص مقصوص", !d.ox && d.outside === 0 && d.clipped === 0, [d.ox, d.outside, d.clipped]);
-    ck(T, "النص ≥ 11.5px وأهداف الضغط ≥ 36px", d.tiny === 0 && d.tap === 0, [d.tiny, d.tap]);
+    ck(T, "النص ≥ 11.5px وأهداف الضغط ≥ 36px", d.tiny === 0 && d.tap === 0, [d.tiny, d.tap, d.tapWho]);
     ck(T, "canonical للرئيسية (لا /services/) وJSON-LD بلا FAQPage، ولا نموذج تواصل ولا FAQ هنا", d.canon === PROD + (lang === "en" ? "/" : "/" + lang + "/") && !/FAQPage/.test(d.ld) && !d.form && !d.faq, [d.canon, d.form, d.faq]);
     ck(T, "لا أخطاء JS", errs.length === 0, errs.slice(0, 3));
     if (dev === "phone") {
