@@ -549,7 +549,7 @@ html:not(.js) .live-frame{display:none}
 .dz-lead{margin:0;color:var(--dz-mut);font-size:clamp(.92rem,1.6vw,1.1rem);line-height:1.75;max-width:48ch}
 .dz-cta{display:flex;flex-wrap:wrap;gap:.6rem}
 @media(max-width:560px){.dz-cta .dz-btn{padding:0 1rem;font-size:.86rem;min-height:44px}}
-.dz-ha img,.dz-art img,.dz-ea img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
+.dz-ha img,.dz-art img,.dz-ea img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 2.5%,#000 97.5%,transparent),linear-gradient(180deg,transparent,#000 4%,#000 96%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 2.5%,#000 97.5%,transparent),linear-gradient(180deg,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
 .dz-ha img{max-width:640px;margin-inline:auto}
 @media(min-width:700px){.dz-hg{grid-template-columns:1fr 1fr;gap:clamp(8px,2vw,40px)}}
 /* المزايا الأربع */
