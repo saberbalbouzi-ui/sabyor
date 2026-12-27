@@ -4,10 +4,10 @@
   "locale": "en_US",
   "name": "English",
   "meta": {
-    "title": "Sabyor — Digital Strategy, SEO Content & Websites",
-    "description": "We turn your digital presence into real opportunities for business growth: SEO content, conversion-focused websites, e-commerce optimization and AI assistants.",
-    "ogTitle": "Sabyor — Turn your digital presence into real business growth",
-    "ogDescription": "SEO content, premium websites, e-commerce optimization and AI assistants for businesses and brands in every market, in English, French and Arabic."
+    "title": "Sabyor — Build, sell and grow online | Websites, e-commerce and tools",
+    "description": "Sabyor is one platform for websites, online stores, page builders, a design studio and assistants. Choose SABYOR WEB or SABYOR COMMERCE and turn on the apps you need.",
+    "ogTitle": "Sabyor — Everything to build, sell and grow online",
+    "ogDescription": "Websites, e-commerce, page builders, a design studio and assistants in one dashboard."
   },
   "ui": {
     "skip": "Skip to content",
@@ -50,7 +50,25 @@
       }
     ],
     "apps": "Apps",
-    "cta": "Start your project"
+    "cta": "Start your project",
+    "hub": [
+      {
+        "id": "products",
+        "label": "Products"
+      },
+      {
+        "id": "apps",
+        "label": "Tools"
+      },
+      {
+        "id": "how",
+        "label": "How it works"
+      },
+      {
+        "page": "agency",
+        "label": "Services"
+      }
+    ]
   },
   "hero": {
     "eyebrow": "Digital studio for businesses and brands",
@@ -855,6 +873,141 @@
       },
       "pro": "PRO",
       "proNote": "Tools marked PRO use PRO credit; the rest are free."
+    }
+  },
+  "agency": {
+    "meta": {
+      "title": "Sabyor — Digital Strategy, SEO Content & Websites",
+      "description": "We turn your digital presence into real opportunities for business growth: SEO content, conversion-focused websites, e-commerce optimization and AI assistants.",
+      "ogTitle": "Sabyor — Turn your digital presence into real business growth",
+      "ogDescription": "SEO content, premium websites, e-commerce optimization and AI assistants for businesses and brands in every market, in English, French and Arabic."
+    }
+  },
+  "hub": {
+    "hero": {
+      "eyebrow": "One platform · Websites · E-commerce · Tools",
+      "title": "Everything to *build, sell and grow* online, in one dashboard.",
+      "lead": "Websites, online stores, page builders, a design studio and assistants. Pick what you need, switch it on, and manage it all in one place.",
+      "cta": "Start with Sabyor",
+      "cta2": "Explore the apps",
+      "mosaic": "Some of the apps inside the Sabyor dashboard",
+      "tags": [
+        [
+          "SABYOR WEB",
+          "product-web"
+        ],
+        [
+          "SABYOR COMMERCE",
+          "product-commerce"
+        ],
+        [
+          "{n} apps and add-ons",
+          "apps"
+        ]
+      ]
+    },
+    "products": {
+      "eyebrow": "Choose your starting point",
+      "title": "Two editions, *one dashboard*.",
+      "lead": "Start with a website or a full store. Every app below works with both, and you can turn add-ons on whenever you need them.",
+      "web": {
+        "n": "SABYOR WEB",
+        "tag": "A website without the store",
+        "d": "Pages and content in one dashboard, without store tools. Studio and the other add-ons stay off until you install them.",
+        "points": [
+          "Visual page editor with phone and tablet preview",
+          "Landing pages and content pages",
+          "Studio and add-ons on demand"
+        ],
+        "cta": "Start a website"
+      },
+      "commerce": {
+        "n": "SABYOR COMMERCE",
+        "tag": "The full e-commerce platform",
+        "d": "Everything for selling online: store templates, products and stock, orders, delivery companies and your order form.",
+        "points": [
+          "Complete store templates you can edit",
+          "Products, stock and orders in one dashboard",
+          "Delivery-company integration for your orders",
+          "Your own domain or a platform subdomain"
+        ],
+        "cta": "See the e-commerce platform"
+      }
+    },
+    "apps": {
+      "eyebrow": "Apps and add-ons",
+      "title": "All the tools *inside your dashboard*.",
+      "lead": "Every app below is available in the Sabyor dashboard. Turn on only what you need.",
+      "groups": {
+        "build": {
+          "n": "01",
+          "t": "Build your pages",
+          "d": "Design pages visually, generate them from an image or a product, or copy a design you like."
+        },
+        "create": {
+          "n": "02",
+          "t": "Create visuals and brands",
+          "d": "Product images, videos, 3D and brand names."
+        },
+        "sell": {
+          "n": "03",
+          "t": "Sell and convert",
+          "d": "Order forms, contact buttons, payment-proof checks and product sourcing."
+        },
+        "grow": {
+          "n": "04",
+          "t": "Protect and speed up",
+          "d": "Keep your content safe and make the site fast."
+        },
+        "assist": {
+          "n": "05",
+          "t": "Assistants",
+          "d": "Assistants that answer visitors and help you work faster."
+        }
+      },
+      "chip": {
+        "available": "Available",
+        "beta": "Beta",
+        "pro": "PRO",
+        "mixed": "Free + PRO"
+      },
+      "learn": "Learn more",
+      "browse": "Browse the Apps hub",
+      "groupsNav": "Jump to a group"
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "From idea to *live site* in three steps.",
+      "steps": [
+        {
+          "t": "Choose your edition",
+          "d": "Start with SABYOR WEB for a website or SABYOR COMMERCE for a store."
+        },
+        {
+          "t": "Turn on the apps you need",
+          "d": "Install and activate page builders, Studio, forms and assistants from the Add-ons page."
+        },
+        {
+          "t": "Publish and grow",
+          "d": "Publish in one click, then add protection, speed and assistants as your site grows."
+        }
+      ]
+    },
+    "services": {
+      "eyebrow": "Prefer it done for you?",
+      "title": "Our studio can *build it with you*.",
+      "lead": "SEO content, conversion-focused websites and AI assistants, delivered by the Sabyor team in English, French and Arabic.",
+      "cta": "See our services"
+    },
+    "items": {
+      "pagebuilder": {
+        "n": "Sabyor Page Builder",
+        "d": "From a product, a link or a description to a full landing page you can edit in minutes."
+      },
+      "studio": {
+        "n": "Sabyor Studio",
+        "d": "{t} design, image and video tools: background removal, product scenes, 360°, virtual try-on and more."
+      }
     }
   }
 }

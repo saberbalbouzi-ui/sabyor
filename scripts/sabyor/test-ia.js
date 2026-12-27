@@ -78,7 +78,7 @@ const SMALL_FONT_FN = () => {
   for (const lang of ["en", "fr", "ar"]) {
     await mock("/__mock/reset");
     const { ctx, page, errs } = await newPage(PHONE);
-    await page.goto(U(lang, "/")); await page.evaluate(() => document.querySelectorAll(".rv").forEach((n) => n.classList.add("in")));
+    await page.goto(U(lang, "/services/")); await page.evaluate(() => document.querySelectorAll(".rv").forEach((n) => n.classList.add("in")));
     const links = await page.$$eval("a[data-wa]", (as) => as.map((a) => ({ id: a.dataset.wa, href: a.href, label: a.getAttribute("aria-label") || "", t: a.target })));
     ok(links.length === 9 && new Set(links.map((l) => l.id)).size === 9, `[${lang}] 9 خدمات كلٌّ برابط واتساب خاص`, JSON.stringify(links.length));
     const names = links.map((l) => l.label.split(": ").slice(1).join(": "));
@@ -160,7 +160,7 @@ const SMALL_FONT_FN = () => {
     await page.goto(U("en", "/ecommerce/")); await Promise.all([page.waitForURL(/account\/sites\/$/), page.locator(".ecom-hero [data-gate]").first().click()]);
     await page.waitForSelector(".ws-card");
     ok(!visited.some((p) => /login/.test(p)) && path_(page) === "/account/sites/", "جلسة نشطة: زر «إنشاء متجر» في صفحة المنصة ⇒ «مواقعي» مباشرة بلا صفحة دخول", visited.join(">"));
-    await page.goto(U("en", "/")); await Promise.all([page.waitForURL(/account\/sites\/$/), page.locator("#platform [data-gate]").first().click()]);
+    await page.goto(U("en", "/services/")); await Promise.all([page.waitForURL(/account\/sites\/$/), page.locator("#platform [data-gate]").first().click()]);
     ok(!visited.some((p) => /login/.test(p)), "جلسة نشطة: بطاقة المنصة في الصفحة العامة ⇒ «مواقعي» مباشرة");
     await page.goto(U("ar", "/")); await page.click(".menu-btn"); const a = page.locator("[data-acct]:visible").first(); await a.waitFor();
     ok(/account\/sites\//.test(await a.getAttribute("href")), "الترويسة تعرض «مواقعي» (من أي مكان داخل Sabyor) ما دامت الجلسة صالحة", await a.getAttribute("href"));
@@ -483,7 +483,7 @@ const SMALL_FONT_FN = () => {
     }
     { const pth = require("path"), crypto = require("crypto"), outd = pth.join(__dirname, "..", "..", "lp", "saber-digital-pro");
       const bad = [], seen = new Set();
-      for (const rel of ["ar/index.html", "fr/index.html", "index.html", "ar/ecommerce/index.html", "fr/ecommerce/index.html", "ecommerce/index.html"]) {
+      for (const rel of ["ar/index.html", "fr/index.html", "index.html", "ar/services/index.html", "fr/services/index.html", "services/index.html", "ar/ecommerce/index.html", "fr/ecommerce/index.html", "ecommerce/index.html"]) {
         const f = pth.join(outd, rel); if (!fs.existsSync(f)) continue;
         for (const m of fs.readFileSync(f, "utf8").matchAll(/assets\/img\/([A-Za-z0-9_.-]+\.(?:webp|avif|png|jpe?g|svg))(\?v=([0-9a-f]{8}))?|(?<![\/\w-])img\/([A-Za-z0-9_.-]+\.(?:webp|avif|png|jpe?g|svg))(\?v=([0-9a-f]{8}))?/g)) {
           const name = m[1] || m[4], v = m[3] || m[6], file = pth.join(outd, "assets", "img", name); if (!fs.existsSync(file) || seen.has(rel + name)) continue; seen.add(rel + name);

@@ -220,17 +220,20 @@ def ecom_how(c, A, ctx):
 
 def ecom_cta(c, A, ctx):
     page, lang = ctx; t = c["ecom"]["cta"]
-    login, sites = _gate(lang, page); hp = rel_to(lang, "home", page)
+    login, sites = _gate(lang, page); hp = rel_to(lang, "agency", page)
     wa = f"https://wa.me/{WA}?text=" + quote(t["waMsg"], safe="")
     return f'''<section class="sec ecs band" id="start" aria-labelledby="h-start"><div class="wrap"><div class="ecta rv"><h2 class="h2" id="h-start">{esc(t["title"])}</h2><p class="lead">{esc(t["text"])}</p>
 <div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}" id="ecom-create-2">{esc(t["button"])}{ic("arrow","arr")}</a></div>
 <p class="eother">{esc(t["otherText"])} <a class="tl" href="{wa}" target="_blank" rel="noopener noreferrer">{esc(t["otherWa"])}</a> · <a class="tl" href="{hp}#services">{esc(t["otherAll"])}</a></p></div></div></section>'''
 
 # أقسام تحتاج سياق الصفحة (الصفحة + اللغة) لبناء روابط نسبية
-CTX_SECTIONS = {"platform", "ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_tools", "ecom_more", "ecom_how", "ecom_cta"}
+CTX_SECTIONS = {"hub_hero", "hub_products", "hub_apps", "hub_how", "hub_services", "platform", "ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_tools", "ecom_more", "ecom_how", "ecom_cta"}
 
 SECTIONS = {
     "hero": hero, "services": services, "work": work, "approach": approach, "why": why,
     "faq": lambda c, A: faq(c), "contact": lambda c, A: contact(c),
     "platform": platform, "ecom_hero": ecom_hero, "ecom_landing": ecom_landing, "ecom_order": ecom_order, "ecom_builder": ecom_builder, "ecom_tools": ecom_tools, "ecom_more": ecom_more, "ecom_how": ecom_how, "ecom_cta": ecom_cta,
 }
+
+from .hubhome import HUB_SECTIONS      # واجهة Sabyor الجديدة (hub_*)
+SECTIONS.update(HUB_SECTIONS)

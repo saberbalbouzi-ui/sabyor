@@ -5,6 +5,19 @@
       "path": "",
       "indexable": true,
       "sections": [
+        "hub_hero",
+        "hub_products",
+        "hub_apps",
+        "hub_how",
+        "hub_services",
+        "contact"
+      ]
+    },
+    {
+      "id": "agency",
+      "path": "services",
+      "indexable": true,
+      "sections": [
         "hero",
         "platform",
         "services",

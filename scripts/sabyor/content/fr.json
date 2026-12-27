@@ -4,10 +4,10 @@
   "locale": "fr_FR",
   "name": "Français",
   "meta": {
-    "title": "Sabyor — Stratégie numérique, contenu SEO et sites web",
-    "description": "Nous transformons votre présence numérique en véritables opportunités de croissance : contenu SEO, sites qui convertissent, optimisation e-commerce et assistants IA.",
-    "ogTitle": "Sabyor — Transformez votre présence numérique en croissance réelle",
-    "ogDescription": "Contenu SEO, sites haut de gamme, optimisation e-commerce et assistants IA pour les entreprises et les marques de tous les marchés, en français, anglais et arabe."
+    "title": "Sabyor — Créez, vendez et développez en ligne | Sites, e-commerce et outils",
+    "description": "Sabyor est une plateforme unique pour sites web, boutiques en ligne, créateurs de pages, studio de design et assistants. Choisissez SABYOR WEB ou SABYOR COMMERCE et activez les applications dont vous avez besoin.",
+    "ogTitle": "Sabyor — Tout pour créer, vendre et développer en ligne",
+    "ogDescription": "Sites web, e-commerce, créateurs de pages, studio de design et assistants dans un seul tableau de bord."
   },
   "ui": {
     "skip": "Aller au contenu",
@@ -50,7 +50,25 @@
       }
     ],
     "apps": "Apps",
-    "cta": "Lancer votre projet"
+    "cta": "Lancer votre projet",
+    "hub": [
+      {
+        "id": "products",
+        "label": "Produits"
+      },
+      {
+        "id": "apps",
+        "label": "Outils"
+      },
+      {
+        "id": "how",
+        "label": "Fonctionnement"
+      },
+      {
+        "page": "agency",
+        "label": "Services"
+      }
+    ]
   },
   "hero": {
     "eyebrow": "Studio numérique pour entreprises et marques",
@@ -855,6 +873,141 @@
       },
       "pro": "PRO",
       "proNote": "Les outils marqués PRO utilisent le crédit PRO ; les autres sont gratuits."
+    }
+  },
+  "agency": {
+    "meta": {
+      "title": "Sabyor — Stratégie numérique, contenu SEO et sites web",
+      "description": "Nous transformons votre présence numérique en véritables opportunités de croissance : contenu SEO, sites qui convertissent, optimisation e-commerce et assistants IA.",
+      "ogTitle": "Sabyor — Transformez votre présence numérique en croissance réelle",
+      "ogDescription": "Contenu SEO, sites haut de gamme, optimisation e-commerce et assistants IA pour les entreprises et les marques de tous les marchés, en français, anglais et arabe."
+    }
+  },
+  "hub": {
+    "hero": {
+      "eyebrow": "Une plateforme · Sites · E-commerce · Outils",
+      "title": "Tout pour *créer, vendre et développer* votre activité en ligne, dans un seul tableau de bord.",
+      "lead": "Sites web, boutiques en ligne, créateurs de pages, studio de design et assistants. Choisissez ce qu’il vous faut, activez-le et gérez tout au même endroit.",
+      "cta": "Commencer avec Sabyor",
+      "cta2": "Découvrir les applications",
+      "mosaic": "Quelques-unes des applications du tableau de bord Sabyor",
+      "tags": [
+        [
+          "SABYOR WEB",
+          "product-web"
+        ],
+        [
+          "SABYOR COMMERCE",
+          "product-commerce"
+        ],
+        [
+          "{n} applications et extensions",
+          "apps"
+        ]
+      ]
+    },
+    "products": {
+      "eyebrow": "Choisissez votre point de départ",
+      "title": "Deux éditions, *un seul tableau de bord*.",
+      "lead": "Commencez par un site ou par une boutique complète. Toutes les applications ci-dessous fonctionnent avec les deux, et vous activez les extensions quand vous le souhaitez.",
+      "web": {
+        "n": "SABYOR WEB",
+        "tag": "Un site sans la boutique",
+        "d": "Pages et contenu dans un seul tableau de bord, sans outils de boutique. Studio et les autres extensions restent désactivés jusqu’à leur installation.",
+        "points": [
+          "Éditeur visuel de pages avec aperçu mobile et tablette",
+          "Pages d’atterrissage et pages de contenu",
+          "Studio et extensions à la demande"
+        ],
+        "cta": "Créer un site"
+      },
+      "commerce": {
+        "n": "SABYOR COMMERCE",
+        "tag": "La plateforme e-commerce complète",
+        "d": "Tout pour vendre en ligne : modèles de boutique, produits et stock, commandes, sociétés de livraison et formulaire de commande.",
+        "points": [
+          "Modèles de boutique complets et modifiables",
+          "Produits, stock et commandes dans un seul tableau de bord",
+          "Intégration des sociétés de livraison pour vos commandes",
+          "Votre propre domaine ou un sous-domaine de la plateforme"
+        ],
+        "cta": "Voir la plateforme e-commerce"
+      }
+    },
+    "apps": {
+      "eyebrow": "Applications et extensions",
+      "title": "Tous les outils *dans votre tableau de bord*.",
+      "lead": "Chaque application ci-dessous est disponible dans le tableau de bord Sabyor. Activez seulement ce dont vous avez besoin.",
+      "groups": {
+        "build": {
+          "n": "01",
+          "t": "Créer vos pages",
+          "d": "Concevez vos pages visuellement, générez-les à partir d’une image ou d’un produit, ou copiez un design qui vous plaît."
+        },
+        "create": {
+          "n": "02",
+          "t": "Créer visuels et marques",
+          "d": "Images produit, vidéos, 3D et noms de marque."
+        },
+        "sell": {
+          "n": "03",
+          "t": "Vendre et convertir",
+          "d": "Formulaires de commande, boutons de contact, vérification des preuves de paiement et sourcing de produits."
+        },
+        "grow": {
+          "n": "04",
+          "t": "Protéger et accélérer",
+          "d": "Protégez votre contenu et rendez le site rapide."
+        },
+        "assist": {
+          "n": "05",
+          "t": "Assistants",
+          "d": "Des assistants qui répondent aux visiteurs et vous aident à aller plus vite."
+        }
+      },
+      "chip": {
+        "available": "Disponible",
+        "beta": "Bêta",
+        "pro": "PRO",
+        "mixed": "Gratuit + PRO"
+      },
+      "learn": "En savoir plus",
+      "browse": "Parcourir le centre d’applications",
+      "groupsNav": "Aller à un groupe"
+    },
+    "how": {
+      "eyebrow": "Comment ça marche",
+      "title": "De l’idée au *site en ligne* en trois étapes.",
+      "steps": [
+        {
+          "t": "Choisissez votre édition",
+          "d": "Commencez avec SABYOR WEB pour un site ou SABYOR COMMERCE pour une boutique."
+        },
+        {
+          "t": "Activez les applications dont vous avez besoin",
+          "d": "Installez et activez créateurs de pages, Studio, formulaires et assistants depuis la page Extensions."
+        },
+        {
+          "t": "Publiez et développez",
+          "d": "Publiez en un clic, puis ajoutez protection, rapidité et assistants à mesure que votre site grandit."
+        }
+      ]
+    },
+    "services": {
+      "eyebrow": "Vous préférez déléguer ?",
+      "title": "Notre studio peut *le réaliser avec vous*.",
+      "lead": "Contenu SEO, sites orientés conversion et assistants IA, réalisés par l’équipe Sabyor en anglais, français et arabe.",
+      "cta": "Voir nos services"
+    },
+    "items": {
+      "pagebuilder": {
+        "n": "Sabyor Page Builder",
+        "d": "D’un produit, d’un lien ou d’une description à une page d’atterrissage complète, modifiable en quelques minutes."
+      },
+      "studio": {
+        "n": "Sabyor Studio",
+        "d": "{t} outils de design, d’image et de vidéo : détourage, mises en scène produit, 360°, essayage virtuel et plus."
+      }
     }
   }
 }

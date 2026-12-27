@@ -63,3 +63,8 @@ NODE_PATH=/opt/node-tools/node_modules SABYOR_AXE=/path/to/axe.min.js node scrip
 - مسار المخرجات والرابط العام: `out.json` (`out_dir`, `public_base`) — يقرؤهما `core/config.py` وتقرؤهما الأدوات والاختبارات عبر `cfg.js`. يُغيَّران في مكان واحد عند نقل الصفحات إلى sabyor.com.
 - بريد التواصل ورقم واتساب: `core/config.py` (`EMAIL`, `WA`)؛ الاختبارات تقرؤهما من `cfg.js` لا نصاً مكرراً.
 - متغيرات البيئة: `SABYOR_ACCOUNT`, `SABYOR_SIGNUP_OPEN`, `SABYOR_SOCIAL`, `SABYOR_API_URL`, `SABYOR_API_KEY`, `SABYOR_BASE`, `SABYOR_TERMS_URL`, `SABYOR_PRIVACY_URL`, `SABYOR_PANEL_URL`؛ وللاختبارات `SABYOR_BASE_URL`, `SABYOR_AXE`, `SABYOR_BROWSER`. جلسة المتصفح: `sabyor_session`.
+
+## الرئيسية الجديدة (واجهة التطبيقات) والرجوع للقديمة
+- `home` (المسار فارغ) = واجهة Sabyor: نسختا المنتج (SABYOR WEB / SABYOR COMMERCE) + **كل تطبيقات لوحة الإدارة** مجمّعة (أقسام `hub_*` في `core/hubhome.py`). القائمة من `content/hub-catalog.json`؛ نصوص الإضافات من `content/tools.json` (المولَّد من اللوحة) فإضافة تطبيق جديد = سطر في الكتالوج (+ نصّه إن لم يكن في tools.json).
+- الصفحة القديمة (استوديو الخدمات) محفوظة كاملة في `agency` (`/services/`)؛ **للرجوع للقديمة** بدّل `sections` بين `home` و`agency` في `pages.json` (وأعد `nav.hub` إلى `nav.items` في `core/components.py:nav_items`) ثم `python3 scripts/sabyor/build.py`. ميتا القديمة في `content/<lang>.json → agency.meta`.
+- الاختبار: `scripts/sabyor/test-hub.js` (الواجهة) و`test.js` (صفحة الخدمات).

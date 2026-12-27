@@ -28,6 +28,12 @@ jobs:
         run: |
           npm i --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
           NODE_PATH=$PWD/node_modules node scripts/sabyor/deploy/test-package.js
+      - name: واجهة الرئيسية (كل التطبيقات) والخدمات القديمة
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          NODE_PATH=$PWD/node_modules node scripts/sabyor/test-hub.js
+          NODE_PATH=$PWD/node_modules node scripts/sabyor/test.js
       - name: الموزّع
         run: node --test platform/sabyor-router/test/router.test.mjs
       - name: ترجمة لوحة المدير العام

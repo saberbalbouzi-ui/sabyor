@@ -23,6 +23,21 @@ ICONS = {
  "funnel": '<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
  "shield": '<path d="M12 3.5l7 2.8v5.4c0 4.2-2.9 7.3-7 8.8-4.1-1.5-7-4.6-7-8.8V6.3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.8 12.2l2.4 2.4 4-4.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
  "team": '<circle cx="8.5" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="16.5" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 19c.4-3 2.8-4.8 5.5-4.8S13.600 16 14 19M14.500 15.200c.7-.2 1.300-.3 2-.3 2.200 0 4 1.300 4.500 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+ "store": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5L5.4 5h13.2L20 9.5M4 9.5c0 1.5 1.2 2.7 2.7 2.7s2.7-1.2 2.7-2.7c0 1.5 1.2 2.7 2.6 2.7s2.7-1.2 2.7-2.7c0 1.5 1.2 2.7 2.6 2.7M5.5 12.2V19h13v-6.8M10 19v-4h4v4"/></g>',
+ "layout": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.5h16M9.5 9.5V20"/></g>',
+ "page": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5A.5.5 0 0 1 6.5 20V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/></g>',
+ "spark": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 16.5v3M17 18h3"/></g>',
+ "copy": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g>',
+ "image": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l4.5-4.5 3.5 3.5 3-3 5 5"/></g>',
+ "tag": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.4 1.4 0 0 1 0 2l-6.2 6.2a1.4 1.4 0 0 1-2 0z"/><circle cx="8.2" cy="8.2" r="1.3"/></g>',
+ "form": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></g>',
+ "chat": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V16H6.5A2.5 2.5 0 0 1 4 13.5z"/></g>',
+ "search": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></g>',
+ "bolt": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5.5 13.2h5.2L10 21l8.5-10.5h-5.4z"/></g>',
+ "lock": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></g>',
+ "bot": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="8" width="15" height="11" rx="3.5"/><path d="M12 8V5.2M9.5 13.2v.1M14.5 13.2v.1M9.5 16.2h5"/><circle cx="12" cy="4.2" r="1"/></g>',
+ "mic": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5M9 20.5h6"/></g>',
+ "help": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5A2.5 2.5 0 0 1 14.4 10c0 1.6-2.4 1.8-2.4 3.3M12 16.6v.1"/></g>',
 }
 def ic(name, cls="i"):
     return f'<svg class="{cls}" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-{name}"/></svg>'
@@ -67,7 +82,7 @@ def jld(c, lang, page=None):
     webpage = {"@type": "WebPage", "@id": url + "#page", "url": url, "name": own["title"], "description": own["description"], "inLanguage": lang, "isPartOf": {"@id": BASE + "/#site"}, "about": {"@id": BASE + "/#org"}}
     site = {"@type": "WebSite", "@id": BASE + "/#site", "url": BASE + "/", "name": NAME, "inLanguage": ["en", "fr", "ar"], "publisher": {"@id": BASE + "/#org"}}
     faq = {"@type": "FAQPage", "@id": url + "#faq", "inLanguage": lang, "mainEntity": [{"@type": "Question", "name": q["q"], "acceptedAnswer": {"@type": "Answer", "text": q["a"]}} for q in c["faq"]["items"]]}
-    graph = [org, site, webpage] + ([faq] if not (page and page.get("path", "").strip("/")) else [])   # الأسئلة الشائعة في الرئيسية فقط
+    graph = [org, site, webpage] + ([faq] if (page is None or "faq" in page.get("sections", [])) else [])   # الأسئلة الشائعة حيث يوجد قسمها (صفحة الخدمات)
     return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, separators=(",", ":"))
 
 # صفحة منصة التجارة تضمّ معاينتين حيّتين (iframe) من مجلد demo/ في الأصل نفسه: لا إطار من أي أصل آخر
@@ -112,10 +127,26 @@ def apps_link(c, lang, page=None, li=False, arrow=False, key="nav"):
     a = f'<a class="nav-apps" href="{href}"{cur}>{esc(c[key]["apps"])}{ic("arrow","arr") if arrow else ""}</a>'
     return f"<li>{a}</li>" if li else a
 
+def nav_items(c, lang, page=None):
+    """عناصر التنقل: صفحة الخدمات (agency) تحتفظ بمراسيها الداخلية القديمة؛ كل ما عداها (الواجهة الجديدة وغيرها) يستعمل c["nav"]["hub"]
+    (مرساة في الرئيسية أو رابط صفحة). يعيد [(href, label, spy_id|None)]."""
+    if page and page.get("id") == "agency":
+        return [(f'#{i["id"]}', i["label"], i["id"]) for i in c["nav"]["items"]]
+    hp = home_prefix(lang, page); out = []
+    for i in c["nav"]["hub"]:
+        if "page" in i: out.append((rel_to(lang, i["page"], page), i["label"], None))
+        else: out.append((f'{hp}#{i["id"]}', i["label"], i["id"]))
+    return out
+
+def agency_prefix(lang, page=None):
+    """بادئة روابط خدمات الاستوديو (#svc-… و#grp-…) = صفحة الخدمات؛ فارغة داخلها."""
+    return "" if (page and page.get("id") == "agency") else rel_to(lang, "agency", page)
+
 def header(c, lang, page=None):
     A, L = rel(lang, page)
     hp = home_prefix(lang, page); logo_href = hp or L[lang]
-    nav = "".join(f'<a href="{hp}#{i["id"]}" data-spy="{i["id"]}">{esc(i["label"])}</a>' for i in c["nav"]["items"]) + apps_link(c, lang, page)
+    NI = nav_items(c, lang, page)
+    nav = "".join(f'<a href="{h}"{(" data-spy=" + chr(34) + sp + chr(34)) if sp else ""}>{esc(lb)}</a>' for h, lb, sp in NI) + apps_link(c, lang, page)
     sw = "".join(f'<a href="{L[l]}" data-lang-link hreflang="{l}" lang="{l}" title="{esc(content(l)["name"])}"' + (' aria-current="true"' if l == lang else "") + f'>{l.upper()}</a>' for l in LANGS)
     return f'''<body>
 {SPRITE}
@@ -126,7 +157,7 @@ def header(c, lang, page=None):
 <div class="actions"><div class="lang" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{sw}</div><a class="btn primary sm" href="{hp}#contact">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="panel" aria-label="{esc(c["ui"]["menuOpen"])}" data-open="{esc(c["ui"]["menuOpen"])}" data-close="{esc(c["ui"]["menuClose"])}">{ic("menu","b")}{ic("x","x")}</button></div>
 </div></header>
-<div class="panel" id="panel" aria-hidden="true"><nav aria-label="{esc(c["ui"]["mainNav"])}">{"".join(f'<a href="{hp}#{i["id"]}">{esc(i["label"])}{ic("arrow","arr")}</a>' for i in c["nav"]["items"])}{apps_link(c, lang, page, arrow=True)}</nav><a class="btn primary" href="{hp}#contact">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a></div>
+<div class="panel" id="panel" aria-hidden="true"><nav aria-label="{esc(c["ui"]["mainNav"])}">{"".join(f'<a href="{h}">{esc(lb)}{ic("arrow","arr")}</a>' for h, lb, sp in NI)}{apps_link(c, lang, page, arrow=True)}</nav><a class="btn primary" href="{hp}#contact">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a></div>
 <main id="main">'''
 
 def sh(n, hid, eyebrow, title, lead=""):
@@ -150,9 +181,10 @@ def footer(c, lang, page=None):
     A, L = rel(lang, page); f = c["footer"]; hp = home_prefix(lang, page); logo_href = hp or L[lang]
     soc = _json_if_exists(HERE / "social.json")
     social_html = ("<ul class=\"soc\" aria-label=\"" + esc(f["social"]) + "\">" + "".join(f'<li><a href="{esc(u)}" target="_blank" rel="noopener noreferrer me">{esc(n)}</a></li>' for n, u in soc.items()) + "</ul>") if soc else ""
+    ap = agency_prefix(lang, page)
     # الخدمات في الذيل: مجموعات بعناوين قصيرة وروابط على شكل أزرار صغيرة (بدل قائمة جمل طويلة)
-    svc = "".join(f'<div class="fg"><h5>{esc(g["ft"])}</h5><ul class="chips">' + "".join(f'<li><a href="{hp}#svc-{s["id"]}">{esc(s["ft"])}</a></li>' for s in c["services"]["list"] if s["group"] == g["id"]) + '</ul></div>' for g in c["services"]["groups"])
-    nav = "".join(f'<li><a href="{hp}#{i["id"]}">{esc(i["label"])}</a></li>' for i in c["nav"]["items"])
+    svc = "".join(f'<div class="fg"><h5>{esc(g["ft"])}</h5><ul class="chips">' + "".join(f'<li><a href="{ap}#svc-{s["id"]}">{esc(s["ft"])}</a></li>' for s in c["services"]["list"] if s["group"] == g["id"]) + '</ul></div>' for g in c["services"]["groups"])
+    nav = "".join(f'<li><a href="{h}">{esc(lb)}</a></li>' for h, lb, sp in nav_items(c, lang, page))
     sw = "".join(f'<a href="{L[l]}" data-lang-link hreflang="{l}" lang="{l}" title="{esc(content(l)["name"])}"' + (' aria-current="true"' if l == lang else "") + f'>{l.upper()}</a>' for l in LANGS)
     return f'''</main>
 <footer class="ft"><div class="wrap"><div class="top"><div class="about"><a class="logo" href="{logo_href}" aria-label="{esc(c["ui"]["home"])}">{brand_img(A)}</a><p>{esc(f["tagline"])}</p><div class="lang" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{sw}</div></div>

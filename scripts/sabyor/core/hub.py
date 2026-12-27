@@ -14,7 +14,7 @@ _GROUP_ICON = {"content": "doc", "web": "browser", "optimize": "chip"}
 def render_workspace_page(page, lang, ver_site, ver_acct):
     a = account_content(lang); c = content(lang); h = a["workspace"]
     A, L = rel(lang, page)
-    sites = rel_to(lang, "sites", page); home = rel_to(lang, "home", page)
+    sites = rel_to(lang, "sites", page); home = rel_to(lang, "agency", page)   # مجموعات الخدمات في صفحة الخدمات (agency)
     account = acct_url(lang, "account", page)
     S = c["services"]; pl = h["platform"]; sv = h["svc"]; pj = h["projects"]
     cards = "".join(
