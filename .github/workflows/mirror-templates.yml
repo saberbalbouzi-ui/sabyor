@@ -34,3 +34,4 @@ jobs:
           git config user.name "template-mirror"; git config user.email "template-mirror@users.noreply.github.com"
           git commit -qm "مرآة قناة حزمة القالب من alyssumdz (بعد التحقق من التوقيع)"
           git push origin HEAD:${{ github.ref_name }}
+# تشغيل تجربة ٢ (حذف 1.0.0 وإعادة عكسه من المصدر)
