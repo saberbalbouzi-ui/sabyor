@@ -4,8 +4,8 @@
    - أزرار «إنشاء متجر» ([data-gate]): href الافتراضي = الدخول مع returnTo=sites (يعمل بلا JS)؛ مع جلسة صالحة تُبدَّل إلى «مواقعي» مباشرة دون طلب دخول. */
 (function () {
   "use strict";
-  var links = document.querySelectorAll("[data-acct]"), gates = document.querySelectorAll("[data-gate]");
-  if (!links.length && !gates.length) return;
+  var links = document.querySelectorAll("[data-acct]"), gates = document.querySelectorAll("[data-gate]"), hrefs = document.querySelectorAll("[data-acct-href]");
+  if (!links.length && !gates.length && !hrefs.length) return;
   var has = false, now = Math.floor(Date.now() / 1000);
   ["localStorage", "sessionStorage"].forEach(function (k) {
     try {
@@ -17,6 +17,7 @@
     a.textContent = a.getAttribute(has ? "data-l-my" : "data-l-in") || a.textContent;
     a.setAttribute("href", a.getAttribute(has ? "data-account" : "data-login") || a.getAttribute("href"));
   });
+  Array.prototype.forEach.call(hrefs, function (a) { a.setAttribute("href", a.getAttribute(has ? "data-account" : "data-login") || a.getAttribute("href")); });   // أيقونة الحساب: رابط فقط بلا تغيير محتواها
   Array.prototype.forEach.call(document.querySelectorAll("[data-acct-me]"), function (a) { a.hidden = !has; });
   if (has) Array.prototype.forEach.call(gates, function (a) { var u = a.getAttribute("data-sites"); if (u) a.setAttribute("href", u); });
 })();

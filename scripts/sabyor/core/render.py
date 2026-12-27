@@ -57,6 +57,8 @@ def build_site():
     reg = pages()
     from .apps import asset_files as apps_files, asset_version as apps_asset_version
     files.update(apps_files()); apps_ver = apps_asset_version()      # SABYOR APPS: css/js/صورة منفصلة (الصفحات الحالية لا تحملها)
+    from .hubhome import asset_files as home_files
+    files.update(home_files())                                 # صور واجهة الرئيسية (assets/img/dz-*.webp)
     aver = None
     if ACCOUNT:                                               # M2–M4: صفحات الحساب + أصولها (العلم معطَّل افتراضياً ⇒ المخرج الحالي لا يتغيّر)
         from .account import asset_files, asset_version, render_account_page

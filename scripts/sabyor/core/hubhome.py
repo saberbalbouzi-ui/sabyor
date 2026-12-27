@@ -1,108 +1,129 @@
-"""واجهة Sabyor (الصفحة الرئيسية الجديدة): نسخة المنتج (WEB/COMMERCE) + كل تطبيقات لوحة الإدارة مجمَّعة + كيف يعمل + بوابة الخدمات.
-المصدر: content/hub-catalog.json (القائمة والمجموعات) + نصوص: content/tools.json (إضافات اللوحة، مولَّدة من اللوحة) وcontent/apps.json (Verify وScout)
-وcontent/<lang>.json → hub (الباقي). لا أرقام مستخدمين ولا أسعار ولا تقييمات؛ العدّادات تُحسب من الكتالوج نفسه.
-الصفحة الرئيسية القديمة (استوديو الخدمات) باقية كاملة في صفحة agency (/services/) وللرجوع إليها يكفي تبديل sections في pages.json."""
+"""الرئيسية الجديدة (واجهة Sabyor) حسب التصميم المعتمد من المالك — حرفياً: ترويسة، بطل + 4 مزايا، «منتجات SABYOR» (بطاقتان كبيرتان
++ ست بطاقات)، ثم شريط «ابدأ الآن».
+المصدر: content/<lang>.json → home (النصوص بالثلاث لغات) + img/home/*.webp (مقصوصة من لقطة التصميم بـcut-home-art.py، تُنشر باسم dz-*.webp)
++ content/home-art.json (أبعاد الصور). لا أسعار ولا أرقام مستخدمين ولا تقييمات.
+الصفحة الرئيسية القديمة (استوديو الخدمات) باقية كاملة في صفحة agency (/services/)؛ وللرجوع إليها بدّل sections في pages.json."""
 import json, pathlib
-from .config import ACCOUNT, rel_to
-from .components import esc, em, ic
+from .config import ACCOUNT, LANGS, rel_to, content
+from .components import esc, em, ic, rel, brand_img, SPRITE, apps_link, nav_items, contact_href, home_prefix
 
-_C = pathlib.Path(__file__).resolve().parent.parent / "content"
-def _load(n): return json.loads((_C / n).read_text(encoding="utf-8"))
-CAT, TOOLS, APPS = _load("hub-catalog.json"), _load("tools.json"), _load("apps.json")
+_HERE = pathlib.Path(__file__).resolve().parent.parent
+ART = json.loads((_HERE / "content" / "home-art.json").read_text(encoding="utf-8"))
 
-def n_apps(): return len(CAT["apps"]) + len(CAT["editions"])
-def n_tools(): return len(TOOLS["tools"])
-def _fmt(s): return s.replace("{n}", str(n_apps())).replace("{t}", str(n_tools()))
+def asset_files():
+    """{مسار نسبي من المخرج: بايتات}: صور الواجهة تُنشر مسطّحة (assets/img/dz-*.webp) كي تُختَم ببصمة المحتوى مع باقي الصور."""
+    return {f"assets/img/dz-{k}.webp": (_HERE / "img" / "home" / f"{k}.webp").read_bytes() for k in ART}
+
+def _img(A, k, alt="", cls="", eager=False):
+    w, h = ART[k]
+    load = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
+    return f'<img{(" class=" + chr(34) + cls + chr(34)) if cls else ""} src="{A}img/dz-{k}.webp" width="{w}" height="{h}" alt="{esc(alt)}" {load}>'
+
+def _gate(lang, page):
+    """«ابدأ/إنشاء حساب»: بحساب التاجر ⇒ الدخول ثم «مواقعي» (data-gate يبدّله portal-nav إلى «مواقعي» مع جلسة)، وإلا صفحة المنصة."""
+    if ACCOUNT:
+        return f'href="{rel_to(lang, "login", page)}?returnTo=sites" data-gate data-sites="{rel_to(lang, "sites", page)}"'
+    return f'href="{rel_to(lang, "ecommerce", page)}"'
 
 def _lnk(lang, page, spec):
     pid, _, anc = spec.partition("#")
     return rel_to(lang, pid, page) + (("#" + anc) if anc else "")
 
-def _start(lang, page):
-    """وجهة «ابدأ»: مع صفحات الحساب ⇒ الدخول ثم «مواقعي» (data-gate يبدّله portal-nav إلى «مواقعي» إن وُجدت جلسة)، وإلا نموذج التواصل."""
+# ───────── الترويسة (للرئيسية وحدها: page.hdr == "dz") ─────────
+def dz_header(c, lang, page):
+    A, L = rel(lang, page); h = c["home"]["hdr"]
+    hp = home_prefix(lang, page); logo_href = hp or L[lang]
+    NI = nav_items(c, lang, page)
+    ORDER = ("en", "fr", "ar")
+    pop = "".join(f'<a href="{L[l]}" data-lang-link hreflang="{l}" lang="{l}"' + (' aria-current="true"' if l == lang else "") + f'>{esc(content(l)["name"])}</a>' for l in ORDER)
+    acct = plink = ""
     if ACCOUNT:
-        return f'href="{rel_to(lang, "login", page)}?returnTo=sites" data-gate data-sites="{rel_to(lang, "sites", page)}"'
-    return 'href="#contact"'
+        from .account import account_content
+        a = account_content(lang)["ui"]; login = rel_to(lang, "login", page); sites = rel_to(lang, "sites", page); ws = rel_to(lang, "workspace", page)
+        acct = (f'<a class="dz-user" data-acct-href data-login="{login}" data-account="{ws}" href="{login}" aria-label="{esc(h["user"])}">{ic("user")}</a>'
+                f'<a class="dz-login" data-acct data-login="{login}" data-account="{sites}" data-l-in="{esc(h["login"])}" data-l-my="{esc(a["mysites"])}" href="{login}">{esc(h["login"])}</a>')
+        plink = f'<a class="btn ghost sm acct-link" data-acct data-login="{login}" data-account="{sites}" data-l-in="{esc(h["login"])}" data-l-my="{esc(a["mysites"])}" href="{login}">{esc(h["login"])}</a>'
+        plink += f'<a class="btn ghost sm acct-link acct-me" data-acct-me hidden href="{ws}">{esc(a["myaccount"])}</a>'
+    return f'''<body>
+{SPRITE}
+<a class="skip" href="#main">{esc(c["ui"]["skip"])}</a>
+<header class="hdr dz-hdr" id="hdr"><div class="wrap in">
+<div class="dz-side dz-l"><button class="menu-btn dz-menu" type="button" aria-expanded="false" aria-controls="panel" aria-label="{esc(c["ui"]["menuOpen"])}" data-open="{esc(c["ui"]["menuOpen"])}" data-close="{esc(c["ui"]["menuClose"])}">{ic("menu","b")}{ic("x","x")}</button>
+<details class="dz-lang"><summary aria-label="{esc(c["ui"]["langLabel"])}"><span>{lang.upper()}</span>{ic("globe")}</summary><div class="dz-pop" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{pop}</div></details></div>
+<a class="logo" href="{logo_href}" aria-label="{esc(c["ui"]["home"])}">{brand_img(A)}</a>
+<div class="dz-side dz-r">{acct}<a class="dz-start" {_gate(lang, page)}>{ic("userplus")}<span>{esc(h["start"])}</span></a></div>
+</div></header>
+<div class="panel dz-panel" id="panel" aria-hidden="true"><nav aria-label="{esc(c["ui"]["mainNav"])}">{"".join(f'<a href="{href}">{esc(lb)}{ic("arrow","arr")}</a>' for href, lb, sp in NI)}{apps_link(c, lang, page, arrow=True)}</nav>{plink}<a class="btn primary" href="{contact_href(lang, page)}">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a></div>
+<main id="main">'''
 
-def _text(c, lang, a):
-    """(الاسم، الوصف) لتطبيق بحسب مصدره."""
-    if a["src"] == "addons":
-        t = next(x for x in TOOLS["addons"] if x["id"] == a["id"])[lang]; return t["n"], t["d"]
-    if a["src"] == "apps":
-        t = APPS[lang]["items"][a["appid"]]; return t["name"], t["desc"]
-    t = c["hub"]["items"][a["id"]]; return t["n"], _fmt(t["d"])
+# ───────── الأقسام ─────────
+def _btn(cls, href_attr, label, icon, extra=""):
+    return f'<a class="dz-btn {cls}" {href_attr}{extra}><span>{esc(label)}</span>{ic(icon, "arr" if icon == "arrow" else "")}</a>'
 
-def _chips(c, a):
-    ch = c["hub"]["apps"]["chip"]; out = ""
-    out += f'<span class="hub-chip {"beta" if a["status"] == "beta" else "ok"}">{esc(ch["beta"] if a["status"] == "beta" else ch["available"])}</span>'
-    if a.get("pro"): out += f'<span class="hub-chip pro">{esc(ch["pro"])}</span>'
-    if a.get("mixed"): out += f'<span class="hub-chip pro">{esc(ch["mixed"])}</span>'
-    return out
+def dz_hero(c, A, ctx):
+    page, lang = ctx; h = c["home"]["hero"]
+    lines = "".join(f'<span>{em(t)}</span>' for t in h["title"].split("\n"))
+    feats = "".join(f'<li class="rv" style="--d:{.05 * k:.2f}s"><span class="dz-fi">{ic(i)}</span><span class="dz-ft"><b>{esc(t)}</b><small>{esc(d)}</small></span></li>' for k, (i, t, d) in enumerate(h["features"]))
+    return f'''<section class="dz-hero" id="top" aria-labelledby="h-hero"><div class="wrap"><div class="dz-hg">
+<div class="dz-ht"><p class="dz-pill rv">{esc(h["pill"])}</p><h1 class="dz-h1 rv" id="h-hero" style="--d:.06s">{lines}</h1><p class="dz-lead rv" style="--d:.12s">{esc(h["lead"])}</p>
+<div class="dz-cta rv" style="--d:.18s">{_btn("lime", 'href="#products"', h["cta"], "arrow")}{_btn("ghost", f'href="{rel_to(lang, "ecommerce", page)}"', h["cta2"], "play")}</div></div>
+<div class="dz-ha rv" style="--d:.1s">{_img(A, "hero", h["alt"], eager=True)}</div></div>
+<ul class="dz-feat" aria-label="{esc(h["featLabel"])}">{feats}</ul></div></section>'''
 
-def hub_hero(c, A, ctx):
-    page, lang = ctx; h = c["hub"]["hero"]
-    tags = "".join(f'<li><a href="#{a}">{esc(_fmt(t))}</a></li>' for t, a in h["tags"])
-    show = ["builder", "pagebuilder", "studio", "checkout", "verify", "scout", "agent", "speed", "naht"]
-    byid = {a["id"]: a for a in CAT["apps"]}
-    tiles = ""
-    for k, i in enumerate(show):
-        a = byid[i]; nm, _ = _text(c, lang, a)
-        tiles += f'<li class="hm-t tone-{a["tone"]}" style="--k:{k}"><span class="hm-i">{ic(a["icon"])}</span><span class="hm-n">{esc(nm)}</span></li>'
-    return f'''<section class="hero hub-hero" id="top" aria-labelledby="h-hero"><div class="wrap"><div class="grid">
-<div class="hl"><p class="eyebrow rv">{esc(h["eyebrow"])}</p><h1 class="h1 rv" id="h-hero" style="--d:.06s">{em(h["title"])}</h1><p class="lead rv" style="--d:.12s">{esc(h["lead"])}</p>
-<div class="cta-row rv" style="--d:.18s"><a class="btn primary" {_start(lang, page)}>{esc(h["cta"])}{ic("arrow", "arr")}</a><a class="btn ghost" href="#apps">{esc(h["cta2"])}</a></div>
-<ul class="tags rv" style="--d:.24s">{tags}</ul></div>
-<div class="hr rv" style="--d:.16s"><div class="hub-mosaic" role="img" aria-label="{esc(h["mosaic"])}"><ul aria-hidden="true">{tiles}</ul></div></div>
-</div></div></section>'''
+def _badge(t, cls=""):
+    return f'<span class="dz-badge {cls}">{esc(t)}</span>' if t else ""
 
-def _edition(c, lang, page, e):
-    p = c["hub"]["products"][e["id"]]
-    pts = "".join(f'<li>{ic("check")}<span>{esc(t)}</span></li>' for t in p["points"])
-    href = _start(lang, page) if e["id"] == "web" else f'href="{_lnk(lang, page, e["link"])}"'
-    return f'''<li class="rv"><article class="hub-ed tone-{e["tone"]}" id="product-{e["id"]}" aria-labelledby="h-ed-{e["id"]}">
-<div class="ed-h"><span class="hub-ic">{ic(e["icon"])}</span><div><h3 id="h-ed-{e["id"]}">{esc(p["n"])}</h3><p class="ed-tag">{esc(p["tag"])}</p></div></div>
-<p class="ed-d">{esc(p["d"])}</p><ul class="checks">{pts}</ul>
-<a class="btn primary" {href}>{esc(p["cta"])}{ic("arrow", "arr")}</a></article></li>'''
+def _big(c, A, lang, page, k, e):
+    """بطاقة كبيرة (Web/Commerce): الوسائط (صورة + زر) في بداية السطر والنص في نهايته؛ صندوق «يتضمن» وسطر «بديل عملي لـ…»."""
+    p = c["home"]["cards"][k]
+    logos = "".join(_img(A, l, "", "dz-lg") for l in e["logos"])
+    return f'''<li class="rv"><article class="dz-c big {k}" id="p-{k}" aria-labelledby="h-{k}">{_badge(p["badge"])}
+<div class="dz-m"><div class="dz-art">{_img(A, e["img"], p["alt"])}</div>{_btn("lime", f'href="{_lnk(lang, page, e["link"])}"', p["cta"], "arrow", " data-stretch")}</div>
+<div class="dz-x"><div class="dz-tt"><span class="dz-ic">{ic(e["icon"])}</span><h3 id="h-{k}">{esc(p["n"])}</h3></div><p class="dz-d">{esc(p["d"])}</p>
+<div class="dz-inc"><span class="dz-incb">{esc(p["incl"])}</span><span class="dz-ic sm">{ic(e["inIcon"])}</span><span class="dz-incx"><b>{esc(p["inN"])}</b><small>{esc(p["inD"])}</small></span><span class="dz-chev">{ic("chev")}</span></div>
+<div class="dz-alt"><span class="dz-at">{esc(p["alt2"])}</span><span class="dz-sep" aria-hidden="true"></span><span class="dz-logos">{logos}</span></div></div></article></li>'''
 
-def hub_products(c, A, ctx):
-    page, lang = ctx; p = c["hub"]["products"]
-    cards = "".join(_edition(c, lang, page, e) for e in CAT["editions"])
-    return f'''<section class="sec" id="products" aria-labelledby="h-products"><div class="wrap">
-<div class="head"><p class="eyebrow rv">{esc(p["eyebrow"])}</p><h2 class="h2 rv" id="h-products" style="--d:.06s">{em(p["title"])}</h2><p class="lead rv" style="--d:.12s">{esc(p["lead"])}</p></div>
-<ul class="hub-eds">{cards}</ul></div></section>'''
+def _app(c, A, lang, page, k, e):
+    """بطاقة تطبيق: صورة في بداية السطر ونص (أيقونة+اسم، وصف، [بديل عملي لـ…]، زر). تتحوّل إلى عمودية في البطاقة الضيّقة (container query)."""
+    p = c["home"]["cards"][k]
+    alt = (f'<div class="dz-alt one"><span class="dz-logos">{_img(A, e["logos"][0], "", "dz-lg")}</span><span class="dz-at">{esc(p["alt2"])}</span></div>') if e.get("logos") else ""
+    return f'''<li class="rv"><article class="dz-c app {k} tone-{e["tone"]}" id="p-{k}" aria-labelledby="h-{k}">{_badge(p.get("badge", ""))}
+<div class="dz-m"><div class="dz-art">{_img(A, e["img"], p["alt"])}</div></div>
+<div class="dz-x"><div class="dz-tt"><span class="dz-ic">{ic(e["icon"])}</span><h3 id="h-{k}">{esc(p["n"])}</h3></div><p class="dz-d">{esc(p["d"])}</p>{alt}
+{_btn("lime", f'href="{_lnk(lang, page, e["link"])}"', p["cta"], "arrow", " data-stretch")}</div></article></li>'''
 
-def _card(c, lang, page, a, k):
-    nm, d = _text(c, lang, a); h = c["hub"]["apps"]
-    return f'''<li class="rv" style="--d:{.04 * (k % 6):.2f}s"><article class="hub-card tone-{a["tone"]}" id="app-{a["id"]}">
-<div class="hc-h"><span class="hub-ic">{ic(a["icon"])}</span><div class="hc-c">{_chips(c, a)}</div></div>
-<h4>{esc(nm)}</h4><p class="hc-d">{esc(d)}</p>
-<a class="hc-more" href="{_lnk(lang, page, a["link"])}" aria-label="{esc(h["learn"])}: {esc(nm)}">{esc(h["learn"])}{ic("arrow", "arr")}</a></article></li>'''
+def _info(c, A, lang, page, k, e):
+    """بطاقة معلومات (المساعدون/الحماية): عنوان ووصف وثلاث شرائح؛ الوسائط على جهة (robot: النهاية، shield: البداية). البطاقة كلها رابط."""
+    p = c["home"]["cards"][k]
+    chips = "".join(f'<li>{ic(i)}<span>{esc(t)}</span></li>' for i, t in p["chips"])
+    return f'''<li class="rv"><article class="dz-c info {k} tone-{e["tone"]}" id="p-{k}" aria-labelledby="h-{k}">{_badge(p.get("badge", ""), "mid")}
+<div class="dz-m"><div class="dz-art">{_img(A, e["img"], p["alt"])}</div></div>
+<div class="dz-x"><h3 id="h-{k}"><a href="{_lnk(lang, page, e["link"])}">{esc(p["n"])}</a></h3><p class="dz-d">{esc(p["d"])}</p><ul class="dz-chips">{chips}</ul></div></article></li>'''
 
-def hub_apps(c, A, ctx):
-    page, lang = ctx; h = c["hub"]["apps"]
-    nav = "".join(f'<li><a href="#apps-{g}">{esc(h["groups"][g]["t"])}</a></li>' for g in CAT["groups"])
-    body = ""; k = 0
-    for g in CAT["groups"]:
-        gi = h["groups"][g]; cards = ""
-        for a in [x for x in CAT["apps"] if x["g"] == g]:
-            cards += _card(c, lang, page, a, k); k += 1
-        body += f'''<div class="grp" id="apps-{g}"><div class="gh rv"><span class="n" aria-hidden="true">{esc(gi["n"])}</span><h3>{esc(gi["t"])}</h3><p>{esc(gi["d"])}</p></div><ul class="hub-cards">{cards}</ul></div>'''
-    return f'''<section class="sec band" id="apps" aria-labelledby="h-apps"><div class="wrap">
-<div class="head"><p class="eyebrow rv">{esc(h["eyebrow"])}</p><h2 class="h2 rv" id="h-apps" style="--d:.06s">{em(h["title"])}</h2><p class="lead rv" style="--d:.12s">{esc(h["lead"])}</p></div>
-<nav class="hub-gn rv" aria-label="{esc(h["groupsNav"])}"><ul class="tags">{nav}</ul></nav>{body}
-<p class="hub-all rv"><a class="link" href="{rel_to(lang, "apps", page)}">{esc(h["browse"])}{ic("arrow", "arr")}</a></p></div></section>'''
+CARDS = [  # (المفتاح، النوع، إعداد) — الترتيب الفيزيائي كالتصميم: يسار ثم يمين في الصفوف المزدوجة
+    ("web", "big", {"icon": "monitor", "inIcon": "layers", "img": "web", "logos": ["wp", "elementor"], "link": "ecommerce#builder"}),
+    ("commerce", "big", {"icon": "cart", "inIcon": "form", "img": "commerce", "logos": ["woo"], "link": "ecommerce"}),
+    ("pagebuilder", "app", {"icon": "layers", "img": "pagebuilder", "tone": "purple", "link": "ecommerce#tools"}),
+    ("studio", "app", {"icon": "image", "img": "studio", "tone": "lime", "logos": ["canva"], "link": "ecommerce#tools"}),
+    ("scout", "app", {"icon": "bars", "img": "scout", "tone": "teal", "link": "apps_scout"}),
+    ("verify", "app", {"icon": "shield", "img": "verify", "tone": "purple", "link": "apps_verify"}),
+    ("assistants", "info", {"img": "robot", "tone": "purple", "link": "ecommerce#tools"}),
+    ("protect", "info", {"img": "shield", "tone": "lime", "link": "ecommerce#tools"}),
+]
 
-def hub_how(c, A, ctx):
-    h = c["hub"]["how"]
-    steps = "".join(f'<li class="rv" style="--d:{.07 * k:.2f}s"><span class="hs-n" aria-hidden="true">{k + 1}</span><h3>{esc(s["t"])}</h3><p>{esc(s["d"])}</p></li>' for k, s in enumerate(h["steps"]))
-    return f'''<section class="sec" id="how" aria-labelledby="h-how"><div class="wrap">
-<div class="head"><p class="eyebrow rv">{esc(h["eyebrow"])}</p><h2 class="h2 rv" id="h-how" style="--d:.06s">{em(h["title"])}</h2></div>
-<ol class="hub-steps">{steps}</ol></div></section>'''
+def dz_products(c, A, ctx):
+    page, lang = ctx; p = c["home"]["products"]
+    fn = {"big": _big, "app": _app, "info": _info}
+    items = "".join(fn[kind](c, A, lang, page, k, e) for k, kind, e in CARDS)
+    return f'''<section class="dz-sec" id="products" aria-labelledby="h-products"><div class="wrap">
+<div class="dz-head"><p class="dz-pill rv">{esc(p["pill"])}</p><h2 class="dz-h2 rv" id="h-products" style="--d:.06s">{esc(p["title"])}</h2><p class="dz-lead rv" style="--d:.12s">{esc(p["lead"])}</p></div>
+<ul class="dz-cards">{items}</ul></div></section>'''
 
-def hub_services(c, A, ctx):
-    page, lang = ctx; h = c["hub"]["services"]
-    return f'''<section class="sec band" id="studio-services" aria-labelledby="h-hs"><div class="wrap"><div class="hub-svc rv">
-<div><p class="eyebrow">{esc(h["eyebrow"])}</p><h2 class="h2" id="h-hs">{em(h["title"])}</h2><p class="lead">{esc(h["lead"])}</p></div>
-<a class="btn ghost" href="{rel_to(lang, "agency", page)}">{esc(h["cta"])}{ic("arrow", "arr")}</a></div></div></section>'''
+def dz_cta(c, A, ctx):
+    page, lang = ctx; t = c["home"]["cta"]
+    return f'''<section class="dz-sec dz-endsec" id="start" aria-labelledby="h-start"><div class="wrap"><div class="dz-end rv">
+<div class="dz-ex"><h2 class="dz-h2" id="h-start">{em(t["title"])}</h2><p class="dz-lead">{esc(t["lead"])}</p></div>
+<a class="dz-btn lime big" {_gate(lang, page)}>{ic("userplus")}<span>{esc(t["cta"])}</span></a>
+<div class="dz-ea">{_img(A, "cta", t["alt"])}</div></div></div></section>'''
 
-HUB_SECTIONS = {"hub_hero": hub_hero, "hub_products": hub_products, "hub_apps": hub_apps, "hub_how": hub_how, "hub_services": hub_services}
+HUB_SECTIONS = {"dz_hero": dz_hero, "dz_products": dz_products, "dz_cta": dz_cta}

@@ -9,6 +9,16 @@ def em(s):  return re.sub(r"\*([^*]+)\*", r"<em>\1</em>", esc(s))
 def plain(s): return re.sub(r"\*([^*]+)\*", r"\1", str(s))
 
 ICONS = {
+ "user": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.5-3.6 3.5-5.8 7-5.8s6.5 2.2 7 5.8"/></g>',
+ "userplus": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8.5" r="3.6"/><path d="M3.5 20c.5-3.6 3.2-5.8 6.5-5.8 1.3 0 2.4.3 3.4.8M18 14.5v6M15 17.5h6"/></g>',
+ "play": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.8v6.4l5.2-3.2z" fill="currentColor"/></g>',
+ "rocket": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 4.2c3.1.2 5.1 2.2 5.2 5.3-1.3 3.8-4 6.4-7.5 8.2l-4.3-4.3c1.8-3.500 4.400-6.600 6.600-9.200z"/><circle cx="14.6" cy="9.4" r="1.5"/><path d="M8.2 12.300 4.600 13.200l2.100-3.800 3.300-.5M11.700 16l-.9 3.600 3.800-2.100.5-3.300M6.800 17.200c-1.500.1-2.300 1.200-2.300 2.400 1.200 0 2.300-.8 2.400-2.300z"/></g>',
+ "monitor": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="2.6"/><path d="M9 20h6M12 16.500V20"/></g>',
+ "cart": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.200h2.400l2.200 10a1.700 1.700 0 0 0 1.700 1.300h7.400a1.700 1.700 0 0 0 1.700-1.300L19.900 8H6.100"/><circle cx="9.800" cy="19.300" r="1.300"/><circle cx="16.800" cy="19.300" r="1.300"/></g>',
+ "chev": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.500l6 6 6-6"/></g>',
+ "cloudup": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 18.200A4.600 4.600 0 0 1 6.800 9a6 6 0 0 1 11.500 1.700 3.800 3.800 0 0 1-.8 7.500"/><path d="M12 17.500v-6M9.600 13.800 12 11.400l2.400 2.400"/></g>',
+ "pen": '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.100-4.300L16.300 4.500a1.800 1.800 0 0 1 2.600 0l.6.600a1.800 1.800 0 0 1 0 2.600L8.300 18.900z"/><path d="M14.600 6.300l3.100 3.100"/></g>',
+ "bars": '<path d="M5.500 20v-6M12 20V6M18.500 20v-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
  "arrow": '<path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
  "check": '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  "plus": '<path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -127,6 +137,10 @@ def apps_link(c, lang, page=None, li=False, arrow=False, key="nav"):
     a = f'<a class="nav-apps" href="{href}"{cur}>{esc(c[key]["apps"])}{ic("arrow","arr") if arrow else ""}</a>'
     return f"<li>{a}</li>" if li else a
 
+def contact_href(lang, page=None):
+    """نموذج التواصل موجود في صفحة الخدمات (agency) وحدها؛ الرئيسية الجديدة (واجهة التطبيقات) لا تحمله."""
+    return "#contact" if page and page.get("id") == "agency" else rel_to(lang, "agency", page) + "#contact"
+
 def nav_items(c, lang, page=None):
     """عناصر التنقل: صفحة الخدمات (agency) تحتفظ بمراسيها الداخلية القديمة؛ كل ما عداها (الواجهة الجديدة وغيرها) يستعمل c["nav"]["hub"]
     (مرساة في الرئيسية أو رابط صفحة). يعيد [(href, label, spy_id|None)]."""
@@ -143,6 +157,9 @@ def agency_prefix(lang, page=None):
     return "" if (page and page.get("id") == "agency") else rel_to(lang, "agency", page)
 
 def header(c, lang, page=None):
+    if page and page.get("hdr") == "dz":
+        from .hubhome import dz_header
+        return dz_header(c, lang, page)
     A, L = rel(lang, page)
     hp = home_prefix(lang, page); logo_href = hp or L[lang]
     NI = nav_items(c, lang, page)
@@ -154,10 +171,10 @@ def header(c, lang, page=None):
 <header class="hdr" id="hdr"><div class="wrap in">
 <a class="logo" href="{logo_href}" aria-label="{esc(c["ui"]["home"])}">{brand_img(A)}</a>
 <nav class="nav" aria-label="{esc(c["ui"]["mainNav"])}">{nav}</nav>
-<div class="actions"><div class="lang" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{sw}</div><a class="btn primary sm" href="{hp}#contact">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a>
+<div class="actions"><div class="lang" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{sw}</div><a class="btn primary sm" href="{contact_href(lang, page)}">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="panel" aria-label="{esc(c["ui"]["menuOpen"])}" data-open="{esc(c["ui"]["menuOpen"])}" data-close="{esc(c["ui"]["menuClose"])}">{ic("menu","b")}{ic("x","x")}</button></div>
 </div></header>
-<div class="panel" id="panel" aria-hidden="true"><nav aria-label="{esc(c["ui"]["mainNav"])}">{"".join(f'<a href="{h}">{esc(lb)}{ic("arrow","arr")}</a>' for h, lb, sp in NI)}{apps_link(c, lang, page, arrow=True)}</nav><a class="btn primary" href="{hp}#contact">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a></div>
+<div class="panel" id="panel" aria-hidden="true"><nav aria-label="{esc(c["ui"]["mainNav"])}">{"".join(f'<a href="{h}">{esc(lb)}{ic("arrow","arr")}</a>' for h, lb, sp in NI)}{apps_link(c, lang, page, arrow=True)}</nav><a class="btn primary" href="{contact_href(lang, page)}">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a></div>
 <main id="main">'''
 
 def sh(n, hid, eyebrow, title, lead=""):
@@ -188,7 +205,7 @@ def footer(c, lang, page=None):
     sw = "".join(f'<a href="{L[l]}" data-lang-link hreflang="{l}" lang="{l}" title="{esc(content(l)["name"])}"' + (' aria-current="true"' if l == lang else "") + f'>{l.upper()}</a>' for l in LANGS)
     return f'''</main>
 <footer class="ft"><div class="wrap"><div class="top"><div class="about"><a class="logo" href="{logo_href}" aria-label="{esc(c["ui"]["home"])}">{brand_img(A)}</a><p>{esc(f["tagline"])}</p><div class="lang" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{sw}</div></div>
-<nav aria-label="{esc(c["ui"]["footerNav"])}"><h4>{esc(f["colCompany"])}</h4><ul>{nav}{apps_link(c, lang, page, li=True, key="footer")}<li><a href="{hp}#contact">{esc(c["nav"]["cta"])}</a></li></ul></nav>
+<nav aria-label="{esc(c["ui"]["footerNav"])}"><h4>{esc(f["colCompany"])}</h4><ul>{nav}{apps_link(c, lang, page, li=True, key="footer")}<li><a href="{contact_href(lang, page)}">{esc(c["nav"]["cta"])}</a></li></ul></nav>
 <div class="ct"><h4>{esc(f["colContact"])}</h4><ul><li><a href="https://wa.me/{WA}" target="_blank" rel="noopener noreferrer">{ic("wa")}<span>{esc(f["whatsapp"])} · <bdi dir="ltr">{WA_SHOW}</bdi></span></a></li><li><a href="mailto:{EMAIL}">{ic("mail")}<span><bdi dir="ltr">{EMAIL}</bdi></span></a></li></ul>{social_html}<p class="avail">{esc(f["availability"])}</p></div></div>
 <nav class="fsvc" aria-label="{esc(f["colServices"])}"><h4>{esc(f["colServices"])}</h4><div class="fgs">{svc}</div></nav>
 <div class="bot"><span>{esc(f["legal"])}</span><a href="#top">{esc(c["ui"]["backToTop"])} ↑</a></div></div></footer>

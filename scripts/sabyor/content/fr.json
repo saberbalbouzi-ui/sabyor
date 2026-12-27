@@ -57,14 +57,6 @@
         "label": "Produits"
       },
       {
-        "id": "apps",
-        "label": "Outils"
-      },
-      {
-        "id": "how",
-        "label": "Fonctionnement"
-      },
-      {
         "page": "agency",
         "label": "Services"
       }
@@ -883,131 +875,142 @@
       "ogDescription": "Contenu SEO, sites haut de gamme, optimisation e-commerce et assistants IA pour les entreprises et les marques de tous les marchés, en français, anglais et arabe."
     }
   },
-  "hub": {
+  "home": {
+    "hdr": {
+      "login": "Connexion",
+      "start": "Créer un compte gratuit",
+      "user": "Mon compte"
+    },
     "hero": {
-      "eyebrow": "Une plateforme · Sites · E-commerce · Outils",
-      "title": "Tout pour *créer, vendre et développer* votre activité en ligne, dans un seul tableau de bord.",
-      "lead": "Sites web, boutiques en ligne, créateurs de pages, studio de design et assistants. Choisissez ce qu’il vous faut, activez-le et gérez tout au même endroit.",
-      "cta": "Commencer avec Sabyor",
-      "cta2": "Découvrir les applications",
-      "mosaic": "Quelques-unes des applications du tableau de bord Sabyor",
-      "tags": [
+      "pill": "L’écosystème numérique SABYOR",
+      "title": "Tous vos outils numériques\npour créer et développer *votre activité*",
+      "lead": "Des plateformes et applications intégrées pour créer sites et boutiques, concevoir, analyser, protéger et travailler avec des assistants IA.",
+      "cta": "Découvrir les produits SABYOR",
+      "cta2": "Voir la présentation",
+      "alt": "Le tableau de bord Sabyor sur un ordinateur portable et un téléphone",
+      "featLabel": "Atouts de la plateforme",
+      "features": [
         [
-          "SABYOR WEB",
-          "product-web"
+          "bolt",
+          "Plateforme unifiée",
+          "Un seul compte pour toutes les applications"
         ],
         [
-          "SABYOR COMMERCE",
-          "product-commerce"
+          "layers",
+          "Outils intégrés",
+          "De la création à la croissance"
         ],
         [
-          "{n} applications et extensions",
-          "apps"
+          "shield",
+          "Sécurité et fiabilité",
+          "Protection et données sécurisées"
+        ],
+        [
+          "rocket",
+          "Démarrage rapide",
+          "Lancez-vous en quelques minutes"
         ]
       ]
     },
     "products": {
-      "eyebrow": "Choisissez votre point de départ",
-      "title": "Deux éditions, *un seul tableau de bord*.",
-      "lead": "Commencez par un site ou par une boutique complète. Toutes les applications ci-dessous fonctionnent avec les deux, et vous activez les extensions quand vous le souhaitez.",
+      "pill": "Produits SABYOR",
+      "title": "Découvrez les applications de l’écosystème",
+      "lead": "Un ensemble complet de produits et d’outils intelligents pour couvrir tous vos besoins numériques."
+    },
+    "cards": {
       "web": {
-        "n": "SABYOR WEB",
-        "tag": "Un site sans la boutique",
-        "d": "Pages et contenu dans un seul tableau de bord, sans outils de boutique. Studio et les autres extensions restent désactivés jusqu’à leur installation.",
-        "points": [
-          "Éditeur visuel de pages avec aperçu mobile et tablette",
-          "Pages d’atterrissage et pages de contenu",
-          "Studio et extensions à la demande"
-        ],
-        "cta": "Créer un site"
+        "badge": "Produit principal",
+        "n": "SABYOR Web",
+        "d": "Une plateforme professionnelle pour créer et gérer sites web et pages d’entreprise.",
+        "incl": "Inclut",
+        "inN": "SABYOR Builder",
+        "inD": "Éditeur visuel de sites avancé",
+        "alt2": "Une alternative pratique à WordPress et Elementor",
+        "cta": "Découvrir Web",
+        "alt": "SABYOR Web sur un ordinateur portable"
       },
       "commerce": {
-        "n": "SABYOR COMMERCE",
-        "tag": "La plateforme e-commerce complète",
-        "d": "Tout pour vendre en ligne : modèles de boutique, produits et stock, commandes, sociétés de livraison et formulaire de commande.",
-        "points": [
-          "Modèles de boutique complets et modifiables",
-          "Produits, stock et commandes dans un seul tableau de bord",
-          "Intégration des sociétés de livraison pour vos commandes",
-          "Votre propre domaine ou un sous-domaine de la plateforme"
-        ],
-        "cta": "Voir la plateforme e-commerce"
-      }
-    },
-    "apps": {
-      "eyebrow": "Applications et extensions",
-      "title": "Tous les outils *dans votre tableau de bord*.",
-      "lead": "Chaque application ci-dessous est disponible dans le tableau de bord Sabyor. Activez seulement ce dont vous avez besoin.",
-      "groups": {
-        "build": {
-          "n": "01",
-          "t": "Créer vos pages",
-          "d": "Concevez vos pages visuellement, générez-les à partir d’une image ou d’un produit, ou copiez un design qui vous plaît."
-        },
-        "create": {
-          "n": "02",
-          "t": "Créer visuels et marques",
-          "d": "Images produit, vidéos, 3D et noms de marque."
-        },
-        "sell": {
-          "n": "03",
-          "t": "Vendre et convertir",
-          "d": "Formulaires de commande, boutons de contact, vérification des preuves de paiement et sourcing de produits."
-        },
-        "grow": {
-          "n": "04",
-          "t": "Protéger et accélérer",
-          "d": "Protégez votre contenu et rendez le site rapide."
-        },
-        "assist": {
-          "n": "05",
-          "t": "Assistants",
-          "d": "Des assistants qui répondent aux visiteurs et vous aident à aller plus vite."
-        }
+        "badge": "Plateforme e-commerce",
+        "n": "SABYOR Commerce",
+        "d": "Une plateforme complète pour créer et gérer boutiques en ligne, produits, commandes et clients.",
+        "incl": "Inclut",
+        "inN": "SABYOR Form",
+        "inD": "Formulaire de commande avancé et personnalisable",
+        "alt2": "Une alternative pratique à WooCommerce",
+        "cta": "Découvrir Commerce",
+        "alt": "SABYOR Commerce : tableau des produits et commandes"
       },
-      "chip": {
-        "available": "Disponible",
-        "beta": "Bêta",
-        "pro": "PRO",
-        "mixed": "Gratuit + PRO"
-      },
-      "learn": "En savoir plus",
-      "browse": "Parcourir le centre d’applications",
-      "groupsNav": "Aller à un groupe"
-    },
-    "how": {
-      "eyebrow": "Comment ça marche",
-      "title": "De l’idée au *site en ligne* en trois étapes.",
-      "steps": [
-        {
-          "t": "Choisissez votre édition",
-          "d": "Commencez avec SABYOR WEB pour un site ou SABYOR COMMERCE pour une boutique."
-        },
-        {
-          "t": "Activez les applications dont vous avez besoin",
-          "d": "Installez et activez créateurs de pages, Studio, formulaires et assistants depuis la page Extensions."
-        },
-        {
-          "t": "Publiez et développez",
-          "d": "Publiez en un clic, puis ajoutez protection, rapidité et assistants à mesure que votre site grandit."
-        }
-      ]
-    },
-    "services": {
-      "eyebrow": "Vous préférez déléguer ?",
-      "title": "Notre studio peut *le réaliser avec vous*.",
-      "lead": "Contenu SEO, sites orientés conversion et assistants IA, réalisés par l’équipe Sabyor en anglais, français et arabe.",
-      "cta": "Voir nos services"
-    },
-    "items": {
       "pagebuilder": {
-        "n": "Sabyor Page Builder",
-        "d": "D’un produit, d’un lien ou d’une description à une page d’atterrissage complète, modifiable en quelques minutes."
+        "badge": "Application autonome",
+        "n": "SABYOR Page Builder",
+        "d": "Des pages professionnelles prêtes à l’emploi (pages de vente, offres, campagnes…)",
+        "cta": "Découvrir Page Builder",
+        "alt": "Pages prêtes de SABYOR Page Builder"
       },
       "studio": {
-        "n": "Sabyor Studio",
-        "d": "{t} outils de design, d’image et de vidéo : détourage, mises en scène produit, 360°, essayage virtuel et plus."
+        "n": "SABYOR Studio",
+        "d": "Un studio de design et de production créative propulsé par l’IA.",
+        "alt2": "Une alternative pratique à Canva",
+        "cta": "Découvrir Studio",
+        "alt": "L’éditeur SABYOR Studio"
+      },
+      "scout": {
+        "n": "SABYOR Scout",
+        "d": "Trouvez les produits tendance et analysez les opportunités du marché.",
+        "cta": "Découvrir Scout",
+        "alt": "Analyse de marché dans SABYOR Scout"
+      },
+      "verify": {
+        "n": "SABYOR Verify",
+        "d": "Vérifiez les commandes et réduisez la fraude.",
+        "cta": "Découvrir Verify",
+        "alt": "Contrôle des commandes dans SABYOR Verify"
+      },
+      "assistants": {
+        "badge": "Nouveau",
+        "n": "Assistants intelligents",
+        "d": "Des assistants IA pour accomplir vos tâches rapidement.",
+        "alt": "L’assistant intelligent SABYOR",
+        "chips": [
+          [
+            "cart",
+            "Assistant boutique"
+          ],
+          [
+            "bars",
+            "Assistant marketing"
+          ],
+          [
+            "pen",
+            "Assistant contenu"
+          ]
+        ]
+      },
+      "protect": {
+        "n": "Protection et performance",
+        "d": "Une protection avancée pour votre site et votre boutique, avec rapidité et stabilité.",
+        "alt": "Bouclier de protection",
+        "chips": [
+          [
+            "shield",
+            "Protection anti-fraude"
+          ],
+          [
+            "cloudup",
+            "Sauvegarde automatique"
+          ],
+          [
+            "bolt",
+            "Haute performance"
+          ]
+        ]
       }
+    },
+    "cta": {
+      "title": "Commencez maintenant avec *SABYOR*",
+      "lead": "Créez votre compte gratuit et explorez toutes les applications.",
+      "cta": "Créer un compte gratuit",
+      "alt": "Ordinateur portable avec un graphique de croissance"
     }
   }
 }

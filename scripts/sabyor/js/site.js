@@ -95,6 +95,10 @@
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(jumpHash);
   }
 
+  /* قائمة اللغة في ترويسة الواجهة الجديدة (details): تُغلق بالنقر خارجها أو Escape */
+  doc.addEventListener("click", function (e) { $$("details.dz-lang[open]").forEach(function (d) { if (!d.contains(e.target)) d.open = false; }); });
+  doc.addEventListener("keydown", function (e) { if (String(e.key || "") === "Escape") $$("details.dz-lang[open]").forEach(function (d) { d.open = false; var s = $("summary", d); if (s) s.focus(); }); });
+
   /* language switcher: keep the section the visitor is reading */
   $$("[data-lang-link]").forEach(function (a) {
     a.addEventListener("click", function (e) {

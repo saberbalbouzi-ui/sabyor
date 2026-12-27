@@ -65,15 +65,15 @@ const VPS = [["desk", { width: 1600, height: 900 }], ["lap", { width: 1280, heig
       const r = await p.goto(U(lang, dirOf(pg)), { waitUntil: "load" }); await p.waitForTimeout(250);
       ok(r.status() === 200, `${tag} الصفحة تفتح`, String(r.status()));
       // لا تمرير أفقي ولا تداخل في الترويسة
-      const m = await p.evaluate(() => { const d = document.documentElement, h = document.querySelector("#hdr .in"); return { sx: d.scrollWidth - d.clientWidth, hov: h.scrollWidth - h.clientWidth, btn: getComputedStyle(document.querySelector(".menu-btn")).display, nav: getComputedStyle(document.querySelector(".nav")).display, hmin: d.classList.contains("hmin") }; });
+      const m = await p.evaluate(() => { const d = document.documentElement, h = document.querySelector("#hdr .in"); return { sx: d.scrollWidth - d.clientWidth, hov: h.scrollWidth - h.clientWidth, btn: getComputedStyle(document.querySelector(".menu-btn")).display, nav: document.querySelector(".nav") ? getComputedStyle(document.querySelector(".nav")).display : "none", dz: !!document.querySelector(".dz-hdr"), hmin: d.classList.contains("hmin") }; });
       ok(m.sx <= 0, `${tag} بلا تمرير أفقي`, String(m.sx));
       ok(m.hov <= 1, `${tag} الترويسة تتسع لروابطها بلا تجاوز`, String(m.hov));
       ok((m.btn === "none") !== (m.nav === "none"), `${tag} إمّا روابط سطح المكتب أو زر القائمة (لا الاثنان ولا لا شيء)`, JSON.stringify(m));
-      if (vn === "desk") ok(m.nav !== "none", `${tag} على 1600 تظهر قائمة سطح المكتب كاملة (en/fr/ar)`, JSON.stringify(m));
+      if (vn === "desk" && !m.dz) ok(m.nav !== "none", `${tag} على 1600 تظهر قائمة سطح المكتب كاملة (en/fr/ar)`, JSON.stringify(m));
       // الرابط: ترويسة (إن ظهرت القائمة) أو لوحة الجوال، ثم التذييل
-      const href = await p.locator("#hdr .nav a.nav-apps").getAttribute("href");
+      const href = await p.locator(m.dz ? "#panel a.nav-apps" : "#hdr .nav a.nav-apps").getAttribute("href");
       ok(href && !/^https?:|^\//.test(href), `${tag} رابط الترويسة نسبي`, href);
-      const viaPanel = m.nav === "none";
+      const viaPanel = m.nav === "none";   // الرئيسية الجديدة (dz) بلا قائمة سطح مكتب: القائمة المنسدلة على كل الأحجام
       if (!viaPanel) {
         const a = p.locator("#hdr .nav a.nav-apps");
         ok(await a.isVisible() && (await a.textContent()).trim() === lbN, `${tag} رابط «${lbN}» ظاهر في الترويسة`);

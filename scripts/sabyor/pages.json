@@ -5,13 +5,11 @@
       "path": "",
       "indexable": true,
       "sections": [
-        "hub_hero",
-        "hub_products",
-        "hub_apps",
-        "hub_how",
-        "hub_services",
-        "contact"
-      ]
+        "dz_hero",
+        "dz_products",
+        "dz_cta"
+      ],
+      "hdr": "dz"
     },
     {
       "id": "agency",

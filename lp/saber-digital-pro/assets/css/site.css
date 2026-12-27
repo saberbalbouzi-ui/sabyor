@@ -497,47 +497,140 @@ html:not(.js) .live-frame{display:none}
 @media(max-width:700px){.demo-dev{display:none}.demo-dlg{width:100%;height:100dvh;border-radius:0;border:0}.demo-dlg[data-dev=phone] .demo-frame{width:100%;border-inline:0}}
 @media(prefers-reduced-motion:reduce){.live-poster,.live-frame,.live.is-live .live-poster{transition:none}}
 
-/* ═════ واجهة Sabyor (الصفحة الرئيسية): نسختا المنتج + شبكة كل التطبيقات ═════ */
-.tone-lime{--tn:201,255,47}.tone-orange{--tn:255,154,61}.tone-teal{--tn:45,212,191}.tone-pink{--tn:244,114,182}.tone-purple{--tn:167,139,250}.tone-blue{--tn:96,165,250}
-.hub-ic{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:16px;color:rgb(var(--tn));background:rgba(var(--tn),.12);border:1px solid rgba(var(--tn),.32)}
-.hub-ic svg{width:26px;height:26px}
-.hub-hero .hr{display:flex;justify-content:center}
-.hub-mosaic{position:relative;width:100%;max-width:560px;margin-inline:auto;padding:clamp(14px,2.4vw,26px);border-radius:calc(var(--r) + 10px);border:1px solid var(--line2);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015));box-shadow:0 40px 90px -44px rgba(201,255,47,.3)}
-.hub-mosaic::before{content:"";position:absolute;inset:-12% -8%;background:radial-gradient(closest-side,rgba(201,255,47,.15),transparent 72%);filter:blur(18px);z-index:-1;pointer-events:none}
-.hub-mosaic ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,16px);padding-block-end:14px}
-.hm-t{display:grid;gap:.7rem;justify-items:start;align-content:space-between;min-height:clamp(92px,12.5vw,126px);padding:clamp(11px,1.6vw,16px);border-radius:18px;border:1px solid rgba(var(--tn),.3);background:linear-gradient(180deg,rgba(var(--tn),.13),rgba(var(--tn),.03))}
-.hm-t:nth-child(3n+2){transform:translateY(14px)}
-.hm-i{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:rgba(var(--tn),.17);color:rgb(var(--tn))}.hm-i svg{width:20px;height:20px}
-.hm-n{font-weight:700;font-size:.88rem;line-height:1.25;overflow-wrap:anywhere}
-.hub-eds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,28px)}
-.hub-eds>li{display:flex}
-.hub-ed{width:100%;display:flex;flex-direction:column;gap:1.1rem;padding:clamp(22px,3vw,36px);border-radius:calc(var(--r) + 6px);border:1px solid rgba(var(--tn),.4);background:linear-gradient(180deg,rgba(var(--tn),.1),rgba(255,255,255,.015) 62%);scroll-margin-block-start:96px}
-.ed-h{display:flex;gap:1rem;align-items:center}
-.ed-h h3{font:var(--dw) clamp(1.5rem,2.6vw,2.1rem)/1.15 var(--ff-display)}
-.ed-tag{color:rgb(var(--tn));font-weight:700;font-size:.95rem}
-.ed-d{color:var(--muted)}
-.hub-ed .btn{margin-block-start:auto;align-self:flex-start}
-.hub-gn{margin-block-end:clamp(32px,4vw,56px)}.hub-gn .tags{margin-block-start:0}
-.hub-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:clamp(12px,1.6vw,18px)}
-.hub-cards>li{display:flex}
-.hub-card{position:relative;display:flex;flex-direction:column;gap:.7rem;width:100%;padding:clamp(18px,2vw,24px);border-radius:var(--r);border:1px solid var(--line2);background:linear-gradient(180deg,#151a17,#0f1311);transition:transform .4s var(--ease),border-color .3s,box-shadow .3s;scroll-margin-block-start:96px}
-.hub-card:hover,.hub-card:focus-within{transform:translateY(-4px);border-color:rgba(var(--tn),.62);box-shadow:0 24px 60px -34px rgba(var(--tn),.55)}
-.hc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem}
-.hc-c{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:flex-end}
-.hub-chip{padding:.1rem .62rem;border-radius:99px;font-size:.74rem;font-weight:700;border:1px solid currentColor;white-space:nowrap}
-.hub-chip.ok{color:#7be0a3}.hub-chip.beta{color:#ffcf6b}.hub-chip.pro{color:#ff9a3d}
-.hub-card h4{font:var(--dw) 1.2rem/1.25 var(--ff-display)}
-.hc-d{color:var(--muted);font-size:.95rem;line-height:1.65;flex:1}
-.hc-more{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;font-weight:700;color:rgb(var(--tn))}
-.hc-more::after{content:"";position:absolute;inset:0;border-radius:inherit}
-.hc-more svg{width:16px;height:16px}
-.hub-all{margin-block-start:clamp(28px,4vw,52px);text-align:center}
-.hub-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
-.hub-steps li{display:grid;gap:.6rem;align-content:start;padding:clamp(20px,2.6vw,30px);border-radius:var(--r);border:1px solid var(--line2);background:var(--glass)}
-.hs-n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--lime);color:var(--limeInk);font-weight:800}
-.hub-steps h3{font:var(--dw) 1.3rem/1.25 var(--ff-display)}.hub-steps p{color:var(--muted)}
-.hub-svc{display:flex;flex-wrap:wrap;gap:1.6rem 2.4rem;align-items:center;justify-content:space-between;padding:clamp(24px,4vw,48px);border:1px solid var(--line2);border-radius:calc(var(--r) + 8px);background:linear-gradient(120deg,rgba(201,255,47,.08),rgba(255,255,255,.02))}
-.hub-svc>div{flex:1 1 360px;display:grid;gap:1rem;justify-items:start}
-.hub-svc .h2{font-size:clamp(1.7rem,3.2vw,2.6rem)}
-@media(max-width:900px){.hub-eds,.hub-steps{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.hub-card{transition:none}.hub-card:hover,.hub-card:focus-within{transform:none}}
+/* ═════ الرئيسية: واجهة Sabyor (التصميم المعتمد حرفياً؛ كل الأصناف بالبادئة dz-) ═════ */
+:root{--dz-lime:#d8f901;--dz-ink:#0c1004;--dz-mut:#cdd4c9}
+.dz-panel{display:block;position:fixed;inset:0;z-index:99;background:rgba(9,11,10,.97);backdrop-filter:blur(22px);padding:92px var(--gut) 40px;overflow:auto;visibility:hidden;opacity:0;transform:translateY(-10px);transition:opacity .3s,transform .4s var(--ease),visibility 0s .3s}
+.dz-panel.open{visibility:visible;opacity:1;transform:none;transition:opacity .3s,transform .4s var(--ease)}
+.dz-panel nav{display:grid;gap:.2rem;margin-block-end:2rem}
+.dz-panel nav a{font:var(--dw) clamp(1.3rem,5.6vw,1.7rem)/1.3 var(--ff-display);padding:.95rem 0;border-block-end:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+:lang(ar) .dz-panel nav a{font-weight:700}
+.dz-panel .btn{width:100%}
+.dz-panel nav a svg{width:20px;height:20px;color:var(--dz-lime)}
+/* الترويسة: يسار (قائمة + لغة) · وسط (الشعار) · يمين (حساب/دخول/إنشاء) في كل اللغات */
+.dz-hdr .in{display:grid;grid-template-columns:auto 1fr auto;direction:ltr;min-height:66px;gap:.5rem}
+.dz-hdr .logo{justify-self:center}
+.dz-hdr .logo-img{height:clamp(22px,6.4vw,40px)}
+.dz-side{display:flex;align-items:center;gap:.4rem;min-width:0}
+.dz-l{justify-self:start}.dz-r{justify-self:end}
+.dz-hdr .menu-btn{display:inline-flex;width:42px;height:42px;background:transparent;border:1px solid rgba(255,255,255,.3)}
+.dz-lang{position:relative}
+.dz-lang summary{list-style:none;display:flex;align-items:center;gap:.35rem;min-height:42px;padding:0 .45rem;font:700 .82rem/1 var(--ff-body);cursor:pointer;border-radius:999px}
+.dz-lang summary::-webkit-details-marker{display:none}
+.dz-lang summary svg{width:21px;height:21px}
+.dz-pop{position:absolute;inset-block-start:calc(100% + 8px);inset-inline-start:0;min-width:150px;display:grid;padding:6px;border-radius:14px;background:#0e1110;border:1px solid var(--line2);box-shadow:0 18px 50px -12px rgba(0,0,0,.7);z-index:5}
+.dz-pop a{padding:.65rem .85rem;border-radius:10px;font-weight:700;font-size:.9rem;white-space:nowrap}
+.dz-pop a:hover{background:rgba(255,255,255,.07)}
+.dz-pop a[aria-current=true]{background:var(--dz-lime);color:var(--dz-ink)}
+.dz-user{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.3);color:var(--dz-lime)}
+.dz-user svg{width:21px;height:21px}
+.dz-login{display:inline-flex;align-items:center;min-height:40px;padding:0 1.15rem;border-radius:999px;border:1px solid rgba(255,255,255,.3);font:700 .86rem/1 var(--ff-body);white-space:nowrap}
+.dz-start{display:inline-flex;align-items:center;gap:.45rem;min-height:40px;padding:0 1rem;border-radius:999px;background:var(--dz-lime);color:var(--dz-ink);font:800 .84rem/1 var(--ff-body);white-space:nowrap}
+.dz-start svg{width:19px;height:19px;flex:none}
+.dz-user:hover,.dz-login:hover{border-color:var(--dz-lime)}
+@media(max-width:560px){.dz-login{display:none}.dz-start{padding:0 .7rem;font-size:.74rem;gap:.35rem}.dz-start svg{width:16px;height:16px}.dz-lang summary{padding:0 .25rem}.dz-hdr .menu-btn{width:38px;height:38px}}
+@media(max-width:400px){.dz-lang summary span{display:none}.dz-start{padding:0 .6rem;font-size:.7rem}}
+/* أزرار */
+.dz-btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:46px;padding:0 1.4rem;border-radius:999px;font:800 .95rem/1.2 var(--ff-body);border:1px solid transparent;text-align:center;transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+.dz-btn.lime{background:var(--dz-lime);color:var(--dz-ink);box-shadow:0 8px 26px -10px rgba(216,249,1,.55)}
+.dz-btn.ghost{border-color:rgba(255,255,255,.34);background:rgba(255,255,255,.03);color:var(--text)}
+.dz-btn svg{width:20px;height:20px;flex:none}
+:lang(ar) .dz-btn svg.arr{transform:scaleX(-1)}
+.dz-btn:hover{transform:translateY(-2px)}
+.dz-btn[data-stretch]::after{content:"";position:absolute;inset:0;border-radius:inherit}
+/* البطل */
+.dz-hero{position:relative;padding-block:calc(66px + clamp(14px,2.4vw,34px)) clamp(10px,2vw,28px);overflow:clip}
+.dz-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(55% 70% at 22% 40%,rgba(216,249,1,.11),transparent 70%);pointer-events:none}
+.dz-hg{position:relative;display:grid;grid-template-columns:1fr;gap:1.2rem;align-items:center}
+.dz-ht{display:grid;gap:.9rem;justify-items:start}
+.dz-pill{display:inline-flex;align-items:center;min-height:34px;margin:0;padding:0 1rem;border:1px solid rgba(216,249,1,.55);border-radius:999px;background:rgba(216,249,1,.06);color:var(--dz-lime);font:700 .85rem/1 var(--ff-body)}
+.dz-h1{margin:0;font-family:var(--ff-display);font-weight:800;font-size:clamp(1.85rem,5.6vw,3.5rem);line-height:1.22;letter-spacing:-.01em}
+.dz-h1 span{display:block}
+.dz-h1 em{font-style:normal;color:var(--dz-lime)}
+.dz-lead{margin:0;color:var(--dz-mut);font-size:clamp(.92rem,1.6vw,1.1rem);line-height:1.75;max-width:48ch}
+.dz-cta{display:flex;flex-wrap:wrap;gap:.6rem}
+@media(max-width:560px){.dz-cta .dz-btn{padding:0 1rem;font-size:.86rem;min-height:44px}}
+.dz-ha img,.dz-art img,.dz-ea img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
+.dz-ha img{max-width:640px;margin-inline:auto}
+@media(min-width:700px){.dz-hg{grid-template-columns:1fr 1fr;gap:clamp(8px,2vw,40px)}}
+/* المزايا الأربع */
+.dz-feat{list-style:none;margin:clamp(14px,2.4vw,30px) 0 0;padding:clamp(12px,1.8vw,20px) 0;display:grid;grid-template-columns:1fr 1fr;gap:1rem .8rem;border-block:1px solid rgba(255,255,255,.09)}
+.dz-feat li{display:flex;align-items:center;gap:.7rem;padding-inline:.4rem;min-width:0}
+.dz-fi{color:var(--dz-lime);flex:none;display:grid}
+.dz-fi svg{width:clamp(28px,3.2vw,38px);height:clamp(28px,3.2vw,38px)}
+.dz-ft b{display:block;font:800 clamp(.86rem,1.2vw,1rem)/1.3 var(--ff-body)}
+.dz-ft small{display:block;color:var(--dz-mut);font-size:clamp(.72rem,1vw,.82rem);line-height:1.4}
+@media(min-width:820px){.dz-feat{grid-template-columns:repeat(4,1fr)}.dz-feat li+li{border-inline-start:1px solid rgba(255,255,255,.1)}}
+/* رأس «منتجات SABYOR» */
+.dz-sec{padding-block:clamp(20px,3.6vw,48px)}
+.dz-head{display:grid;justify-items:center;text-align:center;gap:.7rem;margin-block-end:clamp(20px,3vw,36px)}
+.dz-h2{margin:0;font:800 clamp(1.6rem,3.6vw,2.6rem)/1.25 var(--ff-display);letter-spacing:-.01em}
+.dz-h2 em{font-style:normal;color:var(--dz-lime)}
+.dz-head .dz-lead{max-width:60ch}
+/* شبكة البطاقات: الترتيب فيزيائي كالتصميم (يسار ثم يمين) في كل اللغات؛ داخل البطاقة يتبع اتجاه اللغة */
+.dz-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,3vw,32px) clamp(10px,1.6vw,20px);direction:ltr}
+.dz-cards>li{min-width:0;container-type:inline-size}
+.dz-cards>li:nth-child(-n+2){grid-column:1/-1}
+@media(min-width:900px){.dz-cards>li:nth-child(-n+2){grid-column:auto}}
+.dz-c{--bc:var(--dz-lime);--gx:85%;--bg:linear-gradient(110deg,#091804,#0f2406 55%,#143008);position:relative;display:grid;gap:clamp(8px,2.4cqw,18px);height:100%;padding:clamp(12px,3.4cqw,22px);border:1.5px solid var(--bc);border-radius:clamp(16px,4.6cqw,24px);background:var(--bg);isolation:isolate;transition:transform .3s var(--ease),box-shadow .3s}
+:lang(ar) .dz-c{direction:rtl}
+:lang(en) .dz-c,:lang(fr) .dz-c{direction:ltr;--gx:15%}
+.dz-c:hover,.dz-c:focus-within{transform:translateY(-3px);box-shadow:0 22px 50px -26px var(--bc)}
+.dz-badge{position:absolute;z-index:2;inset-block-start:0;inset-inline-start:clamp(14px,6cqw,30px);transform:translateY(-52%);padding:.34rem .95rem;border-radius:999px;background:var(--dz-lime);color:var(--dz-ink);font:800 clamp(.68rem,2.3cqw,.84rem)/1.1 var(--ff-body);white-space:nowrap}
+.dz-m{display:grid;gap:10px;align-content:center;justify-items:center;min-width:0}
+.dz-art{width:100%}
+.dz-x{display:grid;gap:clamp(6px,1.8cqw,12px);align-content:center;min-width:0}
+.dz-tt{display:flex;align-items:center;gap:.6rem;direction:ltr;min-width:0}
+:lang(ar) .dz-tt{justify-content:flex-end}
+.dz-ic{display:grid;place-items:center;flex:none;color:var(--dz-lime)}
+.dz-ic svg{width:clamp(24px,7cqw,44px);height:clamp(24px,7cqw,44px)}
+.dz-ic.sm svg{width:clamp(22px,5.6cqw,34px);height:clamp(22px,5.6cqw,34px)}
+.dz-c h3{margin:0;font:800 clamp(1rem,5cqw,1.85rem)/1.2 var(--ff-display);min-width:0}
+.dz-c h3 a{color:inherit}.dz-c h3 a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.dz-d{margin:0;color:#e6ebe2;font-size:clamp(.76rem,2.7cqw,1.02rem);line-height:1.65}
+/* بطاقتا Web وCommerce */
+.dz-c.big{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);align-items:center}
+.dz-c.web,.dz-c.commerce{--bg:radial-gradient(60% 90% at var(--gx) 25%,rgba(216,249,1,.17),transparent 70%),linear-gradient(110deg,#091804,#0f2406 55%,#143008)}
+.dz-c.big .dz-btn{width:100%;padding-inline:.5rem;gap:.35rem;min-height:clamp(38px,9cqw,48px);font-size:clamp(.68rem,2.6cqw,.98rem);white-space:nowrap}
+.dz-inc{position:relative;display:flex;align-items:center;gap:.6rem;margin-block-start:.5rem;padding:clamp(8px,2.2cqw,12px) clamp(10px,2.6cqw,16px);border:1px solid rgba(216,249,1,.3);border-radius:clamp(12px,3cqw,16px);background:rgba(255,255,255,.05)}
+.dz-incb{position:absolute;inset-block-start:-.7rem;inset-inline-start:clamp(10px,3cqw,18px);padding:.2rem .7rem;border-radius:999px;background:var(--dz-lime);color:var(--dz-ink);font:800 clamp(.62rem,2cqw,.76rem)/1.2 var(--ff-body)}
+.dz-incx{flex:1;min-width:0;text-align:start}
+.dz-incx b{display:block;font:800 clamp(.78rem,3cqw,1.05rem)/1.25 var(--ff-body)}
+.dz-incx small{display:block;color:var(--dz-mut);font-size:clamp(.66rem,2.3cqw,.86rem);line-height:1.4}
+.dz-chev{display:grid;color:var(--dz-lime);flex:none}.dz-chev svg{width:clamp(16px,4cqw,24px);height:clamp(16px,4cqw,24px)}
+.dz-alt{display:flex;align-items:center;gap:clamp(6px,1.6cqw,12px);font-size:clamp(.72rem,2.6cqw,1rem);font-weight:700;margin-block-start:.2rem}
+.dz-logos{display:inline-flex;gap:.45rem;flex:none}
+.dz-lg{height:clamp(24px,6.6cqw,40px);width:auto;border-radius:50%}
+.dz-lg[src*="-woo"],.dz-lg[src*="-canva"]{border-radius:9px}
+.dz-sep{align-self:stretch;width:1px;min-height:26px;background:rgba(255,255,255,.38);flex:none}
+.dz-at{min-width:0}
+/* بطاقات التطبيقات (Page Builder · Studio · Scout · Verify) */
+.dz-c.app{grid-template-columns:1fr;align-content:start}
+.dz-c.app .dz-m{order:1}.dz-c.app .dz-x{order:2}
+.dz-c.app .dz-btn{margin-block-start:.4rem;min-height:clamp(36px,8cqw,46px);padding-inline:.7rem;font-size:clamp(.72rem,2.5cqw,.92rem);width:100%}
+.dz-c.app .dz-art{max-width:78%}
+.dz-c.app h3{font-size:clamp(.95rem,4cqw,1.5rem)}
+.dz-c.app .dz-alt.one{justify-content:flex-start;font-size:clamp(.7rem,2.4cqw,.95rem)}
+.dz-c.app.tone-purple{--bc:#8b3df1;--bg:linear-gradient(120deg,#1a0b2e,#2b1050 58%,#3a1a6e)}
+.dz-c.app.tone-lime{--bc:#a6d800;--bg:linear-gradient(120deg,#0a1607,#16280a 55%,#2b3f0b)}
+.dz-c.app.tone-teal{--bc:#14b8cc;--bg:linear-gradient(120deg,#02252a,#033540 58%,#055560)}
+@container (min-width:400px){.dz-c.app{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:center}.dz-c.app .dz-art{max-width:none}}
+/* بطاقتا المساعدون والحماية */
+.dz-c.info{grid-template-columns:1fr;align-content:start}
+.dz-c.info .dz-m{order:1}.dz-c.info .dz-x{order:2}
+.dz-c.info .dz-art{max-width:46%}
+.dz-c.info h3{font-size:clamp(.95rem,4cqw,1.5rem)}
+@container (min-width:400px){.dz-c.info{grid-template-columns:clamp(70px,24cqw,150px) minmax(0,1fr);align-items:center}.dz-c.info .dz-art{max-width:none}.dz-c.info.assistants{grid-template-columns:minmax(0,1fr) clamp(70px,24cqw,150px)}.dz-c.info.assistants .dz-m{order:2}.dz-c.info.assistants .dz-x{order:1}}
+.dz-c.info.assistants{--bc:#8b3df1;--bga:90deg;--bg:linear-gradient(var(--bga),#0e2005 0%,#16122a 36%,#2b1148 100%);--chic:#c46bff}
+.dz-c.info.protect{--bc:#a6d800;--bga:90deg;--bg:linear-gradient(var(--bga),#0a170a,#112409 70%,#14290a);--chic:var(--dz-lime)}
+:lang(en) .dz-c.info,:lang(fr) .dz-c.info{--bga:270deg}
+.dz-chips{list-style:none;margin:.3rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.dz-chips li{display:inline-flex;align-items:center;gap:.4rem;padding:.38rem .75rem;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.04);font:700 clamp(.62rem,2.2cqw,.8rem)/1.1 var(--ff-body)}
+.dz-chips svg{width:clamp(13px,3.4cqw,17px);height:clamp(13px,3.4cqw,17px);color:var(--chic,var(--dz-lime));flex:none}
+/* شريط «ابدأ الآن» */
+.dz-end{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(12px,3vw,40px);padding:clamp(16px,3vw,34px) clamp(16px,3.4vw,44px);border:1.5px solid rgba(160,90,255,.55);border-radius:clamp(18px,3vw,28px);background:linear-gradient(100deg,#2a0f40 0%,#1b1631 48%,#25440a 100%)}
+.dz-end .dz-btn{order:1;min-height:clamp(44px,5vw,60px);padding-inline:clamp(1.2rem,3vw,2.4rem);font-size:clamp(.9rem,1.6vw,1.2rem)}
+.dz-ex{order:2;text-align:center;display:grid;gap:.5rem;min-width:0}
+.dz-ex .dz-h2{font-size:clamp(1.6rem,4vw,3rem)}
+.dz-ea{order:3;width:clamp(120px,22vw,300px)}
+@media(max-width:700px){.dz-end{grid-template-columns:1fr;justify-items:center;text-align:center}.dz-ex{order:1}.dz-end .dz-btn{order:2}.dz-ea{order:3}}
+@media(prefers-reduced-motion:reduce){.dz-c,.dz-btn{transition:none}.dz-c:hover,.dz-c:focus-within,.dz-btn:hover{transform:none}}

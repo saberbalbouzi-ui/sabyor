@@ -227,7 +227,7 @@ def ecom_cta(c, A, ctx):
 <p class="eother">{esc(t["otherText"])} <a class="tl" href="{wa}" target="_blank" rel="noopener noreferrer">{esc(t["otherWa"])}</a> · <a class="tl" href="{hp}#services">{esc(t["otherAll"])}</a></p></div></div></section>'''
 
 # أقسام تحتاج سياق الصفحة (الصفحة + اللغة) لبناء روابط نسبية
-CTX_SECTIONS = {"hub_hero", "hub_products", "hub_apps", "hub_how", "hub_services", "platform", "ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_tools", "ecom_more", "ecom_how", "ecom_cta"}
+CTX_SECTIONS = {"dz_hero", "dz_products", "dz_cta", "platform", "ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_tools", "ecom_more", "ecom_how", "ecom_cta"}
 
 SECTIONS = {
     "hero": hero, "services": services, "work": work, "approach": approach, "why": why,
@@ -235,5 +235,5 @@ SECTIONS = {
     "platform": platform, "ecom_hero": ecom_hero, "ecom_landing": ecom_landing, "ecom_order": ecom_order, "ecom_builder": ecom_builder, "ecom_tools": ecom_tools, "ecom_more": ecom_more, "ecom_how": ecom_how, "ecom_cta": ecom_cta,
 }
 
-from .hubhome import HUB_SECTIONS      # واجهة Sabyor الجديدة (hub_*)
+from .hubhome import HUB_SECTIONS      # واجهة Sabyor الجديدة (dz_*)
 SECTIONS.update(HUB_SECTIONS)

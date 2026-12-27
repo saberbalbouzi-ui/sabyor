@@ -64,7 +64,9 @@ NODE_PATH=/opt/node-tools/node_modules SABYOR_AXE=/path/to/axe.min.js node scrip
 - بريد التواصل ورقم واتساب: `core/config.py` (`EMAIL`, `WA`)؛ الاختبارات تقرؤهما من `cfg.js` لا نصاً مكرراً.
 - متغيرات البيئة: `SABYOR_ACCOUNT`, `SABYOR_SIGNUP_OPEN`, `SABYOR_SOCIAL`, `SABYOR_API_URL`, `SABYOR_API_KEY`, `SABYOR_BASE`, `SABYOR_TERMS_URL`, `SABYOR_PRIVACY_URL`, `SABYOR_PANEL_URL`؛ وللاختبارات `SABYOR_BASE_URL`, `SABYOR_AXE`, `SABYOR_BROWSER`. جلسة المتصفح: `sabyor_session`.
 
-## الرئيسية الجديدة (واجهة التطبيقات) والرجوع للقديمة
-- `home` (المسار فارغ) = واجهة Sabyor: نسختا المنتج (SABYOR WEB / SABYOR COMMERCE) + **كل تطبيقات لوحة الإدارة** مجمّعة (أقسام `hub_*` في `core/hubhome.py`). القائمة من `content/hub-catalog.json`؛ نصوص الإضافات من `content/tools.json` (المولَّد من اللوحة) فإضافة تطبيق جديد = سطر في الكتالوج (+ نصّه إن لم يكن في tools.json).
-- الصفحة القديمة (استوديو الخدمات) محفوظة كاملة في `agency` (`/services/`)؛ **للرجوع للقديمة** بدّل `sections` بين `home` و`agency` في `pages.json` (وأعد `nav.hub` إلى `nav.items` في `core/components.py:nav_items`) ثم `python3 scripts/sabyor/build.py`. ميتا القديمة في `content/<lang>.json → agency.meta`.
+## الرئيسية الجديدة (واجهة Sabyor حسب التصميم المعتمد) والرجوع للقديمة
+- `home` (المسار فارغ، `pages.json` → `"hdr":"dz"`) = الترويسة الجديدة (قائمة + لغة | شعار | حساب/دخول/إنشاء) + بطل + 4 مزايا + «منتجات SABYOR» (8 بطاقات: Web وCommerce وPage Builder وStudio وScout وVerify والمساعدون والحماية) + شريط «ابدأ الآن». الأقسام `dz_*` في `core/hubhome.py`، والنصوص (3 لغات) في `content/<lang>.json → home`، والروابط/الأيقونات/الصور في قائمة `CARDS` بذلك الملف.
+- الصور مقصوصة من لقطة التصميم بـ`cut-home-art.py` إلى `img/home/*.webp` (وتُنشر مسطّحة `assets/img/dz-*.webp`)؛ **استبدل أي ملف بأصل أعلى دقة بالاسم نفسه** ثم `python3 scripts/sabyor/build.py`، ولا شيء آخر يتغير (الأبعاد في `content/home-art.json`).
+- على الحاسوب بطاقتان في كل سطر؛ على الهاتف Web وCommerce بعرض كامل ثم أزواج؛ تتحول البطاقة الضيّقة تلقائياً إلى عمودية (container query).
+- الصفحة القديمة (استوديو الخدمات) محفوظة كاملة في `agency` (`/services/`)؛ **للرجوع للقديمة** اجعل `sections` في `home` = قائمة `agency` وأزل `"hdr":"dz"` وأعد `nav.hub` في `content/<lang>.json` ثم `python3 scripts/sabyor/build.py`. نموذج التواصل لم يعد في الرئيسية: روابط «ابدأ مشروعك» تذهب إلى `/services/#contact` (`contact_href` في `core/components.py`).
 - الاختبار: `scripts/sabyor/test-hub.js` (الواجهة) و`test.js` (صفحة الخدمات).

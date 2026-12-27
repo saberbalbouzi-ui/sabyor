@@ -9,7 +9,7 @@ import json, hashlib, re
 from urllib.parse import urlparse
 
 from .config import HERE, LANGS, NAME, API_URL, API_KEY, SOCIAL, SIGNUP_OPEN, TERMS_URL, PRIVACY_URL, PANEL_URL, ACCOUNT_PAGES, account_content, content, page_dir, rel_to, home_prefix
-from .components import esc, LOGO, rel, brand_img, icon_links
+from .components import esc, LOGO, rel, brand_img, icon_links, contact_href
 
 NOSCRIPT = {"en": "This page needs JavaScript to work.", "fr": "Cette page nécessite JavaScript.", "ar": "تحتاج هذه الصفحة إلى JavaScript لتعمل."}
 ORDER = ("en", "fr", "ar")      # ترتيب المبدّل كما في التصميم المرجعي (EN FR AR)
@@ -289,6 +289,9 @@ def inject_public(html_, lang, page, ver_acct):
     """يضيف إلى الصفحات العامة (حين يُفعَّل العلم فقط): رابط «دخول/حسابي» + portal-nav.css + portal-nav.js. لا يمسّ الصفحة حين يكون العلم معطّلاً."""
     a = account_content(lang)["ui"]
     A, _ = rel(lang, page)
+    if page and page.get("hdr") == "dz":                       # ترويسة الواجهة الجديدة تحمل «دخول/حسابي/إنشاء» بنفسها؛ نضيف الأصول فقط
+        html_ = html_.replace("</head>", f'<link rel="stylesheet" href="{A}css/portal-nav.css?v={ver_acct}">\n</head>', 1)
+        return html_.replace("</body>", f'<script src="{A}js/portal-nav.js?v={ver_acct}" defer></script>\n</body>', 1)
     url = acct_url(lang, "login", page); acc = acct_url(lang, "sites", page)
     link = f'<a class="btn ghost sm acct-link" data-acct data-login="{url}" data-account="{acc}" data-l-in="{esc(a["signin"])}" data-l-my="{esc(a["mysites"])}" href="{url}">{esc(a["signin"])}</a>'
     ws = acct_url(lang, "workspace", page)
@@ -299,7 +302,7 @@ def inject_public(html_, lang, page, ver_acct):
     assert n == 1, "inject_public: الترويسة لا تطابق القالب المتوقَّع"
     html_ = html_.replace('<div class="actions"><div class="lang"', '<div class="actions">' + link + '<div class="lang"', 1)
     # على الهاتف تُخفى أزرار الترويسة وتبقى قائمة الهاتف: نكرّر الرابط فيها (قبل زر الدعوة الرئيسي)
-    hp = home_prefix(lang, page)
+    hp = contact_href(lang, page)[:-len("#contact")]
     assert html_.count('</nav><a class="btn primary" href="' + hp + '#contact">') == 1, "inject_public: قائمة الهاتف لا تطابق القالب المتوقَّع"
     html_ = html_.replace('</nav><a class="btn primary" href="' + hp + '#contact">', '</nav>' + link.replace("btn ghost sm", "btn ghost").replace("btn ghost sm", "btn ghost") + '<a class="btn primary" href="' + hp + '#contact">', 1)
     html_ = html_.replace("</head>", f'<link rel="stylesheet" href="{A}css/portal-nav.css?v={ver_acct}">\n</head>', 1)
