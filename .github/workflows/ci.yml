@@ -42,3 +42,7 @@ jobs:
       - run: python3 scripts/sabyor/sync/test-drift.py
       - name: قناة حزمة القالب الموقَّعة (توقيع، تحقق، mirror، تراجع)
         run: python3 scripts/sabyor/templates/test-template-channel.py
+      - name: محرّك الوسائط (Postgres محلي حقيقي + تخزين فعلي + Pillow؛ بلا اتصال بأي مشروع حيّ)
+        run: |
+          pip install --quiet pillow
+          bash platform/supabase/media-engine-test/run.sh
