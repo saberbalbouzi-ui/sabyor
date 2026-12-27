@@ -3,9 +3,6 @@
 # يفشل مغلقاً إن لم يوجد template-releases/pubkey.pem مثبَّتاً (لا نثق بمفتاح يأتي من المصدر).
 name: mirror-templates
 on:
-  push:   # مؤقت للاختبار فقط (يُزال بعد التجربة)
-    branches: [template-channel]
-    paths: ['.github/workflows/mirror-templates.yml']
   schedule: [{ cron: "43 */3 * * *" }]
   workflow_dispatch:
     inputs:
@@ -20,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get install -y python3-cryptography >/dev/null
       - name: Fetch source channel
-        env: { SRC_REF: "${{ inputs.source_ref || (github.event_name == 'push' && 'claude/vigilant-ramanujan-ln566c') || 'main' }}" }
+        env: { SRC_REF: "${{ inputs.source_ref || 'main' }}" }
         run: |
           [[ "$SRC_REF" =~ ^[A-Za-z0-9._/-]{1,120}$ ]] || { echo "::error::اسم مرجع غير صالح"; exit 1; }
           git clone -q --depth 1 --branch "$SRC_REF" --filter=blob:none --sparse https://github.com/saberbalbouzi-ui/alyssumdz.git "$RUNNER_TEMP/src"
@@ -34,4 +31,3 @@ jobs:
           git config user.name "template-mirror"; git config user.email "template-mirror@users.noreply.github.com"
           git commit -qm "مرآة قناة حزمة القالب من alyssumdz (بعد التحقق من التوقيع)"
           git push origin HEAD:${{ github.ref_name }}
-# تشغيل تجربة ٢ (حذف 1.0.0 وإعادة عكسه من المصدر)
