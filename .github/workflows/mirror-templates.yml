@@ -1,0 +1,33 @@
+# يعكس قناة حزمة القالب الموقَّعة من alyssumdz/template-releases إلى هذا المستودع (إضافي فقط، بعد التحقق من التوقيع بالمفتاح المثبَّت هنا).
+# لا يغيّر pin.json: اعتماد إصدار للنشر قرار مراجَع منفصل. لا أسرار: المصدر عام والدفع بـGITHUB_TOKEN إلى هذا المستودع.
+# يفشل مغلقاً إن لم يوجد template-releases/pubkey.pem مثبَّتاً (لا نثق بمفتاح يأتي من المصدر).
+name: mirror-templates
+on:
+  schedule: [{ cron: "43 */3 * * *" }]
+  workflow_dispatch:
+    inputs:
+      source_ref: { description: "فرع/وسم المصدر في alyssumdz (الافتراضي main)", required: false, default: "main" }
+permissions:
+  contents: write
+concurrency: mirror-templates
+jobs:
+  mirror:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y python3-cryptography >/dev/null
+      - name: Fetch source channel
+        env: { SRC_REF: "${{ inputs.source_ref || 'main' }}" }
+        run: |
+          [[ "$SRC_REF" =~ ^[A-Za-z0-9._/-]{1,120}$ ]] || { echo "::error::اسم مرجع غير صالح"; exit 1; }
+          git clone -q --depth 1 --branch "$SRC_REF" --filter=blob:none --sparse https://github.com/saberbalbouzi-ui/alyssumdz.git "$RUNNER_TEMP/src"
+          git -C "$RUNNER_TEMP/src" sparse-checkout set template-releases
+      - name: Verify and mirror
+        run: python3 scripts/sabyor/templates/mirror-templates.py --src "$RUNNER_TEMP/src/template-releases" --dst template-releases
+      - name: Commit
+        run: |
+          git add template-releases
+          git diff --cached --quiet && { echo "لا جديد"; exit 0; }
+          git config user.name "template-mirror"; git config user.email "template-mirror@users.noreply.github.com"
+          git commit -qm "مرآة قناة حزمة القالب من alyssumdz (بعد التحقق من التوقيع)"
+          git push origin HEAD:${{ github.ref_name }}
