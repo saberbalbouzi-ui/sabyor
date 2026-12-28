@@ -24,13 +24,13 @@ export function hreq(port, { host, method = "GET", path = "/", headers = {}, bod
     r.on("error", bad); if (b) r.write(b); r.end();
   });
 }
-export async function boot(dir, { accounts = {}, clock = null, buildOpts = {}, jobOpts = {}, storageWrap = null, database = null, media = null, apiLimits = {}, kmsPass = KMS_PASS, ssl = {}, projectLimits, state: stateOverride = null } = {}) {
+export async function boot(dir, { accounts = {}, clock = null, buildOpts = {}, jobOpts = {}, storageWrap = null, database = null, media = null, apiLimits = {}, kmsPass = KMS_PASS, ssl = {}, projectLimits, state: stateOverride = null, routerAuth = null, port: wantPort = 0 } = {}) {
   const now = clock ? () => clock.t : () => Date.now();
   const state = stateOverride || fileState(join(dir, "state")); let storage = fsStorage(join(dir, "storage")); if (storageWrap) storage = storageWrap(storage);
   const sslp = localSslProvider({ dir: join(dir, "certs"), now, ...ssl }), dns = zoneResolver();
   const core = await createPlatformCore({ state, storage, kms: localKms({ passphrase: kmsPass }), auth: jwtVerifier({ hs256Secret: JWT_SECRET, now }), accounts: memoryAccounts(accounts), resolver: dns, sslProvider: sslp,
-    domainSecret: "acceptance-domain-secret-0123456789", apiHosts: [API_HOST], buildOpts, jobOpts, database, media, apiLimits, now, ...(projectLimits ? {} : {}) });
-  const port = await core.server.listen(0);
+    domainSecret: "acceptance-domain-secret-0123456789", apiHosts: [API_HOST], buildOpts, jobOpts, database, media, apiLimits, now, routerAuth, ...(projectLimits ? {} : {}) });
+  const port = await core.server.listen(wantPort);
   const api = (token, method, path, body, extra = {}) => hreq(port, { host: API_HOST, method, path, headers: { ...(token ? { Authorization: "Bearer " + token } : {}), ...(body && !Buffer.isBuffer(body) && !(body instanceof Uint8Array) ? { "Content-Type": "application/json" } : {}), ...extra }, body });
   const site = (host, path = "/", o = {}) => hreq(port, { host, path, ...o });
   const J = (r) => JSON.parse(r.body.toString("utf8"));

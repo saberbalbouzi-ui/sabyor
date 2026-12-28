@@ -4,3 +4,4 @@ requests.log
 node_modules/
 *.out
 .wrangler/
+faults.json

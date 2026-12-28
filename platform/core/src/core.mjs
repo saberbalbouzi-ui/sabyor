@@ -17,7 +17,7 @@ import { createJobs } from "./jobs.mjs";
 import { createApi } from "./api.mjs";
 import { createServer } from "./server.mjs";
 
-export async function createPlatformCore({ state, storage, kms, auth, accounts, resolver, sslProvider, domainSecret, platformDomain = "sabyor.com", cnameTarget = "cname.sabyor.com", apiHosts = ["api.sabyor.com"],
+export async function createPlatformCore({ state, storage, kms, auth, accounts, resolver, sslProvider, domainSecret, platformDomain = "sabyor.com", cnameTarget = "cname.sabyor.com", apiHosts = ["api.sabyor.com"], routerAuth = null,
   database = null, media = null, buildOpts = {}, functionsRunner = localFunctionRunner(), mediaUrl = "https://media.invalid/functions/v1/media-engine", jobOpts = {}, apiLimits = {}, now = () => Date.now() }) {
   const keys = await loadKeyring({ state, kms, now });
   const hosting = createHosting({ storage, now }), vault = createVault({ state, keyring: keys.keyring, activeKeyId: () => keys.activeKeyId, now }), metering = createMetering({ state, now });
@@ -31,6 +31,6 @@ export async function createPlatformCore({ state, storage, kms, auth, accounts, 
   const jobs = createJobs({ state, storage, pipeline, now, ...jobOpts });
   const gateway = createGateway({ domains, functions, hosting });
   const api = createApi({ state, storage, hosting, jobs, vault: vault.scoped("customer"), domains, metering, auth, accounts, limits: apiLimits, now });
-  const server = createServer({ api, gateway, domains, metering, apiHosts, now });
+  const server = createServer({ api, gateway, domains, metering, apiHosts, now, routerAuth });
   return { state, storage, keys, hosting, vault, metering, domains, functions, registry, services, pipeline, jobs, gateway, api, server };
 }

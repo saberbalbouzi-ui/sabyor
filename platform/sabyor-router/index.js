@@ -71,6 +71,39 @@ async function serve(req, id, url, env, lang, official) {
   return new Response(req.method === "HEAD" ? null : up.body, { status, headers: h });
 }
 
+// ---- مسار core v1: مخرجات Platform Core ذات الإصدارات (source = core:<project>) ----
+// الموزّع يوقّع كل طلب (HMAC) ويوكّله إلى بوّابة Platform Core؛ الإصدارات والتراجع والكاش (ETag/no-cache) يقرّرها المنشأ. غياب CORE_GATEWAY_URL/SECRET ⇒ فشل مغلق 503 (لا قراءة من مكان آخر).
+// ملفات ثابتة فقط (GET/HEAD)؛ الدوال /api تحتاج v2. لا نمرّر من العميل سوى accept/accept-language/if-none-match؛ ولا نُرجع من المنشأ إلا ترويسات معروفة.
+const CORE_RE = /^core:([a-z0-9][a-z0-9-]{1,38}[a-z0-9])$/, CORE_TIMEOUT_MS = 8000, coreTimeout = env => Math.min(30000, Math.max(500, Number(env.CORE_TIMEOUT_MS) || CORE_TIMEOUT_MS));
+export const coreIdOf = r => { const m = CORE_RE.exec(String((r && r.source) || "")); return r && r.status === "active" && m ? m[1] : null; };
+export function safeCorePath(pathname) {
+  let d; try { d = decodeURIComponent(pathname); } catch (_) { return false; }
+  return !(/[\\\u0000-\u001f\u007f]/.test(d) || d.includes("//") || d.split("/").some(x => x === ".." || x === "."));
+}
+const b64u = buf => { let b = ""; for (const c of new Uint8Array(buf)) b += String.fromCharCode(c); return btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+export async function signCore(secret, { method, project, host, path, ts }) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return b64u(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(`v1\n${method.toUpperCase()}\n${project}\n${host}\n${path}\n${ts}`)));
+}
+async function serveCore(req, project, url, env, lang, official, host) {
+  if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { allow: "GET, HEAD", "cache-control": "no-store" } });
+  const fail = () => page(lang, "err", 503, official, { "retry-after": "30" });
+  if (!env.CORE_GATEWAY_URL || !env.CORE_GATEWAY_SECRET) return fail();
+  if (!safeCorePath(url.pathname)) return page(lang, "nf", 404, official);
+  const path = url.pathname + url.search, ts = String(Math.floor(Date.now() / 1000));
+  const h = new Headers({ "x-sabyor-project": project, "x-sabyor-host": host, "x-sabyor-ts": ts, "x-sabyor-sig": await signCore(env.CORE_GATEWAY_SECRET, { method: req.method, project, host, path, ts }) });
+  for (const k of ["accept", "accept-language", "if-none-match"]) { const v = req.headers.get(k); if (v) h.set(k, v); }
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), coreTimeout(env)); let up;
+  try { up = await fetch(String(env.CORE_GATEWAY_URL).replace(/\/+$/, "") + path, { method: req.method, headers: h, redirect: "manual", signal: ac.signal }); } catch (_) { return fail(); } finally { clearTimeout(timer); }
+  const ct = up.headers.get("content-type") || "";
+  if (up.status === 404) { if (/^text\/plain/i.test(ct)) return page(lang, "nf", 404, official); }
+  else if (up.status !== 200 && up.status !== 304) return fail();
+  const o = { "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "strict-transport-security": "max-age=31536000" };
+  for (const k of ["content-type", "cache-control", "etag", "content-length"]) { const v = up.headers.get(k); if (v) o[k] = v; }
+  if (up.status === 404) o["cache-control"] = "no-store";
+  return new Response(req.method === "HEAD" || up.status === 304 ? null : up.body, { status: up.status, headers: o });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), host = url.hostname.toLowerCase(), pd = String(env.PLATFORM_DOMAIN || "sabyor.com").toLowerCase();
@@ -86,6 +119,7 @@ export default {
       if (r.state === "closed") return page(lang, "gone", 410, official);
       const dash = url.pathname === "/dashboard" || url.pathname.startsWith("/dashboard/");
       const sid = dash ? null : siteIdOf(r); if (sid) return serve(req, sid, url, env, lang, official);
+      const cid = dash ? null : coreIdOf(r); if (cid) return serveCore(req, cid, url, env, lang, official, host);
       return page(lang, dash ? "dash" : "setup", 200, official);
     }
     return page(lang, "nf", 404, official);
