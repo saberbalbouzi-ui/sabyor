@@ -107,7 +107,7 @@ test("D) دورة الإصدارات: v1 ثم v2 ثم تراجع فعلي إلى
 sbTest("F) استرداد الفشل: بناء فاشل (لا أثر)، إلغاء مهمة جارية (قتل الصندوق)، استئناف بعد موت العامل، عطل عابر ← إعادة تلقائية، حصة منتهية، فشل تخزين لا يُفسد الحيّ، قياس لا يتكرّر", { timeout: 180000 }, async () => {
   const clock = { t: Date.now() }; let failGets = 0, failSitePut = false;
   const wrap = (st) => ({ ...st, async get(k) { if (failGets > 0 && k.startsWith("uploads/")) { failGets--; throw new CoreError("storage_error", "تخزين غير متاح (محاكاة)"); } return st.get(k); }, async put(k, b, o) { if (failSitePut && /\/\.v\//.test(k)) throw new CoreError("storage_error", "فشل كتابة (محاكاة)"); return st.put(k, b, o); } });
-  const s = await boot(tdir("acc-f-"), { clock, apiLimits: { uploadsPerMinute: 100 }, accounts: { [U.A]: { plan: "pro", status: "active" } }, storageWrap: wrap, jobOpts: { leaseMs: 800, heartbeatMs: 200, backoffMs: 30, maxAttempts: 3 } }); try {
+  const s = await boot(tdir("acc-f-"), { clock, apiLimits: { uploadsPerMinute: 100 }, accounts: { [U.A]: { plan: "pro", status: "active" }, [U.B]: { plan: "pro", status: "active" } }, storageWrap: wrap, jobOpts: { leaseMs: 800, heartbeatMs: 200, backoffMs: 30, maxAttempts: 3 } }); try {
     // F1) بناء فاشل: لا نشر، لا بنية، سجلّ واضح، ثم إصلاح وإعادة محاولة يدوية
     await mkProject(s, TA, "fail-a"); const bad = zipOf({ "package.json": JSON.stringify({ name: "x", scripts: { build: "echo BUILD-BROKE-HERE >&2; exit 3" } }), "index.html": "<p>src</p>" });
     const f1 = await ship(s, TA, "fail-a", bad, { subdomain: "fail-a" }); assert.equal(f1.job.status, "failed"); assert.equal(f1.job.result.error.code, "build_failed"); assert.equal((await s.site("fail-a.sabyor.com", "/")).status, 404, "لا موقع بعد بناء فاشل"); assert.equal(await s.hosting.live("fail-a"), null);
@@ -127,6 +127,9 @@ sbTest("F) استرداد الفشل: بناء فاشل (لا أثر)، إلغا
     await mkProject(s, TA, "resume-a"); await upload(s, TA, "resume-a", zipOf({ "index.html": HTML("RESUMED") })); const rj = s.J(await s.api(TA, "POST", "/v1/projects/resume-a/deployments", { subdomain: "resume-a" })).job;
     const claimed = await s.jobs.claim(); assert.equal(claimed.id, rj.id); assert.equal(await s.jobs.claim(), null, "إيجار ساري: لا يُسلَّم لعامل آخر");
     clock.t += 5000; const res = await s.jobs.runOnce(); assert.equal(res.status, "succeeded"); const rjob = (await s.jobs.get("resume-a", rj.id)); assert.equal(rjob.attempts, 2); assert.ok(rjob.log.some((l) => /استُؤنفت/.test(l.msg))); assert.match((await s.site("resume-a.sabyor.com", "/")).body.toString(), /RESUMED/);
+    // F3b) عامل يموت مراراً: بعد السقف يفشل نهائياً (worker_died) بدل استئناف أبدي
+    await mkProject(s, TB, "poison-a"); await upload(s, TB, "poison-a", zipOf({ "index.html": HTML("P") })); const pj = s.J(await s.api(TB, "POST", "/v1/projects/poison-a/deployments", {})).job;
+    for (let i = 0; i < 3; i++) { assert.equal((await s.jobs.claim()).id, pj.id); clock.t += 5000; } assert.equal(await s.jobs.claim(), null); const pf = await s.jobs.get("poison-a", pj.id); assert.equal(pf.status, "failed"); assert.equal(pf.result.error.code, "worker_died");
     // F4) عطل تخزين عابر ← إعادة تلقائية بتأخير ثم نجاح؛ المحاولات محسوبة
     await mkProject(s, TA, "flaky-a"); await upload(s, TA, "flaky-a", zipOf({ "index.html": HTML("FLAKY-OK") })); const fj = s.J(await s.api(TA, "POST", "/v1/projects/flaky-a/deployments", { subdomain: "flaky-a" })).job; failGets = 1;
     const r1 = await s.jobs.runOnce(); assert.equal(r1.status, "requeued"); assert.equal(await s.jobs.claim(), null, "التأخير الأسّي: لا حجز قبل الموعد"); clock.t += 10000; const r2 = await s.jobs.runOnce(); assert.equal(r2.status, "succeeded"); assert.equal((await s.jobs.get("flaky-a", fj.id)).attempts, 2);

@@ -57,6 +57,10 @@ export function createJobs({ state, storage, pipeline, now = () => Date.now(), l
       for (const { value: r } of await state.list("jobrun")) {
         if (r.leaseUntil > t) continue;
         const j = await getJob(r.project, r.id); if (!j || j.status !== "running") { await state.delete("jobrun", r.id); continue; }
+        if (j.attempts >= maxAttempts) {                                  // عامل يموت في كل مرة (حلقة سم): فشل نهائي بدل استئناف أبدي
+          await save({ ...j, status: "failed", finishedAt: t, result: { ok: false, error: { code: "worker_died", message: "توقّف العامل أثناء التنفيذ مراراً؛ أعد المحاولة يدوياً" } }, log: [...j.log, { at: t, msg: "فشل نهائي: انقطع العامل " + j.attempts + " مرات" }] });
+          await state.delete("jobrun", r.id); continue;
+        }
         return api._take({ ...j, log: [...j.log, { at: t, msg: "استُؤنفت بعد انقطاع العامل (انتهى الإيجار)" }] }, null);
       }
       return null;
