@@ -43,8 +43,8 @@ jobs:
           SITE_NAME: ${{ inputs.name }}
           SITE_WA: ${{ inputs.wa }}
           SITE_KIND: ${{ steps.kind.outputs.kind }}
-          # Media Engine (اختياري): إن لم تُضبط القيم الثلاث يُتخطّى الأمر كلياً ولا يتغيّر سلوك النشر
-          MEDIA_API_URL: ${{ vars.MEDIA_API_URL }}
+          # Media Engine (اختياري): الرابط له قيمة افتراضية؛ إن لم يُضبط السرّان MEDIA_SERVICE_KEY وMEDIA_GATEWAY_BEARER يُتخطّى الأمر كلياً ولا يتغيّر سلوك النشر
+          MEDIA_API_URL: ${{ vars.MEDIA_API_URL || 'https://qsbhblhzhjbyufnzqhqo.supabase.co/functions/v1/media-engine' }}
           MEDIA_SERVICE_KEY: ${{ secrets.MEDIA_SERVICE_KEY }}
           MEDIA_GATEWAY_BEARER: ${{ secrets.MEDIA_GATEWAY_BEARER }}
         run: |
