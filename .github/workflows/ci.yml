@@ -46,3 +46,16 @@ jobs:
         run: |
           sudo apt-get install -y python3-pil >/dev/null
           bash platform/supabase/media-engine-test/run.sh
+  platform-core:
+    name: SABYOR Platform Core — استيراد، بناء معزول، استضافة، دوال، قاعدة (بلا أي اتصال حيّ)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: السماح بمساحات المستخدم غير المميّزة (يلزم لعزل البناء؛ بدونها تُتخطّى اختبارات الصندوق صراحةً)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Postgres محلي مؤقت (للهجرات والحالة)
+        run: sudo apt-get install -y postgresql >/dev/null && ls /usr/lib/postgresql
+      - name: اختبارات النواة (وحدة + تكامل 18 سيناريو)
+        run: cd platform/core && node --test test/*.test.mjs
