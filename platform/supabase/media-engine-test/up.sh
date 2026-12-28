@@ -26,7 +26,7 @@ alter default privileges in schema public grant execute on functions to anon, au
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 SQL
-FILES="platform/sql/schema.sql platform/supabase/portal.sql platform/supabase/portal-core.sql platform/supabase/tenancy-core.sql platform/supabase/admin-console.sql"; [ "${SKIP_MEDIA:-}" = 1 ] || FILES="$FILES platform/supabase/media-engine.sql"
+FILES="platform/sql/schema.sql platform/supabase/portal.sql platform/supabase/portal-core.sql platform/supabase/tenancy-core.sql platform/supabase/admin-console.sql"; [ "${SKIP_MEDIA:-}" = 1 ] || FILES="$FILES platform/supabase/media-engine.sql platform/supabase/media-engine-v2.sql"
 for f in $FILES; do
   echo "== $f"; $P -f "$R/$f" 2>&1 | grep -iE "error|fatal" | head -6
 done

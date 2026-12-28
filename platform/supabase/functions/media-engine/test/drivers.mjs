@@ -16,7 +16,7 @@ export function pg(envFile) {
   };
   /** مثل PostgREST rpc: معاملات مسمّاة، النتيجة JSON. تُنفَّذ بدور service_role كما تفعل الدالة الطرفية. */
   const rpc = async (name, args) => {
-    const keys = Object.keys(args), vars = {}; keys.forEach((k, i) => { if (args[k] !== null && args[k] !== undefined) vars["a" + i] = typeof args[k] === "object" ? JSON.stringify(args[k]) : String(args[k]); });
+    const keys = Object.keys(args), vars = {}; keys.forEach((k, i) => { if (args[k] !== null && args[k] !== undefined) vars["a" + i] = Array.isArray(args[k]) && args[k].every((x) => typeof x === "string" || typeof x === "number") ? "{" + args[k].map((x) => JSON.stringify(String(x))).join(",") + "}" : typeof args[k] === "object" ? JSON.stringify(args[k]) : String(args[k]); });
     const list = keys.map((k, i) => `${k} => ${args[k] === null || args[k] === undefined ? "NULL" : `:'a${i}'`}`).join(", ");
     const out = run(`set role service_role; select to_jsonb(public.${name}(${list}))::text;`, vars).split("\n").filter(Boolean).pop();
     return out === undefined || out === "null" ? null : JSON.parse(out);
