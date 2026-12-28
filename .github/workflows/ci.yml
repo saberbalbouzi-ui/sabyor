@@ -44,5 +44,5 @@ jobs:
         run: python3 scripts/sabyor/templates/test-template-channel.py
       - name: محرّك الوسائط (Postgres محلي حقيقي + تخزين فعلي + Pillow؛ بلا اتصال بأي مشروع حيّ)
         run: |
-          pip install --quiet pillow
+          sudo apt-get install -y python3-pil >/dev/null
           bash platform/supabase/media-engine-test/run.sh
