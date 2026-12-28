@@ -51,5 +51,5 @@ Deno.serve(async (req) => {
   const headers: Record<string, string> = {}; req.headers.forEach((v, k) => { headers[k.toLowerCase()] = v; });
   const r = await engine.handle({ method: req.method, path, query: Object.fromEntries(u.searchParams), headers, body });
   if (r.bytes) return new Response(r.bytes, { status: r.status, headers: { ...CORS, ...(r.headers ?? {}) } });
-  return new Response(JSON.stringify(r.json), { status: r.status, headers: { ...CORS, "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(r.json), { status: r.status, headers: { ...CORS, "Content-Type": "application/json", ...(r.headers ?? {}) } });
 });

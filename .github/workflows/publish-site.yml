@@ -54,9 +54,12 @@ jobs:
           [ -n "$SUPABASE_SERVICE_KEY" ] || { echo "السرّ SUPABASE_SERVICE_KEY غير مضبوط"; exit 1; }
           echo "قالب: ${{ steps.tpl.outputs.template_version }} (${{ steps.tpl.outputs.template_sha256 }})"
           (cd dist/tpl && python3 scripts/make-template.py --target php --out dist/site --name "$SITE_NAME" --wa "$SITE_WA" --kind "$SITE_KIND")
-          if [ -n "${MEDIA_API_URL:-}" ] && [ -n "${MEDIA_SERVICE_KEY:-}" ]; then
+          if [ -n "${MEDIA_API_URL:-}" ] && [ -n "${MEDIA_SERVICE_KEY:-}" ] && [ -n "${MEDIA_GATEWAY_BEARER:-}" ]; then
+            python3 platform/tools/media_site.py preflight
             # يحوّل مراجع asset://<id> إلى ملفات حقيقية داخل مجلد الموقع قبل النشر (--prune يحذف كل ما ليس في المجلد). مرجع ناقص/ممنوع يوقف النشر.
             python3 platform/tools/media_site.py materialize --engine "$MEDIA_API_URL" --site "$SITE_ID" --out dist/tpl/dist/site
             python3 platform/tools/media_site.py check dist/tpl/dist/site || echo "::warning::فحص الروابط وجد مخالفات (غير مانع للنشر)"
+          else
+            python3 platform/tools/media_site.py guard dist/tpl/dist/site   # لا مراجع ← لا أثر؛ مراجع بلا أسرار ← يفشل بوضوح ولا يُنشر مرجع معلّق
           fi
           python3 platform/tools/publish-site.py dist/tpl/dist/site "$SITE_ID" --prune
