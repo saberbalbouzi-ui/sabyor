@@ -152,3 +152,19 @@ test("K7) التوقيع: تدوير السرّ (القديم+الجديد مع�
   // التوقيع الذي ينتجه كود الموزّع (WebCrypto) = توقيع البوّابة (node:crypto)
   const { signCore } = await import("../../sabyor-router/index.js"); const a = await signCore(SECRET, base), b = signRouterRequest({ secret: SECRET, ...base }); assert.equal(a, b);
 });
+
+test("K8) كشف النفق: ترويسات Access من الموزّع فقط عند ضبط الاثنين، نصف الإعداد فشل مغلق، ولا تعود للزائر؛ مستمع routerOnly لا يخدم Customer API مهما كان المضيف أو الرمز", { timeout: 60000 }, async () => {
+  const ra = { secrets: [SECRET], skewSec: 60 }, { s } = await world({ routerAuth: ra }); try {
+    await twoProjects(s); routes = { "corea.sabyor.com": route("proj-a") }; flush(); ra.routerOnly = true;   // بعد تجهيز المشاريع عبر API: يتحوّل المستمع إلى وضع النفق
+    gw = []; const plain = await get("corea.sabyor.com"); assert.equal(plain.status, 200); assert.ok(!("cf-access-client-id" in gw[0].headers) && !("cf-access-client-secret" in gw[0].headers), "بلا إعداد Access لا ترويسات");
+    gw = []; const e = env({ CORE_ACCESS_CLIENT_ID: "svc-id.access", CORE_ACCESS_CLIENT_SECRET: "svc-secret-value-xyz" }); const ok = await get("corea.sabyor.com", "/", { e });
+    assert.equal(ok.status, 200); assert.equal(gw[0].headers["cf-access-client-id"], "svc-id.access"); assert.equal(gw[0].headers["cf-access-client-secret"], "svc-secret-value-xyz");
+    const dump = JSON.stringify([...ok.headers]) + (await ok.text()); assert.ok(!/svc-secret-value-xyz|svc-id\.access/.test(dump), "بيانات Access لا تصل الزائر");
+    gw = []; for (const half of [{ CORE_ACCESS_CLIENT_ID: "only-id" }, { CORE_ACCESS_CLIENT_SECRET: "only-secret" }]) { const r = await get("corea.sabyor.com", "/", { e: env(half) }); assert.equal(r.status, 503, "إعداد ناقص يفشل مغلقاً"); }
+    assert.equal(gw.length, 0, "ولا طلب خرج للمنشأ بإعداد ناقص");
+    // routerOnly: Customer API غير متاح على هذا المستمع (حتى برمز صالح ومضيف API)، والموقع الموقَّع يعمل
+    const api = await s.api(TA, "GET", "/v1/projects"); assert.equal(api.status, 403, "API مرفوض على مستمع النفق");
+    assert.equal((await hreq(s.port, { host: "api.sabyor.test", path: "/v1/projects", headers: { Authorization: "Bearer " + TA } })).status, 403);
+    assert.equal((await get("corea.sabyor.com")).status, 200);
+  } finally { await s.close(); }
+});

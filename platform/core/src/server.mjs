@@ -14,7 +14,7 @@ export function createServer({ api, gateway, domains, metering = null, apiHosts 
     try {
       const u = new URL(req.url, "http://x"), host = hostOf(req), path = (() => { try { return decodeURIComponent(u.pathname); } catch { return null; } })();
       if (path == null || !String(req.url).startsWith("/")) { res.writeHead(400, sec).end("bad path"); return; }
-      if (apiSet.has(host)) {
+      if (apiSet.has(host) && !routerAuth?.routerOnly) {                       // وضع routerOnly: هذا المستمع لا يخدم Customer API أبداً (يُكشَف عبر النفق للموزّع فقط)
         const body = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method) ? await readBody(req) : Buffer.alloc(0);
         const out = await api.handle({ method: req.method, path, query: Object.fromEntries(u.searchParams), headers: req.headers, body });
         const b = Buffer.from(JSON.stringify(out.json)); res.writeHead(out.status, { ...sec, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Content-Length": b.length }); res.end(b); return;
@@ -23,7 +23,7 @@ export function createServer({ api, gateway, domains, metering = null, apiHosts 
       if (routerAuth) {                                                      // عقد core v1: لا يُخدَم غير الطلبات الموقَّعة من الموزّع (ما لم يُضبط required:false)
         const v = verifyRouterRequest({ secrets: routerAuth.secrets, headers: req.headers, method: req.method, path: req.url, now: now(), skewSec: routerAuth.skewSec ?? 60 });
         if (v.ok && (req.method === "GET" || req.method === "HEAD")) { project = v.project; out = await gateway.handleProject(project, { method: req.method, path: req.url, headers: req.headers, body: new Uint8Array(0), query: Object.fromEntries(u.searchParams) }); }
-        else if (routerAuth.required !== false) { routerAuth.onReject?.(v.reason || "method"); res.writeHead(403, sec).end("forbidden"); return; }
+        else if (routerAuth.required !== false || routerAuth.routerOnly) { routerAuth.onReject?.(v.reason || "method"); res.writeHead(403, sec).end("forbidden"); return; }
       }
       if (!out) {
         const body = req.method === "GET" || req.method === "HEAD" ? new Uint8Array(0) : new Uint8Array(await readBody(req));

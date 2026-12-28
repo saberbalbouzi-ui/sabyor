@@ -91,8 +91,11 @@ async function serveCore(req, project, url, env, lang, official, host) {
   if (!env.CORE_GATEWAY_URL || !env.CORE_GATEWAY_SECRET) return fail();
   if (!safeCorePath(url.pathname)) return page(lang, "nf", 404, official);
   const path = url.pathname + url.search, ts = String(Math.floor(Date.now() / 1000));
+  // Cloudflare Access (Service Token خاص بالموزّع): يُرسَل فقط إن ضُبط الاثنان؛ ضبط أحدهما فقط = إعداد ناقص ← فشل مغلق. HMAC أعلاه يبقى قائماً ولا يُستبدل بـAccess.
+  const aid = env.CORE_ACCESS_CLIENT_ID, asec = env.CORE_ACCESS_CLIENT_SECRET; if (!!aid !== !!asec) return fail();
   const h = new Headers({ "x-sabyor-project": project, "x-sabyor-host": host, "x-sabyor-ts": ts, "x-sabyor-sig": await signCore(env.CORE_GATEWAY_SECRET, { method: req.method, project, host, path, ts }) });
   for (const k of ["accept", "accept-language", "if-none-match"]) { const v = req.headers.get(k); if (v) h.set(k, v); }
+  if (aid && asec) { h.set("cf-access-client-id", aid); h.set("cf-access-client-secret", asec); }
   const ac = new AbortController(), timer = setTimeout(() => ac.abort(), coreTimeout(env)); let up;
   try { up = await fetch(String(env.CORE_GATEWAY_URL).replace(/\/+$/, "") + path, { method: req.method, headers: h, redirect: "manual", signal: ac.signal }); } catch (_) { return fail(); } finally { clearTimeout(timer); }
   const ct = up.headers.get("content-type") || "";
