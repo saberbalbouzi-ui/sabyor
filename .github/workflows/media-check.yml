@@ -1,0 +1,22 @@
+name: media-check
+# فحص يدوي فقط: يتأكد أن سرّي المحرك مضبوطان ويطابقان الدالة. لا ينشر شيئاً ولا يولّد صوراً ولا يكتب بيانات.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      URL: ${{ vars.MEDIA_API_URL || 'https://qsbhblhzhjbyufnzqhqo.supabase.co/functions/v1/media-engine' }}
+      KEY: ${{ secrets.MEDIA_SERVICE_KEY }}
+      BEARER: ${{ secrets.MEDIA_GATEWAY_BEARER }}
+    steps:
+      - name: فحص الأسرار والمطابقة
+        run: |
+          [ -n "$KEY" ] && echo "MEDIA_SERVICE_KEY: مضبوط" || { echo "MEDIA_SERVICE_KEY: غير مضبوط"; exit 1; }
+          [ -n "$BEARER" ] && echo "MEDIA_GATEWAY_BEARER: مضبوط" || { echo "MEDIA_GATEWAY_BEARER: غير مضبوط"; exit 1; }
+          h=$(curl -s -m 25 -o /tmp/h.json -w '%{http_code}' "$URL/health" -H "Authorization: Bearer $BEARER"); echo "health: $h $(cat /tmp/h.json)"
+          [ "$h" = 200 ] || { echo "المفتاح العام (BEARER) مرفوض"; exit 1; }
+          a=$(curl -s -m 25 -o /dev/null -w '%{http_code}' "$URL/v1/assets" -H "Authorization: Bearer $BEARER" -H "x-media-service-key: $KEY" -H "x-tenant-id: 00000000-0000-0000-0000-000000000001"); echo "مصادقة مفتاح الخدمة: $a"
+          [ "$a" != 401 ] && [ "$a" != 403 ] || { echo "MEDIA_SERVICE_KEY لا يطابق سرّ الدالة"; exit 1; }
+          echo "OK"
