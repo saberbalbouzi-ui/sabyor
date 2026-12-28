@@ -7,7 +7,7 @@ import { CoreError } from "./errors.mjs";
 export const JOB_STATES = Object.freeze(["queued", "running", "succeeded", "failed", "needs_secrets", "unsupported", "cancelled"]);
 const TERMINAL = new Set(["succeeded", "failed", "needs_secrets", "unsupported", "cancelled"]);
 /** أعطال عابرة تستحق إعادة المحاولة تلقائياً؛ غيرها (بناء فاشل، رفض أمني، حد باقة...) نهائي ولا يُعاد عبثاً. */
-export const TRANSIENT = new Set(["storage_error", "install_timeout", "egress_setup_failed", "state_error", "lease_lost"]);
+export const TRANSIENT = new Set(["storage_error", "install_timeout", "egress_setup_failed", "state_error", "lease_lost", "edge_publish_failed"]);
 const pid = (p) => { if (!/^[a-z0-9][a-z0-9-]{2,62}$/.test(String(p))) throw new CoreError("bad_project", "معرّف مشروع غير صالح"); return p; };
 const jid = (j) => { if (!/^j[0-9a-f]{16}$/.test(String(j))) throw new CoreError("bad_job", "معرّف مهمة غير صالح"); return j; };
 

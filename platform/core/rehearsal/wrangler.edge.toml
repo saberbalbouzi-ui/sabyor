@@ -1,0 +1,9 @@
+# G7/core محلي: الموزّع الفعلي مع مسار core؛ كل القيم محلية للتجربة فقط (السرّ أدناه ثابت اختباري لا يُستعمل في أي بيئة)
+name = "g7-router-edge-local"
+main = "../../sabyor-router/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = false
+[vars]
+SUPABASE_URL = "http://127.0.0.1:8791"
+SUPABASE_KEY = "local-test-key"
+PLATFORM_DOMAIN = "sabyor.com"

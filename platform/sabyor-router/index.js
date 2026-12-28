@@ -107,6 +107,45 @@ async function serveCore(req, project, url, env, lang, official, host) {
   return new Response(req.method === "HEAD" || up.status === 304 ? null : up.body, { status: up.status, headers: o });
 }
 
+// ---- مسار الحافة (خيار B): source = ed:<project>:<version> — يُخدَم من مخزن الكائنات مباشرة، بلا أي اتصال بمضيف البناء ----
+// الإصدار غير قابل للتعديل (المنشأ يكتب البيان .deploy.json آخراً)، والمؤشر هو tenancy_route.source؛ التراجع = تغيير المؤشر (≤ 20ث). منطق التحليل مطابق لـhosting.serveVersion (اختبار تكافؤ).
+const ED_RE = /^ed:([a-z0-9][a-z0-9-]{1,38}[a-z0-9]):(v[0-9a-z]{4,12}-[0-9a-f]{8})$/, EDGE_MANIFESTS = new Map();
+export const edgeOf = r => { const m = r && r.status === "active" ? ED_RE.exec(String(r.source || "")) : null; return m ? { project: m[1], version: m[2] } : null; };
+export function edgePath(raw) {
+  let p = String(raw || "/").split("#")[0].split("?")[0];
+  if (/%00|%2e%2e|%2f|%5c|\\|\0/i.test(p) || p.includes("//")) return null;
+  try { p = decodeURIComponent(p); } catch (_) { return null; }
+  if (p.includes("\0") || p.includes("\\") || /[\u0000-\u001f]/.test(p) || !p.startsWith("/")) return null;
+  const out = []; for (const s of p.split("/").slice(1)) { if (s === "..") return null; if (s !== ".") out.push(s); } return "/" + out.join("/");
+}
+const edgeHashed = p => /[.-][A-Za-z0-9_-]{8,}\.(js|css|mjs|woff2?|png|jpe?g|webp|avif|svg|map)$/.test(p) || (/\/assets\//.test(p) && /\.(js|css|woff2?)$/.test(p));
+async function serveEdge(req, e, url, env, lang, official) {
+  const hdr = { "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "strict-transport-security": "max-age=31536000" };
+  if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers: { allow: "GET, HEAD", "cache-control": "no-store" } });
+  const fail = () => page(lang, "err", 503, official, { "retry-after": "30" });
+  const path = edgePath(url.pathname); if (path === null) return new Response("bad path", { status: 400, headers: { ...hdr, "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+  const rel = path.slice(1); if (rel.split("/").some(s => s.startsWith(".")) && !rel.startsWith(".well-known/")) return page(lang, "nf", 404, official);
+  const base = `${env.SUPABASE_URL}/storage/v1/object/public/${env.EDGE_BUCKET || "sites"}/${e.project}/v/${e.version}/`, enc = k => k.split("/").map(encodeURIComponent).join("/");
+  const mkey = e.project + ":" + e.version; let m = EDGE_MANIFESTS.get(mkey);
+  if (!m) {
+    let r; try { r = await fetch(base + ".deploy.json"); } catch (_) { return fail(); }
+    if (r.status !== 200) return fail();
+    try { m = await r.json(); } catch (_) { return fail(); }
+    if (!m || !Array.isArray(m.files)) return fail();
+    m = { spa: !!m.spa, files: new Map(m.files.map(f => [f.path, f])) }; if (EDGE_MANIFESTS.size >= 64) EDGE_MANIFESTS.delete(EDGE_MANIFESTS.keys().next().value); EDGE_MANIFESTS.set(mkey, m);
+  }
+  const cands = rel === "" ? ["index.html"] : path.endsWith("/") ? [rel + "index.html"] : [rel, rel + ".html", rel + "/index.html"];
+  let hit = cands.find(c => m.files.has(c)), status = 200;
+  if (!hit && m.spa && !/\.[A-Za-z0-9]{1,8}$/.test(rel)) hit = "index.html";
+  if (!hit) { if (m.files.has("404.html")) { hit = "404.html"; status = 404; } else return page(lang, "nf", 404, official); }
+  const f = m.files.get(hit), etag = `"${String(f.sha256).slice(0, 32)}"`;
+  const cache = /html?$/.test(hit) ? "no-cache" : edgeHashed(hit) ? "public, max-age=31536000, immutable" : "public, max-age=3600";
+  if (status === 200 && req.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: { ...hdr, "content-type": f.type, etag, "cache-control": cache } });
+  let up; try { up = await fetch(base + enc(hit)); } catch (_) { return fail(); }
+  if (up.status !== 200) { try { await up.arrayBuffer(); } catch (_) { /* */ } return fail(); }
+  return new Response(req.method === "HEAD" ? null : up.body, { status, headers: { ...hdr, "content-type": f.type, etag, "cache-control": status === 404 ? "no-store" : cache, "content-length": String(f.size) } });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), host = url.hostname.toLowerCase(), pd = String(env.PLATFORM_DOMAIN || "sabyor.com").toLowerCase();
@@ -123,6 +162,7 @@ export default {
       const dash = url.pathname === "/dashboard" || url.pathname.startsWith("/dashboard/");
       const sid = dash ? null : siteIdOf(r); if (sid) return serve(req, sid, url, env, lang, official);
       const cid = dash ? null : coreIdOf(r); if (cid) return serveCore(req, cid, url, env, lang, official, host);
+      const eid = dash ? null : edgeOf(r); if (eid) return serveEdge(req, eid, url, env, lang, official);
       return page(lang, dash ? "dash" : "setup", 200, official);
     }
     return page(lang, "nf", 404, official);

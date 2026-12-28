@@ -1,6 +1,7 @@
 /* تجميع منظومة Platform Core من محوّلات مُحقنة: لا يقرأ البيئة ولا يتصل بشيء بنفسه. نقطة الدخول للخادم/العامل/الاختبارات.
    الإنتاج يحقن: pgState، supabaseStorage، kms خارجي، محلّل DNS حقيقي، مزوّد SSL حقيقي، محوّل نشر الدوال، محرّك قواعد العملاء. */
 import { createHosting } from "./hosting.mjs";
+import { createEdgePublisher, withEdge } from "./edge.mjs";
 import { createRuntimeRegistry } from "./runtime.mjs";
 import { staticRuntime } from "./runtimes/static.mjs";
 import { serverlessRuntime } from "./runtimes/serverless.mjs";
@@ -17,10 +18,10 @@ import { createJobs } from "./jobs.mjs";
 import { createApi } from "./api.mjs";
 import { createServer } from "./server.mjs";
 
-export async function createPlatformCore({ state, storage, kms, auth, accounts, resolver, sslProvider, domainSecret, platformDomain = "sabyor.com", cnameTarget = "cname.sabyor.com", apiHosts = ["api.sabyor.com"], routerAuth = null,
+export async function createPlatformCore({ state, storage, kms, auth, accounts, resolver, sslProvider, domainSecret, platformDomain = "sabyor.com", cnameTarget = "cname.sabyor.com", apiHosts = ["api.sabyor.com"], routerAuth = null, edge = null,
   database = null, media = null, buildOpts = {}, functionsRunner = localFunctionRunner(), mediaUrl = "https://media.invalid/functions/v1/media-engine", jobOpts = {}, apiLimits = {}, now = () => Date.now() }) {
   const keys = await loadKeyring({ state, kms, now });
-  const hosting = createHosting({ storage, now }), vault = createVault({ state, keyring: keys.keyring, activeKeyId: () => keys.activeKeyId, now }), metering = createMetering({ state, now });
+  const hostingBase = createHosting({ storage, now }), edgePublisher = edge ? createEdgePublisher({ storage, edge: edge.store, pointer: edge.pointer, keep: edge.keep }) : null, hosting = edgePublisher ? withEdge(hostingBase, edgePublisher) : hostingBase, vault = createVault({ state, keyring: keys.keyring, activeKeyId: () => keys.activeKeyId, now }), metering = createMetering({ state, now });
   if (typeof database === "function") database = database({ state, vault, storage, metering });
   const domains = createDomains({ state, resolver, sslProvider, secret: domainSecret, platformDomain, cnameTarget, now });
   const functions = createFunctionsEngine({ state, deployer: functionsRunner.deployer, invoker: functionsRunner.invoker, vault, metering, now });
@@ -32,5 +33,5 @@ export async function createPlatformCore({ state, storage, kms, auth, accounts, 
   const gateway = createGateway({ domains, functions, hosting });
   const api = createApi({ state, storage, hosting, jobs, vault: vault.scoped("customer"), domains, metering, auth, accounts, limits: apiLimits, now });
   const server = createServer({ api, gateway, domains, metering, apiHosts, now, routerAuth });
-  return { state, storage, keys, hosting, vault, metering, domains, functions, registry, services, pipeline, jobs, gateway, api, server };
+  return { state, storage, keys, hosting, edgePublisher, vault, metering, domains, functions, registry, services, pipeline, jobs, gateway, api, server };
 }
