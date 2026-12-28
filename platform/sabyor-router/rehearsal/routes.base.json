@@ -1,0 +1,9 @@
+{
+ "shopa.sabyor.com": {"kind":"site","state":"active","status":"active","source":"sb:aaaaaaaa-1111-4222-8333-444444444444"},
+ "shopb.sabyor.com": {"kind":"site","state":"active","status":"active","source":"sb:bbbbbbbb-1111-4222-8333-444444444444"},
+ "pending.sabyor.com": {"kind":"account","state":"requested"},
+ "oldname.sabyor.com": {"kind":"redirect","to":"shopa"},
+ "closed.sabyor.com": {"kind":"gone"},
+ "arch.sabyor.com": {"kind":"site","state":"archived"},
+ "shop.example-private.com": {"kind":"site","state":"requested"}
+}

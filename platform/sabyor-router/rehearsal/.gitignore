@@ -1,0 +1,6 @@
+tenants/
+routes.json
+requests.log
+node_modules/
+*.out
+.wrangler/
