@@ -46,3 +46,35 @@
 - اختيار المضيف وتكلفته (قرار المالك).
 - نسخ احتياطي لحالة Platform Core على المضيف (يلزم قبل أي عميل حقيقي، يُدرج في G-النسخ الاحتياطي).
 - مراقبة وتنبيه (طرف ثالث، خارج الخطة المجانية على الأرجح).
+
+---
+
+## نتائج التنفيذ (2026-12-28)
+
+### E0 — لم يُغلق (عائق عند المالك)
+- جرّبتُ عبر API إنشاء منظمة Zero Trust (`POST access/organizations`): **`10000 Authentication error`** ← رمز `claude-cloudflare-ops` بلا صلاحية Access، ولا يمكنني تفعيل Access بنفسي. لم يتغيّر شيء في الحساب (الطلب مرفوض).
+- **ما يلزم من المالك (مرة واحدة):**
+  1. لوحة Cloudflare ← **Zero Trust** ← اختيار اسم الفريق (مثلاً `sabyor`) ← الخطة **Free**. قد تطلب الشاشة بيانات دفع للتحقق فقط؛ تحقّق منها (لم أتحقق من ذلك).
+  2. تعديل صلاحيات رمز `claude-cloudflare-ops` (Account scope) بإضافة: **Access: Apps and Policies — Edit**، **Access: Service Tokens — Edit**، **Access: Organizations, Identity Providers, and Groups — Read**، **Cloudflare Tunnel — Edit** (قد تختلف تسميات الواجهة قليلاً).
+  3. أخبرني «تم» فأعيد الفحص: `GET access/apps` و`access/service_tokens` ثم فحص كتابة بلا أثر.
+- **لا أبدأ E2…E8 قبل إغلاق E0.**
+
+### E1 — أُغلق: حدود الخطة المجانية (مصادر رسمية، قُرئت اليوم)
+المصدر: `developers.cloudflare.com/cloudflare-one/account-limits/` و`developers.cloudflare.com/workers/platform/limits/`.
+
+| المورد | الحد | الأثر على خطتنا |
+|---|---|---|
+| Zero Trust: تطبيقات Access (Custom applications) | 50 (جدول بثلاثة أعمدة 50/50/100) | نحتاج **1** |
+| Service tokens | 1,000 | نحتاج **1** (+1 أثناء التدوير) |
+| Rules لكل تطبيق | 1,000 | نحتاج 1 |
+| cloudflared tunnels لكل حساب | 1,000 | نحتاج **1** |
+| Active cloudflared replicas لكل نفق | 25 | نحتاج 1–2 |
+| Published applications لكل نفق | محدود بحجم إعداد 1 MB | نحتاج 1 |
+| Workers (مجاني): **الطلبات** | **100,000/يوم** للحساب | **قيد حقيقي**: كل طلب لموقع عبر الموزّع = استدعاء Worker واحد؛ يُحسب كل الزوار على كل المواقع مع باقي Workers الحساب |
+| Workers: CPU لكل طلب | 10 ms | توقيع HMAC (WebCrypto) وتمرير الجسم داخل الحد، لكن لم يُقَس على الحافة |
+| Workers: Subrequests | 50/طلب | مسار core = 2 (RPC التوجيه + البوّابة) |
+| Workers: اتصالات خارجة متزامنة | 6/طلب | لا أثر |
+| Workers: متغيرات بيئة | 64 لكل Worker، 5 KB لكل متغير | لا أثر |
+
+**خلاصة E1:** لا عقبة من حدود Zero Trust/Tunnel (نستعمل واحداً من كل شيء). **القيد الفعلي الوحيد هو 100,000 طلب/يوم لكل Workers الحساب** (يشمل `sabyor-router` الحالي وبقية Workers): حركة تتجاوزه ستُرفض بخطأ من Cloudflare لا من تطبيقنا؛ ولا ضمان أن الاستهلاك الحالي منخفض (لم أقِسه). قبل E7 يلزم قياس الاستهلاك اليومي الحالي للحساب (Analytics) وتحديد هامش للحركة التجريبية؛ وللعملاء الحقيقيين لاحقاً خطة Workers مدفوعة أو مسار بلا Worker لمحتوى ثابت.
+- **لم يُتحقق منه:** لا حدود مخفية على Service Auth عبر Tunnel، ولا سعر الخطة المدفوعة، ولا أن Zero Trust المجاني يطلب بيانات دفع.
