@@ -37,7 +37,7 @@ function walkOut(root, rel, out, lim) {
 function dirSize(d) { let t = 0; for (const n of readdirSync(d)) { const p = join(d, n), st = lstatSync(p); t += st.isDirectory() ? dirSize(p) : st.size; if (t > 4e9) break; } return t; }
 
 /** يشغّل أمراً داخل الصندوق. network=false يعزل الشبكة. expose: ملفات تُربط للقراءة (مثل شهادة CA لمرحلة التثبيت). */
-export function runSandboxed({ cwd, argv, env, network = false, timeoutMs, limits = BUILD_LIMITS, expose = {}, redact = (x) => x, hide = HIDE }) {
+export function runSandboxed({ cwd, argv, env, network = false, timeoutMs, limits = BUILD_LIMITS, expose = {}, redact = (x) => x, hide = HIDE, signal = null, egress = null }) {
   const script = `set -e
 mount -t tmpfs tmpfs /mnt; mkdir /mnt/w; mount --bind "$SBX_WORK" /mnt/w
 ${Object.keys(expose).map((_, i) => `touch /mnt/x${i}; mount --bind "$SBX_X${i}" /mnt/x${i} 2>/dev/null || true`).join("\n")}
@@ -47,26 +47,31 @@ mkdir -p /mnt/w/.home /mnt/w/.tmp
 cd /mnt/w
 ulimit -t ${limits.cpuSeconds}; ulimit -f ${limits.fileMb * 2048}; ulimit -u ${limits.maxProcs}; ulimit -n ${limits.maxOpenFiles}
 exec env -i "$@"`;
+  // egress: شبكة التثبيت داخل netns خاص لا يصله إلا وكيل مرشَّح بالمضيف (لا مسار آخر للإنترنت). بلا egress: network=true يعني شبكة المضيف (مرفوض في الإنتاج).
   const flags = network ? ["-rmpf", "--mount-proc"] : ["-rnmpf", "--mount-proc"];
+  const prefix = egress ? ["ip", "netns", "exec", egress.netns, "unshare"] : ["unshare"];
   const ctl = { SBX_WORK: cwd, PATH: process.env.PATH || "/usr/bin:/bin" };
   Object.values(expose).forEach((src, i) => (ctl["SBX_X" + i] = src));
-  const baseEnv = { PATH: ctl.PATH, HOME: "/mnt/w/.home", TMPDIR: "/mnt/w/.tmp", NODE_ENV: "production", CI: "1", NODE_OPTIONS: `--max-old-space-size=${limits.nodeHeapMb}`, LANG: "C.UTF-8", ...env };
+  const baseEnv = { PATH: ctl.PATH, HOME: "/mnt/w/.home", TMPDIR: "/mnt/w/.tmp", NODE_ENV: "production", CI: "1", NODE_OPTIONS: `--max-old-space-size=${limits.nodeHeapMb}`, LANG: "C.UTF-8", ...(egress?.env || {}), ...env };
   const kv = Object.entries(baseEnv).map(([k, v]) => `${k}=${v}`);
   return new Promise((done) => {
     const t0 = Date.now(); let out = "", killed = false;
-    const p = spawn("unshare", [...flags, "bash", "-c", script, "sbx", ...kv, ...argv], { env: ctl, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    if (signal?.aborted) return done({ code: 130, timedOut: false, cancelled: true, ms: 0, output: "cancelled" });
+    const p = spawn(prefix[0], [...prefix.slice(1), ...flags, "bash", "-c", script, "sbx", ...kv, ...argv], { env: ctl, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    let cancelled = false; const onAbort = () => { cancelled = true; try { process.kill(-p.pid, "SIGKILL"); } catch { /* */ } };
+    signal?.addEventListener("abort", onAbort, { once: true });
     const take = (d) => { if (out.length < limits.maxLogBytes) out += d; else if (!out.endsWith("…[مقتطع]")) out += "…[مقتطع]"; };
     p.stdout.on("data", take); p.stderr.on("data", take);
     const timer = setTimeout(() => { killed = true; try { process.kill(-p.pid, "SIGKILL"); } catch { /* */ } }, timeoutMs);
-    p.on("close", (code, sig) => { clearTimeout(timer); try { process.kill(-p.pid, "SIGKILL"); } catch { /* بقايا */ } done({ code: killed ? 124 : code ?? 1, timedOut: killed, signal: sig, ms: Date.now() - t0, output: redact(out) }); });
-    p.on("error", (e) => { clearTimeout(timer); done({ code: 127, timedOut: false, ms: Date.now() - t0, output: "spawn_error:" + e.code }); });
+    p.on("close", (code, sig) => { clearTimeout(timer); signal?.removeEventListener("abort", onAbort); try { process.kill(-p.pid, "SIGKILL"); } catch { /* بقايا */ } done({ code: cancelled ? 130 : killed ? 124 : code ?? 1, cancelled, timedOut: killed && !cancelled, signal: sig, ms: Date.now() - t0, output: redact(out) }); });
+    p.on("error", (e) => { clearTimeout(timer); signal?.removeEventListener("abort", onAbort); done({ code: 127, timedOut: false, ms: Date.now() - t0, output: "spawn_error:" + e.code }); });
   });
 }
 
 /** يبني المشروع. files: Map، manifest: من importProject. env: متغيرات البناء المسموحة فقط (عامة). */
-export async function buildProject({ files, manifest, env = {}, workRoot = tmpdir(), limits = {}, passInstallEnv = {}, caFile = null, sandbox = detectSandbox(), secretValues = [] }) {
+export async function buildProject({ files, manifest, env = {}, workRoot = tmpdir(), limits = {}, passInstallEnv = {}, caFile = null, sandbox = detectSandbox(), secretValues = [], signal = null, egress = null, onLog = null }) {
   const lim = { ...BUILD_LIMITS, ...limits }, redact = makeRedactor([...secretValues, ...Object.values(env)]);
-  const logs = [], t0 = Date.now();
+  const logs = [], t0 = Date.now(); const pushLog = (l) => { logs.push(l); try { onLog?.(l); } catch { /* */ } };
   const finish = (r) => ({ logs, ms: Date.now() - t0, ...r });
   // لا بناء: مشروع ثابت جاهز
   if (!manifest.build?.needed) {
@@ -75,17 +80,22 @@ export async function buildProject({ files, manifest, env = {}, workRoot = tmpdi
   }
   if (!sandbox.available) return finish({ ok: false, executed: false, error: { code: "sandbox_unavailable", message: "الصندوق المعزول غير متاح على هذا المضيف؛ لا يُشغَّل بناء بلا عزل" } });
   const base = mkdtempSync(join(workRoot, "sbx-build-")), work = join(base, "w");
+  let eg = null;
   try {
     mkdirSync(work, { recursive: true, mode: 0o700 }); writeTree(work, files);
     const hasDeps = Object.keys({ ...(JSON.parse(new TextDecoder().decode(files.get("package.json") || new Uint8Array())).dependencies || {}), ...(JSON.parse(new TextDecoder().decode(files.get("package.json") || new Uint8Array())).devDependencies || {}) }).length > 0;
     if (hasDeps) {
+      if (egress) eg = await egress.acquire();
       const cmd = files.has("package-lock.json") ? ["npm", "ci"] : ["npm", "install"];
-      const r = await runSandboxed({ cwd: work, argv: [...cmd, "--ignore-scripts", "--include=dev", "--no-audit", "--no-fund", "--loglevel=error"], env: { ...passInstallEnv, ...(caFile ? { npm_config_cafile: "/mnt/x0", NODE_EXTRA_CA_CERTS: "/mnt/x0" } : {}) }, network: true, timeoutMs: lim.installTimeoutMs, limits: lim, expose: caFile ? { ca: caFile } : {}, redact });
-      logs.push({ phase: "install", code: r.code, ms: r.ms, timedOut: r.timedOut, output: r.output.slice(-8000) });
+      const r = await runSandboxed({ cwd: work, argv: [...cmd, "--ignore-scripts", "--include=dev", "--no-audit", "--no-fund", "--loglevel=error"], env: { ...passInstallEnv, ...(caFile ? { npm_config_cafile: "/mnt/x0", NODE_EXTRA_CA_CERTS: "/mnt/x0" } : {}) }, network: true, signal, egress: eg, timeoutMs: lim.installTimeoutMs, limits: lim, expose: caFile ? { ca: caFile } : {}, redact });
+      if (eg) { await eg.release().catch(() => {}); eg = null; }
+      pushLog({ phase: "install", code: r.code, ms: r.ms, timedOut: r.timedOut, output: r.output.slice(-8000) });
+      if (r.cancelled) return finish({ ok: false, executed: true, error: { code: "cancelled", message: "أُلغي البناء" } });
       if (r.code !== 0) return finish({ ok: false, executed: true, error: { code: r.timedOut ? "install_timeout" : "install_failed", message: "فشل تثبيت التبعيات" } });
     }
-    const b = await runSandboxed({ cwd: work, argv: ["npm", "run", manifest.build.scriptName || "build", "--silent"], env, network: false, timeoutMs: lim.buildTimeoutMs, limits: lim, redact });
-    logs.push({ phase: "build", code: b.code, ms: b.ms, timedOut: b.timedOut, output: b.output.slice(-8000) });
+    const b = await runSandboxed({ cwd: work, argv: ["npm", "run", manifest.build.scriptName || "build", "--silent"], env, network: false, signal, timeoutMs: lim.buildTimeoutMs, limits: lim, redact });
+    pushLog({ phase: "build", code: b.code, ms: b.ms, timedOut: b.timedOut, output: b.output.slice(-8000) });
+    if (b.cancelled) return finish({ ok: false, executed: true, error: { code: "cancelled", message: "أُلغي البناء" } });
     if (b.code !== 0) return finish({ ok: false, executed: true, error: { code: b.timedOut ? "build_timeout" : "build_failed", message: b.timedOut ? "انتهت مهلة البناء" : "فشل البناء" } });
     if (dirSize(work) > lim.diskMaxBytes) return finish({ ok: false, executed: true, error: { code: "disk_limit", message: "تجاوز البناء سقف القرص" } });
     const od = manifest.build.outputDir || "dist", outDir = join(work, ...od.split("/"));
@@ -96,5 +106,5 @@ export async function buildProject({ files, manifest, env = {}, workRoot = tmpdi
   } catch (e) {
     if (e instanceof CoreError) return finish({ ok: false, executed: true, error: { code: e.code, message: e.message } });
     throw e;
-  } finally { rmSync(base, { recursive: true, force: true }); }
+  } finally { if (eg) await eg.release().catch(() => {}); rmSync(base, { recursive: true, force: true }); }
 }

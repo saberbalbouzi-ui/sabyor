@@ -65,11 +65,28 @@ export function createDomains({ state, resolver, sslProvider, secret, platformDo
       if (!rec || rec.project !== project) throw new CoreError("domain_unknown", "لا مطالبة بهذا النطاق لهذا المشروع");
       if (rec.status !== "ssl_pending") return { host, status: rec.status };
       const s = await sslProvider.status(host, rec.sslRef);
-      if (s.state === "active") { await put(host, { ...rec, status: "active", activatedAt: now() }); return { host, status: "active" }; }
+      if (s.state === "active") { await put(host, { ...rec, status: "active", activatedAt: now(), sslNotAfter: s.notAfter ?? null, reason: undefined }); return { host, status: "active", sslNotAfter: s.notAfter ?? null }; }
       if (s.state === "failed") { await put(host, { ...rec, status: "failed", reason: s.reason || "ssl_failed" }); return { host, status: "failed", reason: s.reason || "ssl_failed" }; }
       return { host, status: "ssl_pending" };
     },
     async remove(project, input) { const host = normalizeHost(input), rec = await get(host); if (rec?.project === project) { if (rec.type === "custom" && sslProvider.revoke) await sslProvider.revoke(host).catch(() => {}); await state.delete("domains", host); return { removed: true }; } return { removed: false }; },
+    /** تجديد الشهادات القريبة من الانتهاء (يُستدعى دورياً). فشل التجديد لا يُسقط النطاق قبل الانتهاء الفعلي، ويُسجَّل السبب ويُعاد بعد ذلك. */
+    async renewDue({ withinDays = 14 } = {}) {
+      const out = [], t = now(), win = withinDays * 86400000;
+      for (const { value: r } of await state.list("domains")) {
+        if (r.type !== "custom" || !["active", "failed"].includes(r.status) || r.sslNotAfter == null) continue;
+        if (r.sslNotAfter - t > win && !(r.status === "failed" && r.reason === "ssl_expired")) continue;
+        try { const x = await sslProvider.renew(r.host, r.sslRef); await put(r.host, { ...(await get(r.host)), status: "active", sslNotAfter: x.notAfter, renewedAt: t, renewFailures: 0, reason: undefined, sslRef: x.ref ?? r.sslRef }); out.push({ host: r.host, renewed: true, sslNotAfter: x.notAfter }); }
+        catch (e) { const fails = (r.renewFailures || 0) + 1, expired = r.sslNotAfter <= t; await put(r.host, { ...(await get(r.host)), status: expired ? "failed" : r.status, reason: expired ? "ssl_expired" : r.reason, renewFailures: fails, lastRenewError: String(e.message).slice(0, 120), lastRenewAt: t }); out.push({ host: r.host, renewed: false, expired, failures: fails }); }
+      }
+      return out;
+    },
+    /** تشخيص مفهوم لحالة نطاق (لواجهة العميل): السبب والخطوة التالية. */
+    async diagnose(project, input) {
+      const host = normalizeHost(input), rec = await get(host); if (!rec || rec.project !== project) throw new CoreError("domain_unknown", "لا مطالبة بهذا النطاق لهذا المشروع");
+      const next = { pending_dns: "أضف سجلّي TXT وCNAME المطلوبين ثم اضغط تحقق", verified: "الملكية أُثبتت؛ بانتظار إصدار الشهادة", ssl_pending: "بانتظار إصدار الشهادة", active: "يعمل", failed: rec.reason === "ssl_expired" ? "انتهت الشهادة وتعذّر تجديدها؛ تحقق من DNS ثم أعد التحقق" : "فشل إصدار الشهادة؛ أعد التحقق بعد التأكد من DNS" }[rec.status];
+      return { host, status: rec.status, reason: rec.reason || null, next, sslNotAfter: rec.sslNotAfter ?? null, renewFailures: rec.renewFailures || 0, ...(rec.status === "pending_dns" ? { dns: dnsFor(project, host) } : {}) };
+    },
     async list(project) { return (await state.list("domains")).map((x) => x.value).filter((r) => r.project === project).map(({ host, type, status, reason }) => ({ host, type, status, reason })); },
     /** مسارات للموزّع: النشطة فقط → المشروع. */
     async exportRoutes() { return (await state.list("domains")).map((x) => x.value).filter((r) => r.status === "active").map((r) => ({ host: r.host, project: r.project })).sort((a, b) => (a.host < b.host ? -1 : 1)); },

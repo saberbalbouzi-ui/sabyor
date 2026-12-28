@@ -1,0 +1,36 @@
+/* تجميع منظومة Platform Core من محوّلات مُحقنة: لا يقرأ البيئة ولا يتصل بشيء بنفسه. نقطة الدخول للخادم/العامل/الاختبارات.
+   الإنتاج يحقن: pgState، supabaseStorage، kms خارجي، محلّل DNS حقيقي، مزوّد SSL حقيقي، محوّل نشر الدوال، محرّك قواعد العملاء. */
+import { createHosting } from "./hosting.mjs";
+import { createRuntimeRegistry } from "./runtime.mjs";
+import { staticRuntime } from "./runtimes/static.mjs";
+import { serverlessRuntime } from "./runtimes/serverless.mjs";
+import { databaseRuntime } from "./runtimes/database.mjs";
+import { createVault } from "./vault.mjs";
+import { loadKeyring } from "./kms.mjs";
+import { createMetering } from "./metering.mjs";
+import { createDomains } from "./domains.mjs";
+import { createFunctionsEngine, localFunctionRunner } from "./functions.mjs";
+import { createBackendServices } from "./services.mjs";
+import { createPipeline } from "./pipeline.mjs";
+import { createGateway } from "./gateway.mjs";
+import { createJobs } from "./jobs.mjs";
+import { createApi } from "./api.mjs";
+import { createServer } from "./server.mjs";
+
+export async function createPlatformCore({ state, storage, kms, auth, accounts, resolver, sslProvider, domainSecret, platformDomain = "sabyor.com", cnameTarget = "cname.sabyor.com", apiHosts = ["api.sabyor.com"],
+  database = null, media = null, buildOpts = {}, functionsRunner = localFunctionRunner(), mediaUrl = "https://media.invalid/functions/v1/media-engine", jobOpts = {}, apiLimits = {}, now = () => Date.now() }) {
+  const keys = await loadKeyring({ state, kms, now });
+  const hosting = createHosting({ storage, now }), vault = createVault({ state, keyring: keys.keyring, activeKeyId: () => keys.activeKeyId, now }), metering = createMetering({ state, now });
+  if (typeof database === "function") database = database({ state, vault, storage, metering });
+  const domains = createDomains({ state, resolver, sslProvider, secret: domainSecret, platformDomain, cnameTarget, now });
+  const functions = createFunctionsEngine({ state, deployer: functionsRunner.deployer, invoker: functionsRunner.invoker, vault, metering, now });
+  const registry = createRuntimeRegistry(); registry.register(staticRuntime({ hosting })); registry.register(serverlessRuntime({ functions }));
+  const services = createBackendServices({ database, mediaUrl });
+  if (database) registry.register(databaseRuntime({ services, database }));
+  const pipeline = createPipeline({ state, registry, vault, metering, domains, services, hosting, functions, media, buildOpts, now });
+  const jobs = createJobs({ state, storage, pipeline, now, ...jobOpts });
+  const gateway = createGateway({ domains, functions, hosting });
+  const api = createApi({ state, storage, hosting, jobs, vault: vault.scoped("customer"), domains, metering, auth, accounts, limits: apiLimits, now });
+  const server = createServer({ api, gateway, domains, metering, apiHosts, now });
+  return { state, storage, keys, hosting, vault, metering, domains, functions, registry, services, pipeline, jobs, gateway, api, server };
+}

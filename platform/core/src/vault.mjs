@@ -33,7 +33,7 @@ export function createVault({ state, keyring, activeKeyId, now = () => Date.now(
       if (!NAME_RE.test(name)) throw new CoreError("bad_secret_name", "اسم سرّ غير صالح (أحرف كبيرة وأرقام و_)");
       if (typeof value !== "string" || !value.length || Buffer.byteLength(value) > 8192) throw new CoreError("bad_secret_value", "قيمة سرّ فارغة أو أكبر من 8KB");
       if (PLATFORM_PROVIDED.includes(name)) throw new CoreError("platform_provided", "هذا المتغيّر توفّره المنصة ولا يُضبط يدوياً");
-      await state.put(ns(p, e), name, { ...seal(activeKeyId, p, e, name, value), updatedAt: now(), by, generated, public: isPublicName(name) });
+      await state.put(ns(p, e), name, { ...seal(typeof activeKeyId === "function" ? activeKeyId() : activeKeyId, p, e, name, value), updatedAt: now(), by, generated, public: isPublicName(name) });
       await audit(p, { action: generated ? "generate" : "set", env: e, name, by });
     },
     async delete(p, e, name, { by = "system" } = {}) { await state.delete(ns(p, e), name); await audit(p, { action: "delete", env: e, name, by }); },
@@ -69,6 +69,14 @@ export function createVault({ state, keyring, activeKeyId, now = () => Date.now(
       let n = 0; key(newKeyId);
       for (const p of projects) for (const e of ENVIRONMENTS) for (const { key: name, value } of await state.list(ns(p, e))) { if (value.kid === newKeyId) continue; const plain = open(value, p, e, name); await state.put(ns(p, e), name, { ...value, ...seal(newKeyId, p, e, name, plain) }); n++; }
       return { reencrypted: n };
+    },
+    /** كم سرّاً ما زال مشفّراً بمفتاح معيّن (لسحبه بعد التدوير). */
+    async countByKey(projects, kid) { let n = 0; for (const p of projects) for (const e of ENVIRONMENTS) for (const { value } of await state.list(ns(p, e))) if (value.kid === kid) n++; return n; },
+    /** واجهات مقيّدة بالدور (فصل صلاحيات الكتابة/القراءة الوصفية/الاستعمال): customer يكتب ويسرد الأسماء فقط؛ builder يستعمل للبناء فقط؛ runtime للتشغيل فقط؛ admin للتدقيق/التدوير. لا دور يقرأ قيمة. */
+    scoped(role) {
+      const pick = { customer: ["set", "delete", "names", "requirements"], builder: ["resolveForBuild", "names"], runtime: ["resolveForRuntime", "names"], admin: ["names", "auditLog", "rotate", "countByKey"] }[role];
+      if (!pick) throw new CoreError("bad_role", "دور غير معروف");
+      const out = {}; for (const k of pick) out[k] = (...a) => api[k](...a); out.role = role; return Object.freeze(out);
     },
     auditLog: async (p) => (await state.list(`vaultlog:${projOk(p)}`)).map((x) => x.value),
     toJSON: () => ({ vault: "sealed" }),

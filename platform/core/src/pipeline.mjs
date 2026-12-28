@@ -9,9 +9,10 @@ import { makeRedactor } from "./redact.mjs";
 const NEED_ORDER = ["database", "serverless", "node-container", "static"];
 export function createPipeline({ state, registry, vault, metering, domains, services, hosting, functions, media = null, buildOpts = {}, now = () => Date.now() }) {
   const dec = new TextDecoder();
-  const run = async ({ project, env = "production", zip, plan = "free", subdomain = null, customDomain = null, allowDestructive = false, compat = false }) => {
+  const run = async ({ project, env = "production", zip, plan = "free", subdomain = null, customDomain = null, allowDestructive = false, compat = false, signal = null, onStage = null, runId = null }) => {
     const stages = [], t0 = now(); let ctx = {};
-    const stage = async (name, fn) => { const s = now(); try { const r = await fn(); stages.push({ name, status: r?.status || "ok", ms: now() - s, ...(r?.detail ? { detail: r.detail } : {}) }); return r; } catch (e) { stages.push({ name, status: "failed", ms: now() - s, error: { code: e.code || "error", message: String(e.message).slice(0, 240) } }); throw e; } };
+    const emit = (x) => { try { onStage?.(x); } catch { /* */ } };
+    const stage = async (name, fn) => { const s = now(); if (signal?.aborted) throw new CoreError("cancelled", "أُلغيت العملية"); emit({ name, status: "running" }); try { const r = await fn(); const ent = { name, status: r?.status || "ok", ms: now() - s, ...(r?.detail ? { detail: r.detail } : {}) }; stages.push(ent); emit(ent); return r; } catch (e) { stages.push({ name, status: "failed", ms: now() - s, error: { code: e.code || "error", message: String(e.message).slice(0, 240) } }); throw e; } };
     const done = (status, extra = {}) => { const rep = { ok: status === "live", status, project, env, stages, ms: now() - t0, ...extra }; return state.put("deployments", `${project}:${env}:${t0}`, { status, at: t0, stages: stages.map((s) => ({ name: s.name, status: s.status })), ...extra.summary }).then(() => rep); };
     const stop = (status, extra) => done(status, extra);
     if (!SITE_RE.test(project)) return stop("failed", { error: { code: "bad_project", message: "معرّف مشروع غير صالح" } });
@@ -30,11 +31,11 @@ export function createPipeline({ state, registry, vault, metering, domains, serv
       if (req.status === "needs_secrets") return stop("needs_secrets", { needs: { publicMissing: req.req.publicMissing, customerMustProvide: req.req.customerMustProvide }, services: sp });
       // 5) بناء معزول (بلا أي بنية)
       const platformEnv = services.platformEnv(project), bres = await vault.resolveForBuild(project, env, manifest, platformEnv);
-      const build = await stage("build", async () => { const b = await buildProject({ files, manifest, env: bres.env, secretValues: bres.secretValues, ...buildOpts }); if (!b.ok) throw Object.assign(new CoreError(b.error?.code || "build_failed", b.error?.message || "فشل البناء"), { logTail: (b.logs || []).slice(-15) }); return { detail: { executed: b.executed, outputFiles: b.outputFiles.size, ms: b.ms }, b }; }).then((r) => r.b);
+      const build = await stage("build", async () => { const b = await buildProject({ files, manifest, env: bres.env, secretValues: bres.secretValues, signal, onLog: (l) => emit({ name: "build", log: { phase: l.phase, code: l.code, ms: l.ms } }), ...buildOpts }); if (!b.ok) throw Object.assign(new CoreError(b.error?.code || "build_failed", b.error?.message || "فشل البناء"), { logTail: (b.logs || []).slice(-15) }); return { detail: { executed: b.executed, outputFiles: b.outputFiles.size, ms: b.ms }, b }; }).then((r) => r.b);
       // مراجع الوسائط: تُحلّ عبر Media Engine الموجود فقط (لا تخزين وسائط هنا). بلا محقّق → فشل صريح بدل نشر مراجع مكسورة.
       if ([...build.outputFiles].some(([p, u]) => /\.(html?|css|js|json|svg|mjs)$/i.test(p) && dec.decode(u).includes("asset://"))) await stage("media", async () => { if (!media) throw new CoreError("media_unresolved", "الموقع يحوي مراجع asset:// ولا Media Engine مُوصَّل للحلّ"); const r = await media.materialize(build.outputFiles, { project }); build.outputFiles = r.files; return { detail: { refs: r.refs } }; });
       ctx = { ...ctx, build, siteId: project, platform: platformEnv, compat, allowDestructive };
-      if (build.executed) await metering.record(project, "build_minutes", Math.max(0.01, build.ms / 60000));
+      if (build.executed) await metering.record(project, "build_minutes", Math.max(0.01, build.ms / 60000), { id: runId ? runId + ":build" : null });
       // 6) خطط البيئات قبل أي نشر
       const plans = await stage("plan", async () => { const out = []; for (const rt of runtimes) { const p = rt.plan(manifest, build, ctx); if (!p.ok) throw new CoreError("plan_failed", `${rt.id}: ${p.error?.message || "خطة غير صالحة"}`); out.push([rt, p]); } return { detail: { plans: out.map(([r]) => r.id) }, out }; }).then((r) => r.out);
       // 7) نشر بترتيب البيئات: القاعدة+الهجرات ← الدوال ← الثابت (يُفعَّل بعد فحص صحته). أي رفض/فشل قبل الثابت لا يُفعِّل موقعاً.
@@ -48,13 +49,13 @@ export function createPipeline({ state, registry, vault, metering, domains, serv
       let url = null, dom = null;
       if (subdomain || customDomain) await stage("domain", async () => { dom = {}; if (subdomain) { const a = await domains.allocateSubdomain(project, subdomain); dom.subdomain = a.host; url = "https://" + a.host; } if (customDomain) dom.custom = await domains.addCustom(project, customDomain); return { detail: { subdomain: dom.subdomain, custom: dom.custom ? { host: dom.custom.host, status: dom.custom.status } : undefined } }; });
       // 10) فحص صحة بعد النشر
-      const hc = await stage("health", async () => { const checks = []; for (const [rt] of plans) { const h = await rt.health(ctx, { version }); checks.push({ runtime: rt.id, ok: !!h.ok }); } const ok = checks.every((c) => c.ok); if (!ok) throw new CoreError("unhealthy", "فشل فحص الصحة بعد النشر"); return { detail: { checks } }; });
+      const hc = await stage("health", async () => { const checks = []; for (const [rt] of plans) { const h = await rt.health(ctx, { version }); checks.push({ runtime: rt.id, ok: !!h.ok }); if (rt.id === "database" && h.bytes != null) await metering.record(project, "db_bytes", h.bytes, { id: runId ? runId + ":db" : null }); } const ok = checks.every((c) => c.ok); if (!ok) throw new CoreError("unhealthy", "فشل فحص الصحة بعد النشر"); return { detail: { checks } }; });
       // 11) قياس
-      await metering.record(project, "deployments", 1); await metering.record(project, "storage_bytes", manifest.files.bytes);
+      await metering.record(project, "deployments", 1, { id: runId ? runId + ":deploy" : null }); await metering.record(project, "storage_bytes", manifest.files.bytes, { id: runId ? runId + ":storage" : null });
       return done("live", { url, version, domains: dom, services: sp, summary: { version, url } });
     } catch (e) {
       const unsupported = e.code === "unsupported_project" || e.code === "unsupported_runtime";
-      return stop(unsupported ? "unsupported" : "failed", { error: { code: e.code || "error", message: makeRedactor([])(String(e.message)).slice(0, 300), ...(e.missing ? { missing: e.missing } : {}), ...(e.logTail ? { logTail: e.logTail } : {}), ...(e.errors ? { reasons: e.errors.map((x) => x.reason || x.code) } : {}) } });
+      return stop(e.code === "cancelled" ? "cancelled" : unsupported ? "unsupported" : "failed", { error: { code: e.code || "error", message: makeRedactor([])(String(e.message)).slice(0, 300), ...(e.missing ? { missing: e.missing } : {}), ...(e.logTail ? { logTail: e.logTail } : {}), ...(e.errors ? { reasons: e.errors.map((x) => x.reason || x.code) } : {}) } });
     }
   };
   return { run };

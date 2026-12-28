@@ -19,9 +19,12 @@ const projOk = (p) => { if (!/^[a-z0-9][a-z0-9-]{2,62}$/.test(String(p))) throw 
 export function createMetering({ state, now = () => Date.now(), limits = RESOURCE_LIMITS, warnAt = 0.8 }) {
   const ns = (p, per) => `usage:${projOk(p)}:${per}`;
   const api = {
-    async record(project, metric, value, { at = now(), meta } = {}) {
+    async record(project, metric, value, { at = now(), meta, id = null } = {}) {
       if (!METRICS[metric]) throw new CoreError("bad_metric", "مقياس غير معروف"); if (!Number.isFinite(value) || value < 0) throw new CoreError("bad_value", "قيمة قياس غير صالحة");
-      await state.append(ns(project, periodOf(at)), { metric, value, at, ...(meta ? { meta } : {}) });
+      // id = مفتاح عدم التكرار (مثل jobId:build): إعادة المحاولة لا تُحتسب مرتين. نكتب المعرّف أولاً ثم الحدث، فالانقطاع بينهما ينقص ولا يضاعف.
+      if (id != null) { if (!/^[A-Za-z0-9_:.@/+=-]{1,200}$/.test(String(id))) throw new CoreError("bad_usage_id", "معرّف قياس غير صالح"); if (await state.get(`usageids:${projOk(project)}`, `${periodOf(at)}:${id}`)) return { recorded: false, duplicate: true }; await state.put(`usageids:${project}`, `${periodOf(at)}:${id}`, { at, metric }); }
+      await state.append(ns(project, periodOf(at)), { metric, value, at, ...(meta ? { meta } : {}), ...(id != null ? { id: String(id) } : {}) });
+      return { recorded: true };
     },
     /** الاستهلاك الشهري: العدّادات تُجمع، والمقاييس اللحظية تأخذ آخر قيمة. */
     async usage(project, period = periodOf(now())) {
