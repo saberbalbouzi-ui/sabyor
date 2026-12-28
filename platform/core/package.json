@@ -1,9 +1,0 @@
-{
-  "name": "@sabyor/platform-core",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "description": "SABYOR Platform Core: محركات داخلية مشتركة (استيراد، بناء، استضافة، دوال، قاعدة بيانات، أسرار، نطاقات، قياس). بلا تبعيات تشغيل.",
-  "engines": { "node": ">=22.3" },
-  "scripts": { "test": "node --test test/*.test.mjs" }
-}

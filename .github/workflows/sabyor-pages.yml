@@ -1,41 +1,8 @@
 # حزمة sabyor.com لـCloudflare Pages: بناء وفحص واختبار بلا أسرار، ويرفع الحزمة كأرتيفاكت (14 يوماً).
 # لا نشر هنا: سياسة المشروع (scripts/test-workflow-policy.py، قاعدة W1) تمنع أي workflow من أسرار Cloudflare ومن أدوات النشر.
 # النشر يدوي من جهاز صاحب المتجر: scripts/sabyor/deploy/deploy.sh (انظر scripts/sabyor/deploy/README.md). لا يمسّ ALYSSUM ولا لوحتها.
-# مستقل عن Platform Core: يُشغَّل على مسارات الموقع العام فقط، ولا يلمس platform/**.
 name: sabyor-pages
 on:
   workflow_dispatch:
-  pull_request:
-    paths: ['scripts/sabyor/**', 'lp/saber-digital-pro/assets/**', '.github/workflows/sabyor-pages.yml']
-  push:
-    branches: [main]
-    paths: ['scripts/sabyor/**', 'lp/saber-digital-pro/assets/**']
-permissions:
-  contents: read
-concurrency:
-  group: sabyor-pages-${{ github.ref }}
-  cancel-in-progress: true
-jobs:
-  build:
-    name: بناء الحزمة وفحصها
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '20' }
-      - name: المخرجات الحية مطابقة للمصدر (لا تغيّر في lp/saber-digital-pro)
-        run: python3 scripts/sabyor/build.py --check
-      - name: بناء الحزمة
-        run: python3 scripts/sabyor/deploy/make-package.py
-      - name: فحص الحزمة (ساكن)
-        run: python3 scripts/sabyor/deploy/verify-package.py
-      - run: npm i --no-save playwright@1.56.1 && npx playwright install --with-deps chromium
-      - name: اختبار الحزمة في متصفح حقيقي + _worker.js
-        run: NODE_PATH=$PWD/node_modules node scripts/sabyor/deploy/test-package.js
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sabyor-site
-          path: |
-            dist/sabyor-pages/site
-            dist/sabyor-site.zip
-          retention-days: 14
+    inputs:
+    

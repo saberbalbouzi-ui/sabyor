@@ -46,20 +46,3 @@ jobs:
         run: |
           sudo apt-get install -y python3-pil >/dev/null
           bash platform/supabase/media-engine-test/run.sh
-  platform-core:
-    name: SABYOR Platform Core — استيراد، بناء معزول، استضافة، دوال، قاعدة (بلا أي اتصال حيّ)
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '22' }
-      - name: السماح بمساحات المستخدم غير المميّزة (يلزم لعزل البناء؛ بدونها تُتخطّى اختبارات الصندوق صراحةً)
-        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - name: Postgres محلي مؤقت (للهجرات والحالة)
-        run: sudo apt-get install -y postgresql >/dev/null && ls /usr/lib/postgresql
-      - name: Pillow (لاختبار تكامل محرّك الوسائط الحقيقي)
-        run: sudo apt-get install -y python3-pil >/dev/null
-      - name: اختبارات النواة (وحدة + تكامل + قبول A/C/D/F/G/S/P + خدمات + وسائط)
-        run: cd platform/core && node --test --test-concurrency=1 $(ls test/*.test.mjs | grep -v acceptance-build)
-      - name: قبول B — React/Vue/Next حقيقية وتقييد شبكة التثبيت (netns + وكيل مرشَّح؛ يتطلب root؛ لا تخطّي صامت)
-        run: cd platform/core && sudo -E env "PATH=$PATH" REQUIRE_EGRESS=1 node --test test/acceptance-build.test.mjs

@@ -17,9 +17,7 @@ snap() { $PGBIN/psql -h "$D" -p "$PORT" -X -At -v ON_ERROR_STOP=1 -U postgres -d
   order by 1;" | sort; }
 snap > "$D/snap-before" || { echo "فشل أخذ اللقطة"; exit 7; }; [ -s "$D/snap-before" ] || { echo "لقطة فارغة"; exit 7; }; dump > "$D/before.sql"
 $Q -f "$R/platform/supabase/media-engine.sql" >/dev/null 2>"$D/e1" || { cat "$D/e1"; exit 3; }
-$Q -f "$R/platform/supabase/media-engine-v2.sql" >/dev/null 2>"$D/e1v" || { cat "$D/e1v"; exit 3; }
 $Q -f "$R/platform/supabase/media-engine.sql" >/dev/null 2>"$D/e1b" || { echo "ليس idempotent"; cat "$D/e1b"; exit 3; }
-$Q -f "$R/platform/supabase/media-engine-v2.sql" >/dev/null 2>"$D/e1c" || { echo "v2 ليس idempotent"; cat "$D/e1c"; exit 3; }
 snap > "$D/snap-after" || { echo "فشل أخذ اللقطة"; exit 7; }
 REM=$(diff "$D/snap-before" "$D/snap-after" | grep -c '^<'); ADD_NON=$(diff "$D/snap-before" "$D/snap-after" | grep '^>' | grep -vci 'media'); ADD=$(diff "$D/snap-before" "$D/snap-after" | grep -c '^>')
 echo "عناصر كتالوج موجودة تغيّرت أو حُذفت: $REM (يجب 0)"; echo "عناصر مُضافة: $ADD — منها غير متعلّقة بـmedia: $ADD_NON (يجب 0)"

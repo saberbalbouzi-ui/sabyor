@@ -7,14 +7,9 @@
   media_site.py check DIR
       يفحص: ملفات محلية مفقودة، data:image، asset:// متبقٍّ، روابط مزوّد مؤقتة (blob: / googleusercontent / generativelanguage).
 
-  media_site.py preflight [--engine URL]
-      يتحقق من وجود الإعدادات والأسرار الثلاثة (يطبع «مضبوط/غير مضبوط» فقط، لا قيماً) ومن أن المحرّك يردّ على /health. 0 سليم · 2 ناقص أو غير متاح.
-  media_site.py guard DIR
-      للمواقع التي لا تُضبط لها أسرار المحرّك: يفشل (4) فقط إن كان في المجلد مرجع asset:// (فلا يُنشر مرجع معلّق)؛ بلا مراجع ← 0 دون أي اتصال (توافق المواقع القديمة).
-
 publish-site.py --prune يحذف كل ما ليس في المجلد؛ لذلك يجب أن تُكتب الصور إلى المجلد قبل النشر (هذا ما تفعله materialize).
 """
-import argparse, hashlib, json, os, re, sys, urllib.error, urllib.request, posixpath
+import argparse, json, os, re, sys, urllib.error, urllib.request, posixpath
 
 TEXT_EXT = (".html", ".htm", ".css", ".js", ".json", ".xml", ".svg", ".txt")
 REF = re.compile(r"asset://([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:/(full|thumb|w[0-9]{2,4}|original))?", re.I)
@@ -52,16 +47,9 @@ def materialize(engine, site, out, tenant):
     if not refs:                                   # لا مراجع ← لا اتصال بالمحرّك ولا أي أثر (آمن لمواقع لا تستعمل الوسائط)
         print(json.dumps({"assets": 0, "files": 0}))
         return 0
-    try:
-        if not tenant:
-            tenant = json.loads(_get(f"{engine}/v1/sites/{site}/tenant", key, "00000000-0000-0000-0000-000000000000"))["tenant_id"]
-        man = json.loads(_get(f"{engine}/v1/sites/{site}/manifest", key, tenant))
-    except urllib.error.HTTPError as e:
-        print(f"المحرّك رفض الطلب ({e.code}): الموقع غير موجود أو غير مسموح أو المفتاح خاطئ", file=sys.stderr)
-        return 3
-    except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
-        print(f"المحرّك غير متاح: {type(e).__name__}", file=sys.stderr)
-        return 5
+    if not tenant:
+        tenant = json.loads(_get(f"{engine}/v1/sites/{site}/tenant", key, "00000000-0000-0000-0000-000000000000"))["tenant_id"]
+    man = json.loads(_get(f"{engine}/v1/sites/{site}/manifest", key, tenant))
     assets = {a["id"].lower(): a for a in man["assets"] if a["status"] in ("stored", "ready")}
     used = {aid: v for aid, v in refs.items() if aid in assets}
     missing = {aid for aid in refs if aid not in assets}
@@ -85,17 +73,8 @@ def materialize(engine, site, out, tenant):
             dst = os.path.join(out, *rel.split("/"))
             if not os.path.exists(dst):
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
-                try:
-                    data = _get(f"{engine}/v1/assets/{aid}/content{q}", key, tenant)
-                except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
-                    print(f"تعذّر جلب الأصل {aid[:8]}: {type(e).__name__}", file=sys.stderr)
-                    return 5
-                want_sha = a["sha256"] if name == "original" else next((v["sha256"] for v in a["variants"] if v["name"] == name), None)
-                if want_sha and hashlib.sha256(data).hexdigest() != want_sha:
-                    print(f"سلامة الأصل {aid[:8]}: البصمة لا تطابق السجل — رُفض", file=sys.stderr)
-                    return 6
                 with open(dst, "wb") as fh:
-                    fh.write(data)
+                    fh.write(_get(f"{engine}/v1/assets/{aid}/content{q}", key, tenant))
             placed[(aid, want)] = rel
     for p, t in texts.items():
         base = os.path.relpath(os.path.dirname(p), out).replace(os.sep, "/")
@@ -146,34 +125,6 @@ def check(root):
     return 0 if not errs else 1
 
 
-def preflight(engine):
-    names = {"MEDIA_API_URL": bool(engine), "MEDIA_SERVICE_KEY": bool(os.environ.get("MEDIA_SERVICE_KEY")), "MEDIA_GATEWAY_BEARER": bool(os.environ.get("MEDIA_GATEWAY_BEARER"))}
-    for k, v in names.items():
-        print(f"{k}: {'مضبوط' if v else 'غير مضبوط'}")
-    if not all(names.values()):
-        return 2
-    try:
-        req = urllib.request.Request(engine.rstrip("/") + "/health", headers={"Authorization": "Bearer " + os.environ["MEDIA_GATEWAY_BEARER"]})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            h = json.loads(r.read())
-        print("health: 200", json.dumps({"processor": h.get("processor"), "generation": h.get("generation")}))
-        return 0 if h.get("ok") else 2
-    except Exception as e:  # noqa: BLE001
-        print("health: فشل", type(e).__name__)
-        return 2
-
-
-def guard(root):
-    hits = []
-    for p in walk_text(root):
-        if REF.search(open(p, encoding="utf-8", errors="replace").read()):
-            hits.append(os.path.relpath(p, root))
-    if hits:
-        print("الموقع يحوي مراجع asset:// لكن أسرار محرّك الوسائط غير مضبوطة؛ لا يُنشر مرجع معلّق. الملفات:", ", ".join(hits[:10]), file=sys.stderr)
-        return 4
-    return 0
-
-
 def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -184,20 +135,12 @@ def main():
     m.add_argument("--tenant", default="")
     c = sp.add_parser("check")
     c.add_argument("dir")
-    pf = sp.add_parser("preflight")
-    pf.add_argument("--engine", default=os.environ.get("MEDIA_API_URL", ""))
-    g = sp.add_parser("guard")
-    g.add_argument("dir")
     a = ap.parse_args()
     if a.cmd == "materialize":
         if not a.engine:
             print("MEDIA_API_URL أو --engine مطلوب", file=sys.stderr)
             return 2
         return materialize(a.engine, a.site.lower(), a.out, a.tenant.lower())
-    if a.cmd == "preflight":
-        return preflight(a.engine)
-    if a.cmd == "guard":
-        return guard(a.dir)
     return check(a.dir)
 
 

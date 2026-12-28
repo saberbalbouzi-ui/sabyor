@@ -1,14 +1,5 @@
 -- تراجع SABYOR Media Engine: يحذف كل ما أضافه media-engine.sql ولا شيء غيره. آمن لإعادة التشغيل.
 -- تنبيه: يحذف سجلّ الأصول (الجداول) نهائياً. انسخ احتياطياً قبل التشغيل إن وُجدت بيانات. ملفات الحاوية sabyor-media تُحذف من لوحة Storage أو واجهته (لا من SQL).
--- (v2) أولاً: كل ما أضافه media-engine-v2.sql (آمن إن لم يكن مطبَّقاً)
-drop function if exists public.media_rate_hit(uuid, text, int, int), public.media_usage(uuid), public.media_claim(int, text, int, int), public.media_claim_done(uuid, uuid, text, boolean, text),
-  public.media_cleanup_candidates(int, int, int), public.media_cleanup_apply(uuid[], int, int, text), public.media_stats();
-do $$ begin if to_regclass('public.media_assets') is not null then
-  execute 'drop function if exists public._media_cleanup_pred(public.media_assets, int, int)';
-  execute 'drop index if exists public.media_assets_claim';
-  execute 'alter table public.media_assets drop column if exists attempts, drop column if exists next_attempt_at, drop column if exists lease_until, drop column if exists locked_by';
-end if; end $$;
-drop table if exists public.media_rate;
 do $$ begin
   if to_regclass('storage.objects') is not null then
     if exists (select 1 from storage.objects where bucket_id = 'sabyor-media') then

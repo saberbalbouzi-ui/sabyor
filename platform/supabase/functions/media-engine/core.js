@@ -102,11 +102,8 @@ export function geminiClient({ fetchFn, key = "", model = "gemini-2.5-flash-imag
 
 /* ───────── المحرّك ───────── */
 const SCOPES = ["media:read", "media:write", "media:delete"];
-/** حدود الاستعمال الافتراضية (لكل مستأجر). [العدد، النافذة بالثواني]. limits:false في الإعداد يعطّلها (اختبارات/مهاجرة). */
-export const DEFAULT_LIMITS = { req: [240, 60], upload: [60, 60], generate: [20, 3600], tenantBytes: 1024 ** 3, tenantAssets: 5000 };
 export function makeEngine(d) {
   const { rpc, storage, processor = null, gemini = null, sleep = defaultSleep, log = () => {} } = d;
-  const limits = d.limits === false ? null : { ...DEFAULT_LIMITS, ...(d.limits ?? {}) };
   const call = async (name, args) => { try { return await rpc(name, args); } catch (e) { log({ ev: "db_error", fn: name, msg: String(e?.message ?? e).slice(0, 120) }); throw new EngineError(500, "db_error", "خطأ داخلي"); } };
   const audit = (ctx, action, asset, detail = {}) => call("media_log_add", { p_tenant: ctx.tenant ?? ctx.tenantHeader, p_actor: ctx.actor, p_action: action, p_asset: asset ?? null, p_detail: detail }).catch(() => {});
 
@@ -130,18 +127,6 @@ export function makeEngine(d) {
     return ctx.tenantHeader;
   };
 
-  /** حدّ معدّل: يفشل مفتوحاً عند عطل البنية (يُسجَّل) لأن الأمان يقوم على المصادقة والعزل لا على المحدِّد. */
-  async function limit(tenant, bucket) {
-    if (!limits || !limits[bucket]) return;
-    let r; try { r = await rpc("media_rate_hit", { p_tenant: tenant, p_bucket: bucket, p_limit: limits[bucket][0], p_window: limits[bucket][1] }); } catch (e) { log({ ev: "rate_unavailable", bucket, msg: String(e?.message ?? e).slice(0, 80) }); return; }
-    if (r && r.allowed === false) { const x = new EngineError(429, "rate_limited", "تجاوزتَ حدّ الطلبات؛ أعد المحاولة بعد قليل"); x.retryAfter = r.retry_after ?? 60; throw x; }
-  }
-  async function checkQuota(tenant, add) {
-    if (!limits) return;
-    let u; try { u = await rpc("media_usage", { p_tenant: tenant }); } catch (e) { log({ ev: "usage_unavailable", msg: String(e?.message ?? e).slice(0, 80) }); return; }
-    if (u && (Number(u.bytes) + add > limits.tenantBytes || Number(u.assets) + 1 > limits.tenantAssets)) fail(413, "quota_exceeded", "تجاوزتَ سعة التخزين المسموحة لحسابك");
-  }
-
   async function putWithRetry(path, bytes, mime) {
     return withRetry(() => storage.put(path, bytes, mime), { tries: 3, sleep });
   }
@@ -154,7 +139,6 @@ export function makeEngine(d) {
     if (!t) fail(415, "unsupported_type", "نوع الملف غير مدعوم (PNG/JPEG/WebP/GIF/PDF فقط)");
     if (t.error) fail(422, t.error, "أبعاد الصورة غير مقبولة");
     const tenant = tenantOf(ctx), id = crypto.randomUUID(), digest = await sha256(bytes), orig = cleanName(name);
-    await checkQuota(tenant, bytes.length);
     const stored = `${slug(orig)}-${id.slice(0, 8)}.${t.ext}`;
     const res = await call("media_asset_create", { p: { id, tenant_id: tenant, site_id: siteId || null, kind: t.kind, source, provider, original_name: orig, stored_name: stored, mime: t.mime, ext: t.ext,
       size_bytes: bytes.length, width: t.width, height: t.height, sha256: digest, storage_path: assetPath(tenant, id, t.ext), meta } });
@@ -204,9 +188,8 @@ export function makeEngine(d) {
       if (seg[0] !== "v1") fail(404, "not_found", "مسار غير موجود");
       const lc = (x) => String(x ?? "").toLowerCase();
 
-      if (!ctx.service) await limit(ctx.tenant, "req");                                     // كل طلب مستخدم يُعدّ؛ مسارات العامل الخلفي (خدمة) معفاة من هذا السلّة
       if (method === "POST" && path === "/v1/assets") {                                    // رفع مباشر: الجسم = البايتات الخام
-        need(ctx, "media:write"); await limit(tenantOf(ctx), "upload");
+        need(ctx, "media:write");
         const r = await ingest(ctx, { bytes: body, name: headers["x-file-name"] ? decodeURIComponentSafe(headers["x-file-name"]) : "upload", siteId: optUuid(lc(headers["x-site-id"]), "x-site-id"), source: "upload" });
         return { status: r.created ? 201 : 200, json: { ok: true, created: r.created, asset: present(r.asset) } };
       }
@@ -220,7 +203,6 @@ export function makeEngine(d) {
       if (method === "POST" && path === "/v1/assets/generate") {                           // توليد صور: مفتاح المزوّد على الخادم فقط
         need(ctx, "media:write"); if (!ctx.service) fail(403, "service_only", "التوليد للخدمات الداخلية (المُنسِّق) فقط");
         if (!gemini) fail(503, "generation_not_configured", "مزوّد توليد الصور غير مهيّأ");
-        await limit(tenantOf(ctx), "generate");
         const j = parseJson(body), prompt = String(j.prompt ?? "").trim(); if (prompt.length < 3 || prompt.length > 2000) fail(400, "validation_error", "prompt بين 3 و2000 حرف");
         const count = Math.max(1, Math.min(4, Number(j.count) || 1)), site = optUuid(lc(j.site_id), "site_id"), out = [];
         for (let i = 0; i < count; i++) {
@@ -238,31 +220,6 @@ export function makeEngine(d) {
         need(ctx, "media:read");
         const r = await call("media_asset_list", { p_tenant: tenantOf(ctx), p_site: optUuid(lc(query.site_id), "site_id"), p_source: query.source || null, p_status: query.status || null, p_after: optUuid(lc(query.after), "after"), p_limit: Math.max(1, Math.min(100, Number(query.limit) || 50)) });
         return { status: 200, json: { ok: true, items: r.items.map(present), next: r.next } };
-      }
-      if (method === "POST" && path === "/v1/claim") {                                      // العامل الخلفي: حجز دفعة بإيجار (يعيد حجز ما مات عامله)
-        need(ctx, "media:write"); if (!ctx.service) fail(403, "service_only", "للخدمات الداخلية فقط");
-        const j = body.length ? parseJson(body) : {}, worker = String(j.worker || ctx.actor).replace(/[^a-z0-9_.:-]/gi, "").slice(0, 60) || "worker";
-        const items = await call("media_claim", { p_limit: Math.max(1, Math.min(50, Number(j.limit) || 10)), p_worker: worker, p_lease: Math.max(30, Math.min(3600, Number(j.lease) || 300)), p_max_attempts: Math.max(1, Math.min(10, Number(j.max_attempts) || 5)) });
-        return { status: 200, json: { ok: true, worker, items } };
-      }
-      if (method === "GET" && path === "/v1/usage") {                                       // استهلاك المستأجر الحالي مقابل الحدود
-        need(ctx, "media:read"); const u = await call("media_usage", { p_tenant: tenantOf(ctx) });
-        return { status: 200, json: { ok: true, usage: u, limits: limits ? { bytes: limits.tenantBytes, assets: limits.tenantAssets, per_minute: limits.req, uploads: limits.upload, generations: limits.generate } : null } };
-      }
-      if (method === "GET" && path === "/v1/stats") {                                       // مراقبة المنصة كلها: خدمة داخلية فقط
-        need(ctx, "media:read"); if (!ctx.service) fail(403, "service_only", "للخدمات الداخلية فقط");
-        return { status: 200, json: { ok: true, stats: await call("media_stats", {}) } };
-      }
-      if (method === "POST" && path === "/v1/admin/cleanup") {                              // تنظيف الأصول المنتهية: dry_run افتراضياً؛ التطبيق يتطلب confirm:"delete" وحداً أقصى 100
-        need(ctx, "media:delete"); if (!ctx.service) fail(403, "service_only", "للخدمات الداخلية فقط");
-        const j = body.length ? parseJson(body) : {}, ud = Math.max(7, Number(j.unlinked_days) || 30), fd = Math.max(1, Number(j.failed_days) || 2), lim = Math.max(1, Math.min(100, Number(j.limit) || 100));
-        const cands = await call("media_cleanup_candidates", { p_unlinked_days: ud, p_failed_days: fd, p_limit: lim });
-        if (j.dry_run !== false || j.confirm !== "delete") return { status: 200, json: { ok: true, dry_run: true, candidates: cands, retention: { unlinked_days: ud, failed_days: fd } } };
-        const r = await call("media_cleanup_apply", { p_ids: cands.map((c) => c.id), p_unlinked_days: ud, p_failed_days: fd, p_confirm: "delete" });
-        if (!r.ok) fail(400, r.error, "رُفض التنظيف");
-        await storage.remove(r.paths.flat()).catch((e) => log({ ev: "orphan_files", n: r.paths.flat().length, msg: String(e?.message ?? e).slice(0, 80) }));
-        await audit({ ...ctx, tenant: "00000000-0000-0000-0000-000000000000" }, "asset.cleanup", null, { deleted: r.deleted, skipped: r.skipped });
-        return { status: 200, json: { ok: true, dry_run: false, deleted: r.deleted, skipped: r.skipped } };
       }
       if (method === "GET" && path === "/v1/pending") {                                    // للمعالِج الخلفي: أصول مخزَّنة بلا نسخ
         need(ctx, "media:read"); if (!ctx.service) fail(403, "service_only", "للخدمات الداخلية فقط");
@@ -284,9 +241,7 @@ export function makeEngine(d) {
         if (seg.length === 3 && method === "GET") { need(ctx, "media:read"); return { status: 200, json: { ok: true, asset: present(await get()) } }; }
         if (seg.length === 3 && method === "DELETE") {
           need(ctx, "media:delete"); await get();
-          const force = query.force === "1" || query.force === "true";
-          if (force && !ctx.service) fail(403, "force_service_only", "حذف أصل مستخدم في صفحات يتطلب فصله أولاً (الإجبار للخدمات الداخلية فقط)");
-          const r = await call("media_asset_delete", { p_tenant: tenant, p_id: id, p_force: force });
+          const r = await call("media_asset_delete", { p_tenant: tenant, p_id: id, p_force: query.force === "1" || query.force === "true" });
           if (!r.ok) fail(r.error === "in_use" ? 409 : 404, r.error, r.error === "in_use" ? "الأصل مستخدم في صفحات؛ افصله أو أضف force=1" : "غير موجود");
           await storage.remove(r.paths).catch((e) => log({ ev: "orphan_files", id, n: r.paths.length, msg: String(e?.message ?? e).slice(0, 80) }));
           await audit({ ...ctx, tenant }, "asset.delete", id, { paths: r.paths.length });
@@ -310,14 +265,6 @@ export function makeEngine(d) {
           if (seg[4] === "thumb") { /* thumb آخر نسخة عادةً */ }
           return { status: 201, json: { ok: true, asset: present(r.asset) } };
         }
-        if (seg[3] === "done" && method === "POST") {                                          // العامل الخلفي: نتيجة المعالجة (نجاح/فشل) للأصل المحجوز
-          need(ctx, "media:write"); if (!ctx.service) fail(403, "service_only", "للخدمات الداخلية فقط");
-          const j = body.length ? parseJson(body) : {}, worker = String(j.worker || ctx.actor).replace(/[^a-z0-9_.:-]/gi, "").slice(0, 60);
-          const r = await call("media_claim_done", { p_tenant: tenant, p_id: id, p_worker: worker, p_ok: j.ok === true, p_error: j.ok === true ? null : String(j.error ?? "process_failed").slice(0, 200) });
-          if (!r.ok) fail(409, r.error, "تعذّر تسجيل نتيجة المعالجة");
-          if (j.ok !== true) await audit({ ...ctx, tenant }, "asset.process_failed", id, { attempt: (r.asset.meta?.process_error ? 1 : 0) });
-          return { status: 200, json: { ok: true, asset: present(r.asset) } };
-        }
         if (seg[3] === "ready" && method === "POST") {                                          // المعالِج الخلفي يُنهي المعالجة
           need(ctx, "media:write"); if (!ctx.service) fail(403, "service_only", "للخدمات الداخلية فقط");
           const r = await call("media_asset_mark", { p_tenant: tenant, p_id: id, p_status: "ready", p_error: null, p_meta: null }); if (!r.ok) fail(409, r.error, "انتقال حالة غير مسموح");
@@ -337,7 +284,7 @@ export function makeEngine(d) {
       }
       fail(404, "not_found", "مسار غير موجود");
     } catch (e) {
-      if (e instanceof EngineError) return { status: e.status, json: { ok: false, error: { code: e.code, message: e.message } }, ...(e.retryAfter ? { headers: { "Retry-After": String(e.retryAfter) } } : {}) };
+      if (e instanceof EngineError) return { status: e.status, json: { ok: false, error: { code: e.code, message: e.message } } };
       log({ ev: "unhandled", msg: String(e?.message ?? e).slice(0, 120) });
       return { status: 500, json: { ok: false, error: { code: "server_error", message: "خطأ داخلي" } } };
     }

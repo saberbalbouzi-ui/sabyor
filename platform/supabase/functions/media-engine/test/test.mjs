@@ -35,7 +35,7 @@ const TOK = { tokA: { id: ids.ua, email_confirmed_at: "x" }, tokB: { id: ids.ub,
 const SVC = "test-service-key-0123456789";
 
 const store = fsStorage(join(W, "bucket"));
-const mk = (o = {}) => makeEngine({ rpc: db.rpc, storage: o.storage ?? store, processor: "processor" in o ? o.processor : pillow, gemini: o.gemini ?? null, serviceKey: SVC, serviceScopes: o.scopes, limits: o.limits ?? false,
+const mk = (o = {}) => makeEngine({ rpc: db.rpc, storage: o.storage ?? store, processor: "processor" in o ? o.processor : pillow, gemini: o.gemini ?? null, serviceKey: SVC, serviceScopes: o.scopes,
   verifyUser: async (t) => TOK[t] ?? null, sleep, log: () => {} });
 const eng = mk();
 const call = (e, method, path, { tok, svc, tenant, body, headers = {}, query } = {}) => e.handle({ method, path, query: query ?? {}, body: body ?? new Uint8Array(0),
@@ -174,7 +174,7 @@ const gemResp = (parts, extra = {}) => ({ candidates: [{ content: { role: "model
   const del = await call(eng, "DELETE", `/v1/assets/${A1.id}`, { tok: "tokA" }); ok("حذف أصل مستعمل ← 409", del.status === 409 && del.json.error.code === "in_use" && store.exists(A1.storage_path));
   const un = await call(eng, "DELETE", `/v1/assets/${A1.id}/links/${l.json.link.id}`, { tok: "tokA" }); ok("فصل الربط", un.status === 200);
   const rem = await call(eng, "POST", `/v1/assets/${A1.id}/links`, { tok: "tokA", body: new TextEncoder().encode(JSON.stringify({ site_id: ids.sa, page: "about", element: "x" })) });
-  const fd = await call(eng, "DELETE", `/v1/assets/${A1.id}`, { svc: true, tenant: ids.ca, query: { force: "1" } });
+  const fd = await call(eng, "DELETE", `/v1/assets/${A1.id}`, { tok: "tokA", query: { force: "1" } });
   ok("حذف قسري: يُزال الأصل ونسخه من التخزين", fd.status === 200 && !store.exists(A1.storage_path) && !store.exists(A1.variants[0].storage_path) && (await call(eng, "GET", `/v1/assets/${A1.id}`, { tok: "tokA" })).status === 404, JSON.stringify(fd.json)); }
 
 ok("السجل يدوّن إنشاء الأصول (مفتاح خدمة ومستخدم)", Number(db.run(`select count(*) from media_log where action='asset.create' and tenant_id='${ids.ca}' and actor like 'svc:%'`)) > 0 && Number(db.run(`select count(*) from media_log where action='asset.create' and tenant_id='${ids.ca}' and actor like 'u:%'`)) > 0);
