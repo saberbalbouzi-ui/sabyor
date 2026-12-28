@@ -8,6 +8,8 @@ const A = process.env.CF_ACCOUNT_ID || "1dffae72b40ca6558da19b84eff8c864", CF = 
 const hdr = T ? { authorization: "Bearer " + T } : {};
 const j = async (p) => { const r = await fetch(CF + p, { headers: hdr }); return r.json(); };
 const PROBES = ["https://sabyor.com/", "https://sabyor.com/ar/", "https://www.sabyor.com/", "https://api.alyssumhub.fyi/health", "https://nobody-eg3-probe.sabyor.com/"];
+// Cloudflare Email Protection يعشّي عناوين البريد بمفتاح عشوائي لكل طلب (يغيّر الجسم مع بقاء الطول) ولا علاقة له بالموزّع؛ نُسقطه قبل البصمة
+const norm = (b) => b.replace(/\/cdn-cgi\/l\/email-protection#[0-9a-f]+/g, "/cdn-cgi/l/email-protection#X").replace(/data-cfemail="[0-9a-f]+"/g, 'data-cfemail="X"').replace(/\d{10,}/g, "");
 const sha = (s) => createHash("sha256").update(s).digest("hex").slice(0, 16);
 async function snap() {
   const o = { at: new Date().toISOString() };
@@ -15,7 +17,7 @@ async function snap() {
   o.settings = { compatibility_date: st.result?.compatibility_date, bindings: (st.result?.bindings || []).map((b) => `${b.name}:${b.type}`).sort() };   // أسماء وأنواع فقط
   o.versions = (vs.result?.items || []).map((v) => ({ id: v.id, created_on: v.metadata?.created_on }));
   const z = rt.result?.[0]?.id; if (z) { const r = await j(`/zones/${z}/workers/routes`); o.routes = (r.result || []).map((x) => `${x.pattern} -> ${x.script || "(none)"}`).sort(); }
-  o.probes = {}; for (const u of PROBES) { try { const r = await fetch(u + (u.includes("?") ? "&" : "?") + "eg3=" + Date.now(), { redirect: "manual" }); const b = await r.text(); o.probes[u] = { status: r.status, len: b.length, sha: sha(b.replace(/\d{10,}/g, "")) }; } catch (e) { o.probes[u] = { error: String(e.message || e).slice(0, 60) }; } }
+  o.probes = {}; for (const u of PROBES) { try { const r = await fetch(u + (u.includes("?") ? "&" : "?") + "eg3=" + Date.now(), { redirect: "manual" }); const b = await r.text(); o.probes[u] = { status: r.status, len: b.length, sha: sha(norm(b)) }; } catch (e) { o.probes[u] = { error: String(e.message || e).slice(0, 60) }; } }
   return o;
 }
 const a = process.argv.slice(2);
