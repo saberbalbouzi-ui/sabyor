@@ -1,6 +1,7 @@
 # عقد النشر إلى الحافة (خيار B) — Platform Core
 
-**الحالة:** مُنفَّذ ومُختبَر محلياً فقط. لا شيء منه حيّ (لا مخزن «sites»، لا دالتا المؤشر، لا نشر للموزّع).
+**الحالة:** مُنفَّذ ومُختبَر محلياً فقط. لا شيء منه حيّ (لا مخزن «sites»، لا دوال المؤشر، لا نشر للموزّع). حزمة التفعيل وقبولها: `EDGE-ACTIVATION-GATE.md` و`EDGE-ACCEPTANCE.md`.
+**البادئة الرسمية الوحيدة: `core:`** (قرار 2026-12-29؛ لا `ed:` في أي مكان). انظر `CORE-ROUTE-CONTRACT.md` §10.
 **القرار الملزم (المالك، 2026-12-28):** الخيار A (المضيف يخدم عبر نفق) = جسر اختبار قصير فقط، **وليس أساس استضافة العملاء**. أساس الاستضافة = B: «استمرارية مواقع العملاء لا ترتبط ببقاء خادم البناء متصلاً بالإنترنت».
 
 ## 1) الفكرة
@@ -13,7 +14,7 @@
 | يحرّك | **المؤشر** (من يخدم الآن) | يقرأه الموزّع من `tenancy_route.source` |
 | الزائر | لا يصل المضيف أبداً | الموزّع ← المخزن |
 
-المؤشر = `source = ed:<site>:<version>` في `tenancy_route` (نمط `sb:` و`core:` يبقيان كما هما).
+المؤشر = `source = core:<site>:<version>` في `tenancy_route` (الشكل الإنتاجي الوحيد للحافة). `sb:<uuid>` يبقى كما هو. الشكل `core:<site>` بلا إصدار = جسر الاختبار A (البوّابة) فقط ولا يُكتب في الإنتاج.
 
 ## 2) الضمانات (كلها مغطّاة باختبار)
 1. **ذرّية:** المؤشر لا يتحرك إلا بعد رفع كل الملفات، قراءة راجعة بالبصمة، ثم كتابة البيان آخراً والتحقق من اكتمال الإصدار. أي انقطاع/تلف/عطل مؤشر قبل ذلك ⇒ الزوار يرون الإصدار السابق (EB2).
@@ -28,18 +29,18 @@
 10. **تعايش:** `sb:` و`core:` والحافة معاً؛ التحويل بينها بتغيير المؤشر فقط (EB8).
 
 ## 3) الكود
-- `platform/core/src/edge.mjs`: `createEdgePublisher` (publish/activate/versions/prune)، `withEdge(hosting, publisher)` (يربط deploy/rollback بالحافة)، `supabasePointer` (يستدعي `core_get_live`/`core_set_live`)، `edgeSource`.
+- `platform/core/src/edge.mjs`: `createEdgePublisher` (publish/activate/rollback/versions/prune/complete)، `withEdge(hosting, publisher)`، `memoryPointer` (نفس دلالات SQL)، `supabasePointer` (RPC: `core_get_live/core_set_live/core_rollback_live/core_edge_register/complete/purge/bind/unbind/usage/history`)، `edgeSource`، `EDGE_LIMITS`.
+- `platform/supabase/edge-activation.sql` (**غير مطبّق**) + `edge-activation-rollback.sql` + `edge-activation-rollback-hard.sql` + `edge-activation-check.sql`.
 - `platform/core/src/core.mjs`: معامل `edge: { store, pointer, keep }` اختياري؛ بدونه السلوك القديم حرفياً.
 - `platform/core/src/jobs.mjs`: `edge_publish_failed` ضمن الأعطال العابرة (إعادة محاولة تلقائية).
 - `platform/sabyor-router/index.js`: `edgeOf`, `edgePath`, `serveEdge` (ذاكرة بيانات 64 إصداراً، لا تُعاد قراءة البيان لكل طلب؛ الإصدار غير قابل للتعديل فالتخزين آمن).
-- الاختبارات: `platform/core/test/edge.test.mjs` (EB1–EB8)، تمرين workerd: `platform/core/rehearsal/run-edge.sh` (26 فحصاً).
+- الاختبارات: `edge.test.mjs` (EB1–EB11)، `edge-pg.test.mjs` (EP1–EP8: SQL الحقيقي على Postgres مؤقت + محاكي Supabase + الموزّع الحقيقي)، `platform/supabase/edge-activation-test/run.sh` (SQL: صلاحيات، حدود، تزامن، تراجع)، تمرين workerd: `run-edge.sh` (26 فحصاً).
 
-## 4) ما لم يُنفَّذ بعد (يحتاج بوابة وإذناً مستقلاً)
-- حاوية `sites` على مشروع Supabase (علنية، 1GB/50MB للملف في الخطة المجانية).
-- دالتا `core_get_live(p_project)` و`core_set_live(p_project,p_version)` بصلاحية service_role فقط، وربطهما بـ`tenancy_route` (تحويل `source`).
-- نشر الموزّع الجديد (يحتوي `serveEdge`). الموزّع الحالي في الإنتاج لا يعرف `ed:`: أي صف بـ`ed:` الآن سيُعامل كمجهول.
+## 4) ما لم يُنفَّذ بعد (كل بند بوابة مستقلة بإذن مستقل — `EDGE-ACTIVATION-GATE.md`)
+- تطبيق `edge-activation.sql` على مشروع SABYOR (ينشئ الحاوية `sites` والمخطط `platform_core` والدوال).
+- نشر الموزّع الجديد (يحتوي `serveEdge`). الموزّع الحالي في الإنتاج لا يعرف شكل `core:<p>:<v>`: أي صف به الآن يُعامل كغير مُهيَّأ.
 - سر `SUPABASE_SERVICE_KEY` للمضيف (للرفع والمؤشر) في خزنة المضيف.
-- اختبار حي بمقبض مؤقت واحد ثم تراجع.
+- اختبار حي بمقبض مؤقت واحد ثم تراجع (`platform/core/edge-gate/integration.mjs` جاهز ومحروس، لم يُشغَّل).
 
 ## 5) حدود معروفة
 - تأخر انتشار المؤشر ≤ 20ث (ذاكرة الموزّع) مقابل فوري في A؛ تراجع الطوارئ بعده بلا مضيف.

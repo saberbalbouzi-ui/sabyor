@@ -107,9 +107,9 @@ async function serveCore(req, project, url, env, lang, official, host) {
   return new Response(req.method === "HEAD" || up.status === 304 ? null : up.body, { status: up.status, headers: o });
 }
 
-// ---- مسار الحافة (خيار B): source = ed:<project>:<version> — يُخدَم من مخزن الكائنات مباشرة، بلا أي اتصال بمضيف البناء ----
+// ---- مسار الحافة (خيار B): source = core:<project>:<version> (البادئة الرسمية الوحيدة؛ core:<project> بلا إصدار = جسر الاختبار A) — يُخدَم من مخزن الكائنات مباشرة، بلا أي اتصال بمضيف البناء ----
 // الإصدار غير قابل للتعديل (المنشأ يكتب البيان .deploy.json آخراً)، والمؤشر هو tenancy_route.source؛ التراجع = تغيير المؤشر (≤ 20ث). منطق التحليل مطابق لـhosting.serveVersion (اختبار تكافؤ).
-const ED_RE = /^ed:([a-z0-9][a-z0-9-]{1,38}[a-z0-9]):(v[0-9a-z]{4,12}-[0-9a-f]{8})$/, EDGE_MANIFESTS = new Map();
+const ED_RE = /^core:([a-z0-9][a-z0-9-]{1,38}[a-z0-9]):(v[0-9a-z]{4,12}-[0-9a-f]{8})$/, EDGE_MANIFESTS = new Map();
 export const edgeOf = r => { const m = r && r.status === "active" ? ED_RE.exec(String(r.source || "")) : null; return m ? { project: m[1], version: m[2] } : null; };
 export function edgePath(raw) {
   let p = String(raw || "/").split("#")[0].split("?")[0];

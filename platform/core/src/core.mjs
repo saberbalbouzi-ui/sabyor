@@ -21,7 +21,7 @@ import { createServer } from "./server.mjs";
 export async function createPlatformCore({ state, storage, kms, auth, accounts, resolver, sslProvider, domainSecret, platformDomain = "sabyor.com", cnameTarget = "cname.sabyor.com", apiHosts = ["api.sabyor.com"], routerAuth = null, edge = null,
   database = null, media = null, buildOpts = {}, functionsRunner = localFunctionRunner(), mediaUrl = "https://media.invalid/functions/v1/media-engine", jobOpts = {}, apiLimits = {}, now = () => Date.now() }) {
   const keys = await loadKeyring({ state, kms, now });
-  const hostingBase = createHosting({ storage, now }), edgePublisher = edge ? createEdgePublisher({ storage, edge: edge.store, pointer: edge.pointer, keep: edge.keep }) : null, hosting = edgePublisher ? withEdge(hostingBase, edgePublisher) : hostingBase, vault = createVault({ state, keyring: keys.keyring, activeKeyId: () => keys.activeKeyId, now }), metering = createMetering({ state, now });
+  const hostingBase = createHosting({ storage, now }), edgePublisher = edge ? createEdgePublisher({ storage, edge: edge.store, pointer: edge.pointer, keep: edge.keep, limits: edge.limits }) : null, hosting = edgePublisher ? withEdge(hostingBase, edgePublisher) : hostingBase, vault = createVault({ state, keyring: keys.keyring, activeKeyId: () => keys.activeKeyId, now }), metering = createMetering({ state, now });
   if (typeof database === "function") database = database({ state, vault, storage, metering });
   const domains = createDomains({ state, resolver, sslProvider, secret: domainSecret, platformDomain, cnameTarget, now });
   const functions = createFunctionsEngine({ state, deployer: functionsRunner.deployer, invoker: functionsRunner.invoker, vault, metering, now });
