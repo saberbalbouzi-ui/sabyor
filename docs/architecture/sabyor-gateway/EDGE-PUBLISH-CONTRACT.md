@@ -5,20 +5,26 @@
 **القرار الملزم (المالك، 2026-12-28):** الخيار A (المضيف يخدم عبر نفق) = جسر اختبار قصير فقط، **وليس أساس استضافة العملاء**. أساس الاستضافة = B: «استمرارية مواقع العملاء لا ترتبط ببقاء خادم البناء متصلاً بالإنترنت».
 
 ## 1) الفكرة
-المضيف **يبني وينشر ثم يغيب**. ما يراه الزائر يخرج من مخزن كائنات علني + الموزّع (Worker) فقط.
+المضيف **يبني وينشر ثم يغيب**. ما يراه الزائر يخرج من مخزن كائنات **خاص** يُقرأ منه المنشور وحده (سياسة في القاعدة) + الموزّع (Worker) فقط.
 
 | | المضيف (يعمل عند البناء/النشر) | الحافة (تعمل دائماً) |
 |---|---|---|
 | ينتج | إصداراً غير قابل للتعديل: ملفات + بيان `.deploy.json` | — |
-| يحفظ | `<site>/v/<version>/<path>` ثم `.deploy.json` **آخراً** | المخزن العلني (حاوية `sites`) |
-| يحرّك | **المؤشر** (من يخدم الآن) | يقرأه الموزّع من `tenancy_route.source` |
-| الزائر | لا يصل المضيف أبداً | الموزّع ← المخزن |
+| يحفظ | `<site>/v/<version>/<path>` ثم `.deploy.json` **آخراً** (إصدار `staging` خاص) | الحاوية الخاصة `sites` |
+| يحرّك | **التفعيل**: ينشر الإصدار (`published`) ويحرّك **المؤشر** بمعاملة واحدة | يقرأه الموزّع من `tenancy_route.source` |
+| الزائر | لا يصل المضيف أبداً | الموزّع ← المخزن (`/object/authenticated` بمفتاح anon؛ لا `/object/public`) |
 
 المؤشر = `source = core:<site>:<version>` في `tenancy_route` (الشكل الإنتاجي الوحيد للحافة). `sb:<uuid>` يبقى كما هو. الشكل `core:<site>` بلا إصدار = جسر الاختبار A (البوّابة) فقط ولا يُكتب في الإنتاج.
 
+## 1-ب) دورة حياة الإصدار والخصوصية (مراجعة أمنية)
+`staging` (مسجَّل، يُرفع إليه، خاص) ← `complete` ⇒ `staged` (تحقق من المخزن، خاص) ← `core_set_live` ⇒ `published` (يُقرأ؛ في معاملة التفعيل نفسها) ← `purge` ⇒ `purged`.
+- anon لا يقرأ إلا كائنات إصدار `published` لمشروع مربوط (سياسة RLS ترتبط بالسجل)؛ الباقي محجوب ولو عُرف المسار.
+- الكتابة/التعديل مسموحة فقط داخل إصدار مسجَّل حالته `staging` (مشغّل القاعدة، يسري على مفتاح الخدمة)؛ لا استبدال لمنشور أو مجهّز؛ لا نقل؛ الحذف فقط لإصدار `purged` (القاعدة تعيد قائمة كائناته).
+- التراجع يقبل إصداراً **نُشر سابقاً** فقط؛ التنظيف يرفض المفعّل والسابق المباشر (دالة + مشغّل).
+
 ## 2) الضمانات (كلها مغطّاة باختبار)
 1. **ذرّية:** المؤشر لا يتحرك إلا بعد رفع كل الملفات، قراءة راجعة بالبصمة، ثم كتابة البيان آخراً والتحقق من اكتمال الإصدار. أي انقطاع/تلف/عطل مؤشر قبل ذلك ⇒ الزوار يرون الإصدار السابق (EB2).
-2. **استئناف/تكرار آمن:** إعادة النشر تتخطى الملفات المكتملة (`alreadyPublished`, `uploaded:0`) (EB2، EB7).
+2. **استئناف/تكرار آمن:** إعادة النشر تتخطى الملفات المكتملة (`alreadyPublished`, `uploaded:0`) (EB2، EB7). إصدار `staged`/`published` لا يُعاد الكتابة إليه (يمنعه المشغّل)؛ الفقد بعد التحقق ⇒ تنظيف وإعادة نشر بمعرّف جديد.
 3. **سلامة المصدر:** ملف مصدر تالف في مخزن المضيف لا يُنشر (`source_corrupt`) (EB7).
 4. **تكافؤ مع `hosting.serveVersion`:** المسار نفسه ⇒ الحالة/النوع/الكاش/ETag/البايتات نفسها (مسارات نظيفة، SPA، 404.html، مخفي، خبيث، GET/HEAD/304) (EB1). 304 لا يقرأ الملف من المخزن (ETag من البيان).
 5. **استقلال عن المضيف:** بعد إغلاق المضيف كلياً يستمر الخدمة 200 بلا أي طلب خارج Supabase (EB3؛ وعلى workerd حقيقي في تمرين الحافة).
@@ -29,15 +35,15 @@
 10. **تعايش:** `sb:` و`core:` والحافة معاً؛ التحويل بينها بتغيير المؤشر فقط (EB8).
 
 ## 3) الكود
-- `platform/core/src/edge.mjs`: `createEdgePublisher` (publish/activate/rollback/versions/prune/complete)، `withEdge(hosting, publisher)`، `memoryPointer` (نفس دلالات SQL)، `supabasePointer` (RPC: `core_get_live/core_set_live/core_rollback_live/core_edge_register/complete/purge/bind/unbind/usage/history`)، `edgeSource`، `EDGE_LIMITS`.
+- `platform/core/src/edge.mjs`: `createEdgePublisher` (publish/activate/rollback/versions/prune/complete)، `withEdge(hosting, publisher)`، `memoryPointer` (نفس دلالات SQL)، `supabasePointer` (RPC: `core_get_live/core_set_live/core_rollback_live/core_edge_register/complete/purge/bind/unbind/usage/history`؛ `purge` تعيد `objects` ويحذف الناشر هذه الأسماء فقط)، `edgeSource`، `EDGE_LIMITS`.
 - `platform/supabase/edge-activation.sql` (**غير مطبّق**) + `edge-activation-rollback.sql` + `edge-activation-rollback-hard.sql` + `edge-activation-check.sql`.
 - `platform/core/src/core.mjs`: معامل `edge: { store, pointer, keep }` اختياري؛ بدونه السلوك القديم حرفياً.
 - `platform/core/src/jobs.mjs`: `edge_publish_failed` ضمن الأعطال العابرة (إعادة محاولة تلقائية).
 - `platform/sabyor-router/index.js`: `edgeOf`, `edgePath`, `serveEdge` (ذاكرة بيانات 64 إصداراً، لا تُعاد قراءة البيان لكل طلب؛ الإصدار غير قابل للتعديل فالتخزين آمن).
-- الاختبارات: `edge.test.mjs` (EB1–EB11)، `edge-pg.test.mjs` (EP1–EP8: SQL الحقيقي على Postgres مؤقت + محاكي Supabase + الموزّع الحقيقي)، `platform/supabase/edge-activation-test/run.sh` (SQL: صلاحيات، حدود، تزامن، تراجع)، تمرين workerd: `run-edge.sh` (26 فحصاً).
+- الاختبارات: `edge.test.mjs` (EB1–EB12)، `edge-pg.test.mjs` (EP1–EP9: SQL الحقيقي على Postgres مؤقت + محاكي Supabase + الموزّع الحقيقي)، `platform/supabase/edge-activation-test/run.sh` (SQL: صلاحيات، حدود، تزامن، تراجع)، تمرين workerd: `run-edge.sh` (31 فحصاً).
 
 ## 4) ما لم يُنفَّذ بعد (كل بند بوابة مستقلة بإذن مستقل — `EDGE-ACTIVATION-GATE.md`)
-- تطبيق `edge-activation.sql` على مشروع SABYOR (ينشئ الحاوية `sites` والمخطط `platform_core` والدوال).
+- تطبيق `edge-activation.sql` على مشروع SABYOR (ينشئ الحاوية الخاصة `sites` والسياسة والمشغّل والمخطط `platform_core` والدوال).
 - نشر الموزّع الجديد (يحتوي `serveEdge`). الموزّع الحالي في الإنتاج لا يعرف شكل `core:<p>:<v>`: أي صف به الآن يُعامل كغير مُهيَّأ.
 - سر `SUPABASE_SERVICE_KEY` للمضيف (للرفع والمؤشر) في خزنة المضيف.
 - اختبار حي بمقبض مؤقت واحد ثم تراجع (`platform/core/edge-gate/integration.mjs` جاهز ومحروس، لم يُشغَّل).

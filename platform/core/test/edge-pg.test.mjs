@@ -154,7 +154,9 @@ T("EP7) الحماية: مشروع غير مربوط ⇒ edge_rejected بلا م
     assert.equal((await fetch(`${shim.url}/rest/v1/rpc/core_edge_usage`, { method: "POST", headers: { apikey: "bad", "content-type": "application/json" }, body: "{}" })).status, 401);
     assert.equal((await fetch(`${shim.url}/storage/v1/object/sites/evil/v/x/index.html`, { method: "POST", headers: { apikey: shim.anonKey, Authorization: "Bearer " + shim.anonKey }, body: "x" })).status, 403, "anon لا يرفع");
     assert.equal((await fetch(`${shim.url}/storage/v1/object/list/sites`, { method: "POST", headers: { apikey: shim.anonKey, "content-type": "application/json" }, body: JSON.stringify({ prefix: "" }) })).status, 403, "anon لا يسرد");
-    await pointer.bind("site-c", { siteId: ids.c }); const ok = await dep(s, "site-c", files("PR")); assert.ok(ok.ok); const pub = await fetch(`${shim.url}/storage/v1/object/public/sites/site-c/v/${ok.edge.version}/index.html`); assert.equal(pub.status, 200, "قراءة علنية للإصدار");
+    await pointer.bind("site-c", { siteId: ids.c }); const ok = await dep(s, "site-c", files("PR")); assert.ok(ok.ok); const key = `site-c/v/${ok.edge.version}/index.html`, pub = await fetch(`${shim.url}/storage/v1/object/public/sites/${key}`); assert.equal(pub.status, 400, "الحاوية خاصة: لا قراءة علنية مباشرة");
+    const au = (p) => fetch(`${shim.url}/storage/v1/object/authenticated/sites/${p}`, { headers: { apikey: shim.anonKey } }); assert.equal((await au(key)).status, 200, "anon يقرأ الإصدار المنشور"); assert.equal((await au(`site-c/v/vzzzz-0000cafe/index.html`)).status, 400, "غير موجود/غير منشور");
+    assert.equal((await fetch(`${shim.url}/storage/v1/object/authenticated/sites/${key}`)).status, 403, "بلا مفتاح لا قراءة");
     await assert.rejects(() => pointer.set("site-c", ok.edge.version, { expect: "vzzzz-00000000" }), (e) => e.code === "pointer_conflict");
     await assert.rejects(() => pointer.bind("site-c", { siteId: ids.b }), (e) => e.code === "edge_already_bound"); await assert.rejects(() => pointer.bind("zz-top", { siteId: ids.alyssum }), (e) => e.code === "edge_site_inactive", "أليسوم لا يُربط");
     await pointer.unbind("site-c");
@@ -171,4 +173,44 @@ T("EP8) سكربت التكامل المحروس نفسه: Dry-run بلا اتص
   const r = await run(["--run"], { EDGE_IT_URL: shim.url, EDGE_IT_KEY: shim.serviceKey, EDGE_IT_CONFIRM: "local", EDGE_IT_LOCAL: "1", EDGE_IT_ANON: shim.anonKey }); assert.equal(r.status, 0, "\n" + r.stdout + r.stderr); assert.match(r.stdout, /النتيجة: \d+ نجح، 0 فشل/); assert.ok(!r.stdout.includes(shim.serviceKey), "المفتاح لا يُطبع");
   assert.equal(await sql(`select count(*) from public.saas_sites`), before, "صف الموقع التجريبي حُذف"); assert.deepEqual(readdirSyncSafe(join(W, "objects/sites")), objs, "لا كائنات متبقية");
   assert.equal(await sql(`select count(*) from platform_core.edge_bind where project like 'it-%'`), "0", "لا ربط متبقٍ");
+});
+
+T("EP9) المراجعة الأمنية end-to-end (SQL حقيقي + Storage بمشغّلات القاعدة + الموزّع): الإثباتات 1–10 بلا محاكاة منطق", async () => {
+  const fpAll = () => sql(`select md5(string_agg(to_jsonb(s)::text, '|' order by id)) from public.saas_sites s where id in ('${ids.alyssum}', '${ids.legacy}')`), fp0 = await fpAll();
+  const anonGet = (key) => fetch(`${shim.url}/storage/v1/object/authenticated/sites/${key}`, { headers: { apikey: shim.anonKey } });
+  const put = (key, body) => fetch(`${shim.url}/storage/v1/object/sites/${key}`, { method: "POST", headers: { apikey: shim.serviceKey, Authorization: "Bearer " + shim.serviceKey, "content-type": "text/plain", "x-upsert": "true" }, body });
+  const s = await world({ keep: 5 }); let closed = false; try {
+    await pointer.bind("site-a", { siteId: ids.a }).catch(() => null); await pointer.bind("site-b", { siteId: ids.b }).catch(() => null);
+    const a1 = await dep(s, "site-a", files("P1")); assert.ok(a1.ok && a1.edge?.ok, JSON.stringify(a1)); const a2 = await dep(s, "site-a", files("P2")); assert.ok(a2.ok && a2.edge?.ok); flush();
+    const b1 = await dep(s, "site-b", files("B1")); assert.ok(b1.ok && b1.edge?.ok);
+    // ----- 3) الإصدار المفعّل يُقرأ علناً (عبر الموزّع وعبر القراءة المباشرة بمفتاح anon)
+    assert.match(await text(await get(hostOf("site-a"))), /P2/); assert.equal((await anonGet(`site-a/v/${a2.version}/index.html`)).status, 200); assert.equal((await anonGet(`site-a/v/${a1.version}/index.html`)).status, 200, "السابق منشور سابقاً ⇒ مقروء (للتراجع)");
+    // ----- 1,2) إصدار staged: لا يُقرأ ولو عُرف المسار الدقيق؛ ولا بمفتاح خاطئ
+    const SV = "vsecp01-0000d00d", sp = `site-a/v/${SV}/`; const man = { files: [{ path: "index.html", size: 6, sha256: sha(enc.encode("SECRET")), type: "text/html" }], spa: false };
+    assert.equal((await put(sp + "index.html", "SECRET")).status, 400, "الكتابة لإصدار غير مسجَّل مرفوضة من القاعدة (المشغّل)");
+    await pointer.register("site-a", SV, { files: 1, bytes: 6, maxFile: 6, manifestSha: sha(enc.encode(JSON.stringify(man))) }); assert.equal((await put(sp + "index.html", "SECRET")).status, 200, "الكتابة لإصدار staging مسموحة"); assert.equal((await put(sp + ".deploy.json", JSON.stringify(man))).status, 200);
+    assert.equal((await anonGet(sp + "index.html")).status, 400, "staging غير مقروء ولو عُرف المسار"); await pointer.complete("site-a", SV); assert.equal((await anonGet(sp + "index.html")).status, 400, "staged غير مقروء");
+    assert.equal((await fetch(`${shim.url}/storage/v1/object/public/sites/${sp}index.html`)).status, 400); assert.equal((await fetch(`${shim.url}/storage/v1/object/authenticated/sites/${sp}index.html`, { headers: { apikey: "wrong" } })).status, 403);
+    flush(); await sql(`select 1`); const wr = await worker.fetch(new Request("https://site-a.sabyor.com/"), env()); assert.match(await text(wr), /P2/, "المسار الحيّ لم يتأثر");
+    // ----- 4,5) لا تفعيل قبل التحقق؛ فشل التفعيل لا يغيّر الحيّ ولا يكشف الإصدار الفاشل
+    const MV = "vsecp02-0000d00d", mp = `site-a/v/${MV}/`; await pointer.register("site-a", MV, { files: 2, bytes: 12, maxFile: 6, manifestSha: "d".repeat(64) }); await put(mp + "index.html", "SECRET");
+    await assert.rejects(pointer.set("site-a", MV, { expect: null }), (e) => e.code === "edge_not_complete", "قبل الاكتمال لا تفعيل"); assert.equal(await live("site-a"), a2.version);
+    await assert.rejects(pointer.complete("site-a", MV), (e) => e.code === "edge_incomplete"); assert.equal((await anonGet(mp + "index.html")).status, 400);
+    // ----- 8) عزل: مشروع آخر لا يكتب ولا يحذف ولا يفعّل داخل مشروع/إصدار الأول
+    assert.equal((await put(`site-a/v/${a2.version}/evil.txt`, "x")).status, 400, "لا كتابة داخل إصدار منشور"); assert.equal((await put(`site-b/v/${a2.version}/evil.txt`, "x")).status, 400, "لا كتابة لإصدار غير مسجَّل لمشروعه");
+    await assert.rejects(store.delete([`site-a/v/${a2.version}/index.html`]), /.+/, "حذف كائن منشور مرفوض من القاعدة"); assert.equal((await anonGet(`site-a/v/${a2.version}/index.html`)).status, 200);
+    await assert.rejects(pointer.set("site-b", a2.version, { expect: null }), (e) => e.code === "edge_not_complete"); await assert.rejects(pointer.rollback("site-b", { to: a2.version }), (e) => e.code === "edge_not_complete");
+    assert.equal(await live("site-b"), b1.version); assert.match(await text(await get(hostOf("site-b"))), /B1/);
+    // ----- 6,7) التراجع بلا مضيف، ولا يكشف staged
+    await s.close(); closed = true; flush();
+    const rb = await pointer.rollback("site-a", { to: a1.version }); assert.ok(rb.ok, "التراجع بلا مضيف"); flush(); assert.match(await text(await get(hostOf("site-a"))), /P1/); assert.equal(await srcOf("site-a"), edgeSource("site-a", a1.version));
+    assert.equal((await anonGet(sp + "index.html")).status, 400, "التراجع لم يكشف staged"); await assert.rejects(pointer.rollback("site-a", { to: SV }), (e) => e.code === "edge_not_published");
+    const fw = await pointer.rollback("site-a", { to: a2.version }); assert.ok(fw.ok); flush();
+    // ----- 9) التنظيف يحفظ المفعّل والسابق ويحذف ما عداهما بقائمة القاعدة
+    await assert.rejects(pointer.purge("site-a", a2.version), (e) => e.code === "edge_protected"); await assert.rejects(pointer.purge("site-a", a1.version), (e) => e.code === "edge_protected");
+    const pr = await pointer.purge("site-a", SV); assert.ok(pr.objects.length === 2 && pr.objects.every((k) => k.startsWith(sp)), JSON.stringify(pr.objects)); await store.delete(pr.objects); assert.equal((await store.list(sp)).length, 0);
+    assert.equal((await anonGet(`site-a/v/${a2.version}/index.html`)).status, 200); assert.equal((await anonGet(`site-a/v/${a1.version}/index.html`)).status, 200);
+    // ----- 10) sb: وأليسوم لم يتغيّرا
+    assert.equal(await fpAll(), fp0); flush(); assert.match(await text(await get(hostOf("legacy-1"))), /LEGACY-1/);
+  } finally { if (!closed) await s.close(); }
 });

@@ -11,10 +11,11 @@ const snap = async () => { const o = {}; for (const [h, p] of EXISTING) { const 
 const HTML = (t) => `<!doctype html><html><body><h1>${t}</h1></body></html>`, enc = new TextEncoder(), WEBP = readFileSync(D + "tenants/77777777-1111-4222-8333-444444444444/img/pic.webp");
 const files = (t, x = {}) => [...Object.entries({ "index.html": HTML(t), "about/index.html": HTML(t + "-about"), "css/app.css": `body{--v:"${t}"}`, "assets/app.3f9a1c2e7b.js": `console.log("${t}")`, "404.html": `<h1>${t}-404</h1>`, ...x }).map(([p, c]) => [p, enc.encode(c)]), ["img/pic.webp", new Uint8Array(WEBP)]];
 const hostOf = (s) => s + ".sabyor.com", SITES = D + "sites";
-const EDGE_STORE = fsStorage(SITES), pointer = memoryPointer({ edge: EDGE_STORE, autoBind: true, onChange: (st, v) => { if (v) { routes[hostOf(st)] = { kind: "site", state: "active", status: "active", source: edgeSource(st, v) }; flushRoutes(); } } });
+const flushPub = () => writeFileSync(D + "published.json", JSON.stringify([...pointer.versions.values()].filter((v) => v.status === "published").map((v) => v.project + "/" + v.version)));
+const EDGE_STORE = fsStorage(SITES), pointer = memoryPointer({ edge: EDGE_STORE, autoBind: true, onChange: (st, v) => { flushPub(); if (v) { routes[hostOf(st)] = { kind: "site", state: "active", status: "active", source: edgeSource(st, v) }; flushRoutes(); } } });
 const WDIR = mkdtempSync(join(tmpdir(), "edge-rehearsal-"));
 try {
-  rmSync(SITES, { recursive: true, force: true }); rmSync(SITES + ".off", { recursive: true, force: true }); flushRoutes(); console.log("… تفريغ ذاكرة البحث (22ث)"); await sleep(22000); const S0 = await snap();
+  rmSync(SITES, { recursive: true, force: true }); rmSync(SITES + ".off", { recursive: true, force: true }); flushRoutes(); writeFileSync(D + "published.json", "[]"); console.log("… تفريغ ذاكرة البحث (22ث)"); await sleep(22000); const S0 = await snap();
   // ===== مرحلة البناء والنشر (المضيف يعمل هنا فقط) =====
   const s = await boot(WDIR, { accounts: { [U.A]: { plan: "business", status: "active" } }, edge: { store: EDGE_STORE, pointer, keep: 3 } });
   const dep = (site, fs, o = {}) => s.hosting.deploy({ site, files: fs, manifest: {}, ...o });
@@ -47,6 +48,18 @@ try {
   const edgeCss = SITES + `/site-a/v/${a1.version}/css/app.css`; renameSync(edgeCss, edgeCss + ".off"); const lost = await a("/css/app.css"); ck("ملف ناقص في الحافة ← 503 مغلق بلا تسريب", lost.status === 503 && lost.h["retry-after"] === "30" && !/--v|sites|ENOENT/.test(lost.text)); ck("…وبقية الموقع والمشروع الآخر سليمان", (await a("/")).status === 200 && (await b("/css/app.css")).status === 200); renameSync(edgeCss + ".off", edgeCss); ck("…وتعافٍ فوري عند عودته", (await a("/css/app.css")).status === 200);
   renameSync(SITES, SITES + ".off"); const down = await a("/about"); ck("المخزن كلياً غير متاح ← 503 مغلق", down.status === 503 && down.h["retry-after"] === "30" && !/A-V1/.test(down.text)); ck("…والمواقع القائمة (sb: وغيرها) لا تتأثر (tenants منفصل)", S0 === (await snap())); renameSync(SITES + ".off", SITES); ck("…وتعافٍ فوري", (await a("/about")).status === 200);
   routes["site-a.sabyor.com"] = { kind: "site", state: "active", status: "active", source: "core:site-a:vzzzz-00000000" }; flushRoutes(); await sleep(22000); const miss = await a("/"); ck("مؤشر إلى إصدار غير موجود ← 503 مغلق لا محتوى قديماً", miss.status === 503 && !/A-V/.test(miss.text));
+  // المراجعة الأمنية: الحاوية خاصة؛ إصدار مُجهَّز (staged) غير منشور لا يُقرأ ولو وُجّه إليه المسار، والمسار العلني مغلق
+  const SV = "vstag01-0000abcd", spath = `site-b/v/${SV}/`, sman = { files: [{ path: "index.html", size: 21, sha256: createHash("sha256").update("<h1>STAGED-SECRET</h1>").digest("hex"), type: "text/html" }], spa: false };
+  await EDGE_STORE.put(spath + "index.html", enc.encode("<h1>STAGED-SECRET</h1>"), { contentType: "text/html" }); await EDGE_STORE.put(spath + ".deploy.json", enc.encode(JSON.stringify(sman)), { contentType: "application/json" });
+  await pointer.register("site-b", SV, { files: 1, bytes: 22, maxFile: 22, manifestSha: "a".repeat(64) }); await pointer.complete("site-b", SV); flushPub();
+  routes["site-b.sabyor.com"] = { kind: "site", state: "active", status: "active", source: edgeSource("site-b", SV) }; flushRoutes(); await sleep(22000);
+  const stg = await b("/"); ck("إصدار staged (غير منشور) موجّه إليه المسار ← 503 مغلق ولا يتسرّب محتواه", stg.status === 503 && !/STAGED-SECRET/.test(stg.text), stg.status);
+  const rl = readFileSync(D + "requests.log", "utf8"); ck("طلبات الموزّع للحاوية الخاصة كلها عبر /authenticated بمفتاح (لا /public)", !/DENY public/.test(rl) && /DENY unpublished site-b\/vstag01-0000abcd/.test(rl));
+  const direct = await new Promise((ok) => http.get({ host: "127.0.0.1", port: 8791, path: `/storage/v1/object/public/sites/${spath}index.html` }, (r) => { r.resume(); ok(r.statusCode); }).on("error", () => ok(0)));
+  ck("القراءة العلنية المباشرة للحاوية sites مرفوضة (400) حتى مع المسار الدقيق", direct === 400, direct);
+  const direct2 = await new Promise((ok) => http.get({ host: "127.0.0.1", port: 8791, path: `/storage/v1/object/authenticated/sites/${spath}index.html`, headers: { apikey: "anon" } }, (r) => { r.resume(); ok(r.statusCode); }).on("error", () => ok(0)));
+  ck("القراءة بمفتاح anon لإصدار غير منشور مرفوضة ولو عُرف المسار", direct2 === 400, direct2);
+  await pointer.set("site-b", SV, { expect: null }); await sleep(22000); const pubd = await b("/"); ck("بعد التفعيل (النشر) يُخدَم الإصدار الجديد", pubd.status === 200 && /STAGED-SECRET/.test(pubd.text), pubd.status);
   // إزالة المقبض
   delete routes["site-a.sabyor.com"]; flushRoutes(); await sleep(22000); const gone = await a("/"); ck("بعد إزالة المقبض: 404 صفحة المنصة وملفاته لا تُخدَم", gone.status === 404 && !/A-V/.test(gone.text)); ck("المواقع القائمة مطابقة حرفياً للأساس بعد الإزالة", S0 === (await snap()));
 } catch (e) { fail++; console.log("FAIL (استثناء)", e.stack || e); } finally { rmSync(WDIR, { recursive: true, force: true }); rmSync(SITES, { recursive: true, force: true }); rmSync(SITES + ".off", { recursive: true, force: true }); }

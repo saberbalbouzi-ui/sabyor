@@ -1,4 +1,4 @@
-/* نشر المخرجات إلى «الحافة» (خيار B): المضيف يبني وينشر نسخة غير قابلة للتعديل إلى مخزن كائنات علني، ويحرّك مؤشراً واحداً؛ الموزّع يخدم من المخزن بلا أي اتصال بالمضيف.
+/* نشر المخرجات إلى «الحافة» (خيار B): المضيف يبني وينشر نسخة غير قابلة للتعديل إلى حاوية **خاصة** (staging) ثم يفعّلها: التفعيل ينشرها (published) ويحرّك المؤشر بمعاملة واحدة؛ الموزّع يخدم من المخزن بلا أي اتصال بالمضيف.
    البادئة الرسمية الوحيدة: source = core:<project>:<version>  (النمط القديم core:<project> بلا إصدار = جسر الاختبار A فقط، لا يُكتب في الإنتاج. لا بادئة ed: في أي مكان).
    التخطيط:  <site>/v/<version>/.deploy.json (البيان، يُكتب آخراً) + <site>/v/<version>/<path> (الملفات).
    الذرّية: لا يتحرك المؤشر إلا بعد: تسجيل الإصدار ← رفع كل الملف مع قراءة راجعة ← البيان آخراً ← complete (يتحقق من المخزن نفسه) ← set بشرط expect. أي فشل قبل set يترك الموقع على الإصدار السابق. التراجع = مؤشر فقط (لا مضيف). */
@@ -14,7 +14,7 @@ const okSite = (s) => { if (!SITE_RE.test(String(s))) throw new CoreError("bad_s
 const okVer = (v) => { if (!VERSION_RE.test(String(v))) throw new CoreError("bad_version", "معرّف إصدار غير صالح"); return v; };
 export const edgeSource = (site, version) => `core:${okSite(site)}:${okVer(version)}`;
 /** أخطاء الحافة التي لا تُعاد محاولتها (المحاولة نفسها ستفشل). غيرها عابر: يُعاد النشر تلقائياً. */
-export const EDGE_PERMANENT = new Set(["edge_file_too_large", "edge_quota_exceeded", "edge_unbound", "edge_version_conflict", "source_corrupt", "version_missing", "edge_site_inactive", "bad_site", "bad_version"]);
+export const EDGE_PERMANENT = new Set(["edge_file_too_large", "edge_quota_exceeded", "edge_unbound", "edge_version_conflict", "source_corrupt", "version_missing", "edge_site_inactive", "edge_object_not_staging", "edge_object_path_invalid", "edge_object_exceeds_declared", "edge_object_move_forbidden", "edge_object_delete_forbidden", "bad_site", "bad_version"]);
 
 /** يحوّل رسالة خطأ قاعدة البيانات «edge:<name>: …» إلى CoreError. */
 export function edgeErrorFrom(message, extra = {}) {
@@ -27,6 +27,7 @@ export function memoryPointer({ edge, autoBind = false, onChange = null, limits 
   const bound = new Map(), versions = new Map(), live = new Map(), log = []; let chain = Promise.resolve();
   const vk = (p, v) => p + "|" + v, E = (n, msg) => new CoreError(n.startsWith("pointer_") ? n : "edge_" + n, msg || n);
   const lock = (fn) => { const r = chain.then(fn, fn); chain = r.then(() => {}, () => {}); return r; };            // تسلسل كالقفل الاستشاري
+  const isBound = (project) => bound.has(project) || (autoBind ? (bound.set(project, { legacy: null }), true) : false);
   const rec = (action, project, from, to, ok, detail = {}) => log.push({ at: now(), action, project, from, to, ok, ...detail });   // مثل SQL: العمليات الفاشلة لا تُسجَّل (تتراجع معاملتها)
   const effective = () => Math.floor(limits.quotaBytes * (1 - limits.quotaReserve));
   async function verifyObjects(project, version) {
@@ -39,27 +40,29 @@ export function memoryPointer({ edge, autoBind = false, onChange = null, limits 
   const api = {
     kind: "memory", log, bound, versions, live,
     async bind(project, { legacySource = null } = {}) { return lock(async () => { okSite(project); if (!bound.has(project)) { bound.set(project, { legacy: legacySource }); rec("bind", project, null, null, true); } return { ok: true }; }); },
-    async unbind(project) { return lock(async () => { const b = bound.get(project); if (!b) throw E("unbound", "غير مربوط"); const cur = live.get(project); live.delete(project); bound.delete(project); rec("unbind", project, cur?.version ?? null, null, true, { restored: b.legacy }); onChange?.(project, null, b.legacy); return { ok: true, restored: b.legacy }; }); },
+    async unbind(project) { return lock(async () => { const b = bound.get(project); if (!b) throw E("unbound", "غير مربوط"); const cur = live.get(project); live.delete(project); for (const v of versions.values()) if (v.project === project && v.status === "published") v.status = "staged"; bound.delete(project); rec("unbind", project, cur?.version ?? null, null, true, { restored: b.legacy }); onChange?.(project, null, b.legacy); return { ok: true, restored: b.legacy }; }); },
     async get(project) { okSite(project); const l = live.get(project); return l ? { version: l.version, previous: l.prev ?? null, seq: l.seq } : null; },
     async register(project, version, { files, bytes, maxFile, manifestSha }) {
       return lock(async () => {
-        okSite(project); okVer(version); if (maxFile > limits.maxFileBytes) throw E("file_too_large", "ملف يتجاوز الحد");
+        okSite(project); okVer(version); if (maxFile > limits.maxFileBytes) throw E("file_too_large", "ملف يتجاوز الحد"); if (!isBound(project)) throw E("unbound", "المشروع غير مربوط بموقع");
         const cur = versions.get(vk(project, version));
-        if (cur && cur.status === "complete") { if (cur.manifestSha !== manifestSha) throw E("version_conflict", "الإصدار موجود بمحتوى مختلف"); return { status: "complete", already: true }; }
+        if (cur && (cur.status === "staged" || cur.status === "published")) { if (cur.manifestSha !== manifestSha) throw E("version_conflict", "الإصدار موجود بمحتوى مختلف"); return { status: cur.status, already: true }; }
         let used = 0; for (const [k, v] of versions) if (k !== vk(project, version) && v.status !== "purged") used += v.bytes;
         if (used + bytes > effective()) throw E("quota_exceeded", "حصة التخزين لا تكفي");
-        versions.set(vk(project, version), { project, version, status: "publishing", files, bytes, maxFile, manifestSha }); rec("register", project, null, version, true); return { status: "publishing", already: false };
+        versions.set(vk(project, version), { project, version, status: "staging", files, bytes, maxFile, manifestSha }); rec("register", project, null, version, true); return { status: "staging", already: false };
       });
     },
-    async complete(project, version) { return lock(async () => { const v = versions.get(vk(project, version)); if (!v) throw E("not_complete", "إصدار غير مسجّل"); if (v.status === "purged") throw E("not_complete", "إصدار مُنظَّف"); await verifyObjects(project, version); v.status = "complete"; rec("complete", project, null, version, true); return { ok: true }; }); },
+    async complete(project, version) { return lock(async () => { const v = versions.get(vk(project, version)); if (!v) throw E("not_complete", "إصدار غير مسجّل"); if (v.status === "purged") throw E("not_complete", "إصدار مُنظَّف"); await verifyObjects(project, version); if (v.status === "staging") { v.status = "staged"; rec("complete", project, null, version, true); } return { ok: true }; }); },
     async set(project, version, { expect = null, actor = "host", action = "set" } = {}) {
       return lock(async () => {
-        okSite(project); okVer(version); const b = bound.get(project) || (autoBind ? (bound.set(project, { legacy: null }), bound.get(project)) : null); if (!b) throw E("unbound", "الموقع غير مربوط بمشروع");
+        okSite(project); okVer(version); if (!isBound(project)) throw E("unbound", "الموقع غير مربوط بمشروع");
         const cur = live.get(project), v = versions.get(vk(project, version));
-        if (!v || v.status !== "complete") throw E("not_complete", "الإصدار غير مكتمل");
+        if (!v || (v.status !== "staged" && v.status !== "published")) throw E("not_complete", "الإصدار غير مكتمل");
+        if (action === "rollback" && v.status !== "published") throw E("not_published", "التراجع لا يكون إلا إلى إصدار نُشر سابقاً");
         await verifyObjects(project, version);
         if (expect !== null && (cur?.version ?? "") !== expect) throw E("pointer_conflict", "المؤشر تغيّر منذ قراءته");
         if (cur && cur.version === version) { onChange?.(project, version, null); return { ok: true, version, previous: cur.prev ?? null, seq: cur.seq, unchanged: true }; }
+        v.status = "published";                                                                             // النشر والمؤشر بخطوة واحدة (الدالة متسلسلة بالقفل)
         const n = { version, prev: cur?.version ?? null, seq: (cur?.seq ?? 0) + 1 }; live.set(project, n); rec(action, project, cur?.version ?? null, version, true, { actor }); onChange?.(project, version, null);
         return { ok: true, version, previous: n.prev, seq: n.seq };
       });
@@ -68,7 +71,7 @@ export function memoryPointer({ edge, autoBind = false, onChange = null, limits 
       okSite(project); const cur = live.get(project); const target = to ?? cur?.prev; if (!cur) throw E("unbound", "لا إصدار مفعّل"); if (!target) throw E("no_previous", "لا إصدار سابق للتراجع إليه");
       return api.set(project, target, { actor, action: "rollback" });
     },
-    async purge(project, version) { return lock(async () => { const cur = live.get(project), v = versions.get(vk(project, version)); if (!v) return { ok: true, unchanged: true }; if (cur && (cur.version === version || cur.prev === version)) throw E("protected", "إصدار مفعّل أو سابق مباشر"); v.status = "purged"; rec("purge", project, null, version, true); return { ok: true }; }); },
+    async purge(project, version) { return lock(async () => { const cur = live.get(project), v = versions.get(vk(project, version)); if (!v) return { ok: true, unchanged: true, objects: [] }; if (cur && (cur.version === version || cur.prev === version)) throw E("protected", "إصدار مفعّل أو سابق مباشر"); const was = v.status; if (was !== "purged") { v.status = "purged"; rec("purge", project, null, version, true); } return { ok: true, unchanged: was === "purged", objects: await edge.list(`${project}/v/${version}/`) }; }); },
     async usage() { let bytes = 0, n = 0; for (const v of versions.values()) if (v.status !== "purged") { bytes += v.bytes; n++; } return { bytes, versions: n, quota: effective() }; },
   };
   return api;
@@ -116,7 +119,7 @@ export function createEdgePublisher({ storage, edge, pointer, keep = 5, concurre
     let reg; try { reg = await pointer.register(site, version, meta); }
     catch (e) { if (e.code !== "edge_quota_exceeded") throw e; const cur = await pointer.get(site); await prune(site, cur?.version ?? null, cur?.previous ?? null, 0); reg = await pointer.register(site, version, meta); }
     // 3) الرفع مع قراءة راجعة (يتخطى ما اكتمل)، ثم البيان آخراً، ثم التحقق من الاكتمال في المخزن نفسه
-    const already = reg.status === "complete" && await complete(site, version); let uploaded = 0;
+    const already = (reg.status === "staged" || reg.status === "published") && await complete(site, version); let uploaded = 0;
     if (!already) {
       await pool(m.files, async (f) => {
         const g = await storage.get(`${site}/.v/${version}/${f.path}`); if (!g || sha(g.bytes) !== f.sha256) throw new CoreError("source_corrupt", "ملف المصدر تالف أو ناقص قبل النشر", { path: f.path });
@@ -125,7 +128,7 @@ export function createEdgePublisher({ storage, edge, pointer, keep = 5, concurre
       });
       await edge.put(`${site}/v/${version}/.deploy.json`, enc.encode(JSON.stringify(m)), { contentType: "application/json" });   // البيان آخراً
       await pointer.complete(site, version);
-    } else if (reg.status !== "complete") await pointer.complete(site, version);
+    } else if (reg.status === "staging") await pointer.complete(site, version);
     // 4) التبديل الذرّي الوحيد بشرط expect: لا نكتب فوق نشر متزامن آخر
     const prev = await pointer.get(site), r = await pointer.set(site, version, { expect: prev?.version ?? "", actor });
     await prune(site, version, prev?.version ?? null, keep).catch(() => { /* التنظيف لا يُفشل النشر */ });
@@ -139,7 +142,7 @@ export function createEdgePublisher({ storage, edge, pointer, keep = 5, concurre
   async function versions(site) { okSite(site); const all = await edge.list(`${site}/v/`); return [...new Set(all.map((k) => k.split("/")[2]))].filter((v) => VERSION_RE.test(v)).sort(); }
   async function prune(site, liveV, prevV, keepN = keep) {
     const vs = await versions(site), drop = vs.filter((v) => v !== liveV && v !== prevV).slice(0, Math.max(0, vs.length - keepN)), done = [];
-    for (const v of drop) { await pointer.purge(site, v); await edge.delete(await edge.list(`${site}/v/${v}/`)); done.push(v); }   // الأولى: علامة purged في السجل، ثم حذف الكائنات
+    for (const v of drop) { const r = await pointer.purge(site, v); await edge.delete((r && r.objects) || []); done.push(v); }   // القاعدة تعلّم purged (فيتوقف القراءة) وتعيد ما يُحذف؛ نحذف تلك الأسماء فقط
     return done;
   }
   return { publish, activate, rollback, versions, prune, complete };

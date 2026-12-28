@@ -14,16 +14,19 @@ import { edgeSource, VERSION_RE, memoryPointer } from "../src/edge.mjs";
 const SB = "https://sb.test", enc = new TextEncoder(), dec = new TextDecoder(), TA = mintToken(U.A), dirs = [];
 after(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
 const real = globalThis.fetch, realNow = Date.now; let offset = 0; Date.now = () => realNow() + offset; after(() => { globalThis.fetch = real; Date.now = realNow; });
-let routes = {}, edgeStore = null, F = {}, fetchLog = [];
+let routes = {}, edgeStore = null, F = {}, fetchLog = [], curPointer = null;
 globalThis.fetch = async (u, o = {}) => {
   const url = String(u); fetchLog.push(url);
   if (url.startsWith(SB + "/rest/v1/rpc/tenancy_route")) return new Response(JSON.stringify(routes[JSON.parse(o.body).p_host] ?? { kind: "unknown" }), { status: 200, headers: { "content-type": "application/json" } });
-  const m = /^https:\/\/sb\.test\/storage\/v1\/object\/public\/sites\/(.+)$/.exec(url);
+  if (/^https:\/\/sb\.test\/storage\/v1\/object\/public\/sites\//.test(url)) { F.publicHit = (F.publicHit || 0) + 1; return new Response("{}", { status: 400 }); }          // الحاوية خاصة: أي طلب علني مرفوض
+  const m = /^https:\/\/sb\.test\/storage\/v1\/object\/authenticated\/sites\/(.+)$/.exec(url);
+  if (m) { const hd = new Headers(o.headers || {}); if (!hd.get("apikey") || /service/i.test(hd.get("apikey") + hd.get("authorization"))) return new Response("no key", { status: 401 });
+    const k0 = decodeURIComponent(m[1]).split("/"); const vv = curPointer?.versions.get(k0[0] + "|" + k0[2]); if (!vv || vv.status !== "published") { F.deniedUnpublished = (F.deniedUnpublished || 0) + 1; return new Response("{}", { status: 400 }); } }       // يحاكي سياسة RLS: published فقط
   if (m) { const key = decodeURIComponent(m[1]); if (F.edgeDown) return new Response("boom", { status: 500 }); if (F.manifest500 && key.endsWith("/.deploy.json")) return new Response("{}", { status: 500 }); if (F.badManifest && key.endsWith("/.deploy.json")) return new Response("{not json", { status: 200 });
     const g = await edgeStore.get(key); return g ? new Response(g.bytes, { status: 200, headers: { "content-type": "text/plain", "set-cookie": "leak=1" } }) : new Response("{}", { status: 400 }); }
   throw new Error("fetch غير متوقع (الموزّع يجب ألا يصل أي شيء آخر): " + url);
 };
-const env = (x = {}) => ({ SUPABASE_URL: SB, SUPABASE_KEY: "k", PLATFORM_DOMAIN: "sabyor.com", ...x });
+const env = (x = {}) => ({ SUPABASE_URL: SB, SUPABASE_KEY: "sb_publishable_anonkey", PLATFORM_DOMAIN: "sabyor.com", ...x });
 const get = (host, path = "/", { method = "GET", headers = {}, e = env() } = {}) => worker.fetch(new Request(`https://${host}${path}`, { method, headers }), e);
 const flush = () => { offset += 30000; };
 const hostOf = (s) => s + ".sabyor.com";
@@ -32,6 +35,7 @@ function stores() {
   edgeStore = { ...mem, async put(k, b, o) { if (F.putFailAfter != null && puts >= F.putFailAfter) throw new Error("edge_put_down(محاكاة)"); if (F.putAll) throw new Error("edge_put_down(محاكاة)"); puts++; return mem.put(k, F.corruptOnWrite && !k.endsWith(".deploy.json") ? new Uint8Array([...b].map((x) => x ^ 1)) : b, o); }, resetPuts() { puts = 0; } };
   routes = {};
   const base = memoryPointer({ edge: edgeStore, autoBind: true, onChange: (st, v) => { if (v) routes[hostOf(st)] = { kind: "site", state: "active", status: "active", source: edgeSource(st, v) }; } });
+  curPointer = base;
   const pointer = { ...base, async set(...a) { if (F.pointerDown) throw new Error("pointer_down(محاكاة)"); return base.set(...a); } };
   return { pointer };
 }
@@ -173,7 +177,7 @@ test("EB8) التعايش: sb: وcore: والحافة بجانب بعضها؛ ت
     routes["legacy.sabyor.com"] = { kind: "site", state: "active", status: "active", source: "sb:" + T }; routes["corex.sabyor.com"] = { kind: "site", state: "active", status: "active", source: "core:site-a" }; flush();
     fetchLog = []; const e = await get(hostOf("site-a")); assert.equal(e.status, 200); assert.ok(fetchLog.every((u) => !u.includes("/tenants/")), "الحافة لا تلمس tenants");
     const c = await get("corex.sabyor.com"); assert.equal(c.status, 503, "core: بلا إعداد ⇒ 503 مغلق (مستقل عن الحافة)");
-    routes[hostOf("site-a")] = { kind: "site", state: "active", status: "active", source: "sb:" + T }; flush(); fetchLog = []; await get(hostOf("site-a")); assert.ok(fetchLog.some((u) => u.includes("/storage/v1/object/public/tenants/" + T)) || true); assert.ok(!fetchLog.some((u) => u.includes("/public/sites/")), "بعد التحويل إلى sb: لا قراءة من الحافة");
+    routes[hostOf("site-a")] = { kind: "site", state: "active", status: "active", source: "sb:" + T }; flush(); fetchLog = []; await get(hostOf("site-a")); assert.ok(fetchLog.some((u) => u.includes("/storage/v1/object/public/tenants/" + T)) || true); assert.ok(!fetchLog.some((u) => /\/object\/(public|authenticated)\/sites\//.test(u)), "بعد التحويل إلى sb: لا قراءة من الحافة");
     routes[hostOf("site-a")] = { kind: "site", state: "active", status: "active", source: edgeSource("site-a", a.version) }; flush(); assert.match(await (await get(hostOf("site-a"))).text(), /CO/, "العودة إلى الحافة بمؤشر فقط");
   } finally { await s.close(); }
 });
@@ -224,7 +228,39 @@ test("EB11) البادئة الرسمية الوحيدة core: — شكلان ل
     assert.ok(!edgeOf({ status: "active", source: "core:site-a" }) && coreIdOf({ status: "active", source: "core:site-a" }) === "site-a", "الشكل القديم = جسر A فقط");
     assert.ok(!coreIdOf({ status: "active", source: `core:site-a:${a.version}` }), "شكل الحافة لا يُعامل كجسر A (ولا يصل البوّابة)");
     for (const src of [`ed:site-a:${a.version}`, `core:site-a:${a.version}:x`, `core:site-a::${a.version}`, `core::${a.version}`, `CORE:site-a:${a.version}`, `core:site-a:${a.version} `, ` core:site-a:${a.version}`, "sb:" + "1".repeat(8) + "-1111-4222-8333-444444444444"]) {
-      routes[hostOf("site-z")] = { kind: "site", state: "active", status: "active", source: src }; flush(); fetchLog = []; const r = await get(hostOf("site-z")); assert.ok(!fetchLog.some((u) => u.includes("/public/sites/")), "لا لمس للحافة: " + JSON.stringify(src)); assert.ok(r.status === 404 || r.status === 503 || r.status === 200 && !/PX/.test(await r.text()), JSON.stringify(src)); }
+      routes[hostOf("site-z")] = { kind: "site", state: "active", status: "active", source: src }; flush(); fetchLog = []; const r = await get(hostOf("site-z")); assert.ok(!fetchLog.some((u) => /\/object\/(public|authenticated)\/sites\//.test(u)), "لا لمس للحافة: " + JSON.stringify(src)); assert.ok(r.status === 404 || r.status === 503 || r.status === 200 && !/PX/.test(await r.text()), JSON.stringify(src)); }
     routes[hostOf("site-z")] = { kind: "site", state: "active", status: "active", source: "core:site-a" }; flush(); const bare = await get(hostOf("site-z")); assert.equal(bare.status, 503, "جسر A بلا إعداد بوّابة ⇒ 503 مغلق (لا يصل الحافة)");
+  } finally { await s.close(); }
+});
+
+test("EB12) المراجعة الأمنية (JS): الحاوية خاصة؛ الموزّع لا يطلب /public ولا يخدم إلا published؛ staged لا يُقرأ؛ التراجع لا يكشف غير المنشور؛ purge تعيد قائمة القاعدة وحدها", { timeout: 60000 }, async () => {
+  const { s, pointer } = await world(); try {
+    const a1 = await dep(s, "site-a", files("S1")); assert.ok(a1.ok && a1.edge?.ok, JSON.stringify(a1)); flush();
+    const r1 = await get(hostOf("site-a")); assert.equal(r1.status, 200); assert.ok(!F.publicHit, "لا طلب علني للحاوية أبداً");
+    assert.ok(fetchLog.some((u) => /\/object\/authenticated\/sites\/site-a\/v\//.test(u)), "القراءة عبر /authenticated");
+    // إصدار مُجهَّز staged غير منشور: لا يظهر ولو وُجّه إليه المصدر، ولا يقبله التراجع
+    const base = memoryPointer.length; void base;
+    const man = { files: [{ path: "index.html", size: 6, sha256: createHash("sha256").update("SECRET").digest("hex"), type: "text/html" }], spa: false }, SV = "vstage1-0000abcd", pf = `site-a/v/${SV}/`;
+    await edgeStore.put(pf + "index.html", enc.encode("SECRET"), { contentType: "text/html" }); await edgeStore.put(pf + ".deploy.json", enc.encode(JSON.stringify(man)), { contentType: "application/json" });
+    await pointer.register("site-a", SV, { files: 1, bytes: 6, maxFile: 6, manifestSha: "b".repeat(64) }); await pointer.complete("site-a", SV);
+    assert.equal(pointer.versions.get("site-a|" + SV).status, "staged");
+    routes[hostOf("site-z")] = { kind: "site", state: "active", status: "active", source: edgeSource("site-a", SV) }; flush(); F.deniedUnpublished = 0;
+    const z = await get(hostOf("site-z")); assert.equal(z.status, 503); assert.ok(!/SECRET/.test(Buffer.from(await z.arrayBuffer()).toString()) && F.deniedUnpublished > 0, "المخزن/السياسة رفضت غير المنشور والموزّع أغلق");
+    await assert.rejects(pointer.rollback("site-a", { to: SV }), (e) => e.code === "edge_not_published", "التراجع لا يكشف staged");
+    assert.equal(pointer.versions.get("site-a|" + SV).status, "staged");
+    // التفعيل ينشر ذرّياً
+    const r = await pointer.set("site-a", SV, { expect: null }); assert.ok(r.ok); assert.equal(pointer.versions.get("site-a|" + SV).status, "published"); flush();
+    const z2 = await get(hostOf("site-z")); assert.equal(z2.status, 200); assert.match(Buffer.from(await z2.arrayBuffer()).toString(), /SECRET/);
+    // purge تعيد أسماء كائنات الإصدار وحده (من «القاعدة»)، ولا تمسّ المفعّل ولا السابق
+    await assert.rejects(pointer.purge("site-a", SV), (e) => e.code === "edge_protected"); await assert.rejects(pointer.purge("site-a", a1.version), (e) => e.code === "edge_protected");
+    const a2 = await dep(s, "site-a", files("S2")); assert.ok(a2.ok && a2.edge?.ok); flush();                                // الآن S1 لم يعد سابقاً مباشراً (السابق = SV)
+    const pr = await pointer.purge("site-a", a1.version); assert.ok(pr.ok && pr.objects.length > 3 && pr.objects.every((k) => k.startsWith(`site-a/v/${a1.version}/`)), JSON.stringify(pr.objects.slice(0, 2)));
+    assert.equal(pointer.versions.get("site-a|" + a1.version).status, "purged"); await edgeStore.delete(pr.objects); assert.equal((await edgeStore.list(`site-a/v/${a1.version}/`)).length, 0);
+    assert.ok((await edgeStore.list(`site-a/v/${a2.version}/`)).length > 3, "إصدار آخر سليم لم يُمسّ");
+    await assert.rejects(pointer.rollback("site-a", { to: a1.version }), (e) => e.code === "edge_not_complete", "لا رجوع إلى مُنظَّف");
+    // فك الربط ينهي النشر: كل ما كان published يصبح staged
+    await pointer.unbind("site-a"); assert.ok([...pointer.versions.values()].filter((v) => v.project === "site-a").every((v) => v.status !== "published"));
+    // تسجيل لمشروع غير مربوط مرفوض (فشل مغلق) عندما لا يكون autoBind
+    const strict = memoryPointer({ edge: edgeStore }); await assert.rejects(strict.register("site-q", "vaaaa1-00000000", { files: 1, bytes: 1, maxFile: 1, manifestSha: "c".repeat(64) }), (e) => e.code === "edge_unbound");
   } finally { await s.close(); }
 });

@@ -17,6 +17,7 @@ const okKey = (k) => typeof k === "string" && k.length > 0 && k.length < 600 && 
 
 export async function startShim({ pg, dir, serviceKey = "svc-key-test", anonKey = "anon-key-test", port = 0 }) {
   mkdirSync(dir, { recursive: true });
+  const preSql = `create unique index if not exists bucketid_objname on storage.objects (bucket_id, name); grant select on storage.objects to anon;`;     // كما في Supabase الحقيقي
   const faults = { rpcDown: false, storageDown: false, failPut: null, failRpc: null, failGet: null }, log = { storage: [], rpc: [] }, ctype = new Map();
   const psql = (text, { role = null, vars = {} } = {}) => new Promise((resolve) => {
     const args = ["-h", pg.host, "-p", String(pg.port), "-U", "postgres", "-d", pg.db || "t", "-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", ...Object.entries(vars).flatMap(([k, v]) => ["-v", `${k}=${v}`])];
@@ -58,6 +59,14 @@ export async function startShim({ pg, dir, serviceKey = "svc-key-test", anonKey 
       if (faults.failGet?.(bucket, key)) return send(res, 500, { message: "get failed (محاكاة)" });
       return send(res, 200, readFileSync(f), { "content-type": ctype.get(bucket + "/" + key) || "application/octet-stream", "cache-control": "public, max-age=3600", "set-cookie": "sb=leak" });
     }
+    if (parts[0] === "authenticated" && role === "anon") {                               // قراءة anon: تُقيَّم بسياسة RLS الحقيقية على storage.objects (لا تطبيق منطق في المحاكي)
+      const [, bucket, ...k] = parts, key = k.join("/"); if (!okKey(key)) return send(res, 400, { statusCode: "404", message: "Object not found" });
+      const r = await psql(`select count(*) from storage.objects where bucket_id = :'bk' and name = :'nm'`, { role: "anon", vars: { bk: bucket, nm: key } });
+      if (r.code !== 0 || r.out !== "1") return send(res, 400, { statusCode: "404", error: "not_found", message: "Object not found" });
+      const f = join(dir, bucket, key); if (!existsSync(f)) return send(res, 400, { statusCode: "404", message: "Object not found" });
+      if (faults.failGet?.(bucket, key)) return send(res, 500, { message: "get failed (محاكاة)" });
+      return send(res, 200, readFileSync(f), { "content-type": ctype.get(bucket + "/" + key) || "application/octet-stream", "cache-control": "public, max-age=3600", "set-cookie": "sb=leak" });
+    }
     if (role !== "service_role") return send(res, 403, { statusCode: "403", error: "Unauthorized", message: "new row violates row-level security policy" });
     if (parts[0] === "authenticated") { const [, bucket, ...k] = parts, key = k.join("/"); const f = join(dir, bucket, key); if (!okKey(key) || !existsSync(f)) return send(res, 400, { statusCode: "404", message: "Object not found" }); return send(res, 200, readFileSync(f), { "content-type": ctype.get(bucket + "/" + key) || "application/octet-stream" }); }
     if (parts[0] === "list") {
@@ -67,22 +76,24 @@ export async function startShim({ pg, dir, serviceKey = "svc-key-test", anonKey 
       return send(res, 200, rows.slice(b.offset || 0, (b.offset || 0) + (b.limit || 100)));
     }
     if (req.method === "DELETE") {
-      const bucket = parts[0], b = JSON.parse((await bodyOf(req)).toString() || "{}"), names = (b.prefixes || []).filter(okKey); for (const n of names) { const f = join(dir, bucket, n); if (existsSync(f)) rmSync(f); ctype.delete(bucket + "/" + n); }
-      if (names.length) await psql(`delete from storage.objects where bucket_id = :'bk' and name = any (string_to_array(:'nm', E'\\x01'))`, { vars: { bk: bucket, nm: names.join("\x01") } });
+      const bucket = parts[0], b = JSON.parse((await bodyOf(req)).toString() || "{}"), names = (b.prefixes || []).filter(okKey);
+      if (names.length) { const r = await psql(`delete from storage.objects where bucket_id = :'bk' and name = any (string_to_array(:'nm', E'\\x01'))`, { vars: { bk: bucket, nm: names.join("\x01") } }); if (r.code !== 0) return send(res, 400, { statusCode: "400", error: "Database error", message: (/ERROR:\s+(.*)/.exec(r.err) || [, r.err])[1] }); }   // مشغّل القاعدة يقرّر؛ لا حذف للملفات إن رفض
+      for (const n of names) { const f = join(dir, bucket, n); if (existsSync(f)) rmSync(f); ctype.delete(bucket + "/" + n); }
       return send(res, 200, names.map((name) => ({ name })));
     }
     if (req.method === "POST") {                                                         // رفع
       const [bucket, ...k] = parts, key = k.join("/"), bi = await bucketInfo(bucket); if (!bi) return send(res, 404, { statusCode: "404", error: "Bucket not found" }); if (!okKey(key)) return send(res, 400, { message: "bad key" });
       const body = await bodyOf(req); if (faults.failPut?.(bucket, key, body)) return send(res, 500, { message: "put failed (محاكاة)" });
       if (bi.limit != null && body.length > bi.limit) return send(res, 413, { statusCode: "413", error: "Payload too large", message: "The object exceeded the maximum allowed size" });
+      const r = await psql(`insert into storage.objects (bucket_id, name, metadata) values (:'bk', :'nm', jsonb_build_object('size', (:'sz')::bigint, 'mimetype', :'ct', 'eTag', md5(:'nm' || clock_timestamp()::text))) on conflict (bucket_id, name) do update set metadata = excluded.metadata;`, { vars: { bk: bucket, nm: key, sz: String(body.length), ct: req.headers["content-type"] || "" } });
+      if (r.code !== 0) return send(res, 400, { statusCode: "403", error: "Unauthorized", message: (/ERROR:\s+(.*)/.exec(r.err) || [, r.err])[1] });   // رفضه مشغّل القاعدة: لا يُكتب ملف
       const f = join(dir, bucket, key); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, body); ctype.set(bucket + "/" + key, req.headers["content-type"] || "application/octet-stream");
-      const r = await psql(`delete from storage.objects where bucket_id = :'bk' and name = :'nm'; insert into storage.objects (bucket_id, name, metadata) values (:'bk', :'nm', jsonb_build_object('size', (:'sz')::bigint, 'mimetype', :'ct'));`, { vars: { bk: bucket, nm: key, sz: String(body.length), ct: req.headers["content-type"] || "" } });
-      if (r.code !== 0) return send(res, 500, { message: r.err });
       return send(res, 200, { Key: bucket + "/" + key });
     }
     return send(res, 405, { message: "method" });
   }
   const server = http.createServer(async (req, res) => { try { const url = new URL(req.url, "http://x"); const m = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(url.pathname); if (m && req.method === "POST") return await rpc(req, res, m[1]); if (url.pathname === "/rest/v1/saas_sites") return await sitesRest(req, res, url); if (url.pathname.startsWith("/storage/v1/object")) return await storage(req, res, url); send(res, 404, { message: "not found" }); } catch (e) { try { send(res, 500, { message: String(e.message || e) }); } catch (_) { /* */ } } });
+  const pre = await psql(preSql); if (pre.code !== 0) throw new Error("shim preSql: " + pre.err);
   await new Promise((r) => server.listen(port, "127.0.0.1", r));
   return { url: `http://127.0.0.1:${server.address().port}`, serviceKey, anonKey, faults, log, psql, dir, close: () => new Promise((r) => { server.closeAllConnections?.(); server.close(() => r()); }) };
 }

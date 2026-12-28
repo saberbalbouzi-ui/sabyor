@@ -36,10 +36,11 @@ grep -q "vccc02" "$D/c1.out" && grep -q "pointer_conflict" "$D/c2.out" && [ "$($
 ( $P -c "select public.core_set_live('proj-cc','vccc03-00000003')" > "$D/c3.out" 2>&1 ) & ( $P -c "select public.core_rollback_live('proj-cc','vccc01-00000001')" > "$D/c4.out" 2>&1 ) & wait
 V=$($P -c "select public.core_get_live('proj-cc')->>'version'"); SRC=$($P -c "select source from public.saas_sites where sub='edge-d'")
 [ "$SRC" = "core:proj-cc:$V" ] && echo "RESULT|concurrency|set وrollback متزامنان بلا شرط: النتيجة متّسقة (المؤشر=source=$V)|PASS" || { echo "RESULT|concurrency|set وrollback متزامنان|FAIL ($V/$SRC)"; rc=1; }
+$P -c "select public.core_edge_bind('proj-q1','e0000000-0000-4000-8000-0000000000f1'), public.core_edge_bind('proj-q2','e0000000-0000-4000-8000-0000000000f2')" >/dev/null
 echo "== تزامن: حصة التخزين (حجزان معاً لا يتجاوزان الحصة)"
-$P -c "update platform_core.edge_config set quota_bytes = 1000, quota_reserve = 0" >/dev/null; $P -c "select public.core_edge_purge('proj-cc','vccc03-00000003')" >/dev/null 2>&1; $P -c "update platform_core.edge_versions set status = 'purged' where status <> 'purged'" >/dev/null
+$P -c "update platform_core.edge_config set quota_bytes = 1000, quota_reserve = 0" >/dev/null; $P -c "select public.core_edge_purge('proj-cc','vccc03-00000003')" >/dev/null 2>&1; $P -c "alter table platform_core.edge_versions disable trigger edge_versions_guard; update platform_core.edge_versions set status = 'purged' where status <> 'purged'; alter table platform_core.edge_versions enable trigger edge_versions_guard" >/dev/null
 ( $P -c "select public.core_edge_register('proj-q1','vqq001-00000001',1,600,600,repeat('a',64))" > "$D/q1.out" 2>&1 ) & ( $P -c "select public.core_edge_register('proj-q2','vqq002-00000002',1,600,600,repeat('b',64))" > "$D/q2.out" 2>&1 ) & wait
-OK=$(grep -l "publishing" "$D/q1.out" "$D/q2.out" | wc -l); EX=$(grep -l "quota_exceeded" "$D/q1.out" "$D/q2.out" | wc -l)
+OK=$(grep -l "staging" "$D/q1.out" "$D/q2.out" | wc -l); EX=$(grep -l "quota_exceeded" "$D/q1.out" "$D/q2.out" | wc -l)
 [ "$OK" = 1 ] && [ "$EX" = 1 ] && echo "RESULT|concurrency|حجزان متزامنان 600+600 على حصة 1000: واحد ينجح والآخر quota_exceeded|PASS" || { echo "RESULT|concurrency|حصة متزامنة|FAIL (ok=$OK ex=$EX)"; cat "$D/q1.out" "$D/q2.out"; rc=1; }
 $P -c "update platform_core.edge_config set quota_bytes = 1073741824, quota_reserve = 0.25" >/dev/null
 echo "== أقفال: كل دالة تنتظر قفلها (جلسة أخرى تحمل القفل 2.5ث؛ بلا قفل لا يُنتظَر شيء)"

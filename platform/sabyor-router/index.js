@@ -118,6 +118,8 @@ export function edgePath(raw) {
   if (p.includes("\0") || p.includes("\\") || /[\u0000-\u001f]/.test(p) || !p.startsWith("/")) return null;
   const out = []; for (const s of p.split("/").slice(1)) { if (s === "..") return null; if (s !== ".") out.push(s); } return "/" + out.join("/");
 }
+// الحاوية sites خاصة: القراءة بمفتاح anon فقط (لا مفتاح خدمة هنا أبداً)؛ سياسة RLS في القاعدة تسمح فقط بإصدارات published. JWT قديم يحتاج Authorization؛ المفتاح الجديد (sb_publishable_…) يكفيه apikey.
+const edgeHeaders = env => { const k = String(env.SUPABASE_KEY || ""); return /^eyJ/.test(k) ? { apikey: k, authorization: "Bearer " + k } : { apikey: k }; };
 const edgeHashed = p => /[.-][A-Za-z0-9_-]{8,}\.(js|css|mjs|woff2?|png|jpe?g|webp|avif|svg|map)$/.test(p) || (/\/assets\//.test(p) && /\.(js|css|woff2?)$/.test(p));
 async function serveEdge(req, e, url, env, lang, official) {
   const hdr = { "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "strict-transport-security": "max-age=31536000" };
@@ -125,10 +127,11 @@ async function serveEdge(req, e, url, env, lang, official) {
   const fail = () => page(lang, "err", 503, official, { "retry-after": "30" });
   const path = edgePath(url.pathname); if (path === null) return new Response("bad path", { status: 400, headers: { ...hdr, "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
   const rel = path.slice(1); if (rel.split("/").some(s => s.startsWith(".")) && !rel.startsWith(".well-known/")) return page(lang, "nf", 404, official);
-  const base = `${env.SUPABASE_URL}/storage/v1/object/public/${env.EDGE_BUCKET || "sites"}/${e.project}/v/${e.version}/`, enc = k => k.split("/").map(encodeURIComponent).join("/");
+  const base = `${env.SUPABASE_URL}/storage/v1/object/authenticated/sites/${e.project}/v/${e.version}/`, enc = k => k.split("/").map(encodeURIComponent).join("/");
+  const H = edgeHeaders(env);
   const mkey = e.project + ":" + e.version; let m = EDGE_MANIFESTS.get(mkey);
   if (!m) {
-    let r; try { r = await fetch(base + ".deploy.json"); } catch (_) { return fail(); }
+    let r; try { r = await fetch(base + ".deploy.json", { headers: H }); } catch (_) { return fail(); }
     if (r.status !== 200) return fail();
     try { m = await r.json(); } catch (_) { return fail(); }
     if (!m || !Array.isArray(m.files)) return fail();
@@ -141,7 +144,7 @@ async function serveEdge(req, e, url, env, lang, official) {
   const f = m.files.get(hit), etag = `"${String(f.sha256).slice(0, 32)}"`;
   const cache = /html?$/.test(hit) ? "no-cache" : edgeHashed(hit) ? "public, max-age=31536000, immutable" : "public, max-age=3600";
   if (status === 200 && req.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: { ...hdr, "content-type": f.type, etag, "cache-control": cache } });
-  let up; try { up = await fetch(base + enc(hit)); } catch (_) { return fail(); }
+  let up; try { up = await fetch(base + enc(hit), { headers: H }); } catch (_) { return fail(); }
   if (up.status !== 200) { try { await up.arrayBuffer(); } catch (_) { /* */ } return fail(); }
   return new Response(req.method === "HEAD" ? null : up.body, { status, headers: { ...hdr, "content-type": f.type, etag, "cache-control": status === 404 ? "no-store" : cache, "content-length": String(f.size) } });
 }
