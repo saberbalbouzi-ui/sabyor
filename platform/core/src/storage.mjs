@@ -27,12 +27,21 @@ export function fsStorage(root) {
   };
 }
 /** محوّل Supabase Storage (REST). الإعدادات تُحقن (لا تُقرأ من البيئة هنا). لم يُجرَّب حيّاً في هذا الإصدار؛ مُختبَر أمام خادم محاكٍ بنفس شكل الطلبات. */
-export function supabaseStorage({ url, key, bucket, fetchFn = globalThis.fetch }) {
+export function supabaseStorage({ url, key, bucket, fetchFn = globalThis.fetch, guarded = bucket === "sites" }) {
+  // رفض حارس القاعدة (edge_object_guard) يظهر من Storage API كـHTTP 500 {error:"DatabaseError", message:"database error, code: P0001"} (قياس EG2 الحيّ): رفض دائم لا يُعاد.
+  // لا نصنّف كل 500 دائماً: فقط 500 + DatabaseError + P0001 على حاوية محروسة (guarded)، وغيره (500 عام، 502/503/504، شبكة) يبقى storage_error العابر.
+  const guardReject = async (r, what) => {
+    let body = ""; try { body = await r.text(); } catch (_) { /* */ }
+    let j = null; try { j = JSON.parse(body); } catch (_) { /* */ }
+    const isGuard = guarded && r.status === 500 && j && String(j.error || "") === "DatabaseError" && /\bP0001\b/.test(String(j.message || ""));
+    if (isGuard) return new CoreError("edge_object_rejected", "رفضت القاعدة الكتابة/الحذف (حارس الحافة)", { status: r.status, pg: "P0001" });
+    return new CoreError("storage_error", what, { status: r.status });
+  };
   const base = url.replace(/\/$/, "") + "/storage/v1/object";
   const H = (extra = {}) => ({ Authorization: "Bearer " + key, apikey: key, ...extra });
   const enc = (k) => checkKey(k).split("/").map(encodeURIComponent).join("/");
   return { kind: "supabase",
-    async put(k, bytes, o = {}) { const r = await fetchFn(`${base}/${bucket}/${enc(k)}`, { method: "POST", headers: H({ "content-type": o.contentType || "application/octet-stream", "x-upsert": "true", "cache-control": "max-age=0" }), body: bytes }); if (!r.ok) throw new CoreError("storage_error", "فشل رفع ملف إلى التخزين", { status: r.status }); },
+    async put(k, bytes, o = {}) { const r = await fetchFn(`${base}/${bucket}/${enc(k)}`, { method: "POST", headers: H({ "content-type": o.contentType || "application/octet-stream", "x-upsert": "true", "cache-control": "max-age=0" }), body: bytes }); if (!r.ok) throw await guardReject(r, "فشل رفع ملف إلى التخزين"); },
     async get(k) { const r = await fetchFn(`${base}/authenticated/${bucket}/${enc(k)}`, { headers: H() }); if (r.status === 404 || r.status === 400) return null; if (!r.ok) throw new CoreError("storage_error", "فشل قراءة من التخزين", { status: r.status }); return { bytes: new Uint8Array(await r.arrayBuffer()), contentType: r.headers.get("content-type") || "application/octet-stream" }; },
     async list(prefix) {
       const out = []; const dirs = [prefix.replace(/\/?[^/]*$/, "")];                    // يمشي المجلدات (واجهة Supabase تسرد مجلداً واحداً في كل طلب)
@@ -48,6 +57,6 @@ export function supabaseStorage({ url, key, bucket, fetchFn = globalThis.fetch }
       }
       return out.sort();
     },
-    async delete(keys) { const ks = [].concat(keys).map(checkKey); for (let i = 0; i < ks.length; i += 100) { const r = await fetchFn(`${base}/${bucket}`, { method: "DELETE", headers: H({ "content-type": "application/json" }), body: JSON.stringify({ prefixes: ks.slice(i, i + 100) }) }); if (!r.ok) throw new CoreError("storage_error", "فشل حذف من التخزين", { status: r.status }); } },
+    async delete(keys) { const ks = [].concat(keys).map(checkKey); for (let i = 0; i < ks.length; i += 100) { const r = await fetchFn(`${base}/${bucket}`, { method: "DELETE", headers: H({ "content-type": "application/json" }), body: JSON.stringify({ prefixes: ks.slice(i, i + 100) }) }); if (!r.ok) throw await guardReject(r, "فشل حذف من التخزين"); } },
   };
 }

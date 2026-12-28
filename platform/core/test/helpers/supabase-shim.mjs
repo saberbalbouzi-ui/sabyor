@@ -77,7 +77,7 @@ export async function startShim({ pg, dir, serviceKey = "svc-key-test", anonKey 
     }
     if (req.method === "DELETE") {
       const bucket = parts[0], b = JSON.parse((await bodyOf(req)).toString() || "{}"), names = (b.prefixes || []).filter(okKey);
-      if (names.length) { const r = await psql(`delete from storage.objects where bucket_id = :'bk' and name = any (string_to_array(:'nm', E'\\x01'))`, { vars: { bk: bucket, nm: names.join("\x01") } }); if (r.code !== 0) return send(res, 400, { statusCode: "400", error: "Database error", message: (/ERROR:\s+(.*)/.exec(r.err) || [, r.err])[1] }); }   // مشغّل القاعدة يقرّر؛ لا حذف للملفات إن رفض
+      if (names.length) { const r = await psql(`delete from storage.objects where bucket_id = :'bk' and name = any (string_to_array(:'nm', E'\\x01'))`, { vars: { bk: bucket, nm: names.join("\x01") } }); if (r.code !== 0) { const msg = (/ERROR:\s+(.*)/.exec(r.err) || [, r.err])[1]; return /^edge:/.test(msg) ? send(res, 500, { statusCode: "500", error: "DatabaseError", message: "database error, code: P0001", code: "DatabaseError" }) : send(res, 400, { statusCode: "400", error: "Database error", message: msg }); } }   // مشغّل القاعدة يقرّر؛ لا حذف للملفات إن رفض
       for (const n of names) { const f = join(dir, bucket, n); if (existsSync(f)) rmSync(f); ctype.delete(bucket + "/" + n); }
       return send(res, 200, names.map((name) => ({ name })));
     }
@@ -86,7 +86,7 @@ export async function startShim({ pg, dir, serviceKey = "svc-key-test", anonKey 
       const body = await bodyOf(req); if (faults.failPut?.(bucket, key, body)) return send(res, 500, { message: "put failed (محاكاة)" });
       if (bi.limit != null && body.length > bi.limit) return send(res, 413, { statusCode: "413", error: "Payload too large", message: "The object exceeded the maximum allowed size" });
       const r = await psql(`insert into storage.objects (bucket_id, name, metadata) values (:'bk', :'nm', jsonb_build_object('size', (:'sz')::bigint, 'mimetype', :'ct', 'eTag', md5(:'nm' || clock_timestamp()::text))) on conflict (bucket_id, name) do update set metadata = excluded.metadata;`, { vars: { bk: bucket, nm: key, sz: String(body.length), ct: req.headers["content-type"] || "" } });
-      if (r.code !== 0) return send(res, 400, { statusCode: "403", error: "Unauthorized", message: (/ERROR:\s+(.*)/.exec(r.err) || [, r.err])[1] });   // رفضه مشغّل القاعدة: لا يُكتب ملف
+      if (r.code !== 0) { const msg = (/ERROR:\s+(.*)/.exec(r.err) || [, r.err])[1]; return /^edge:/.test(msg) ? send(res, 500, { statusCode: "500", error: "DatabaseError", message: "database error, code: P0001", code: "DatabaseError" }) : send(res, 400, { statusCode: "403", error: "Unauthorized", message: msg }); }   // كما في Supabase الحقيقي (EG2): رفض الحارس = 500/P0001 بلا نص   // رفضه مشغّل القاعدة: لا يُكتب ملف
       const f = join(dir, bucket, key); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, body); ctype.set(bucket + "/" + key, req.headers["content-type"] || "application/octet-stream");
       return send(res, 200, { Key: bucket + "/" + key });
     }

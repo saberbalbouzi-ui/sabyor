@@ -14,7 +14,7 @@ const okSite = (s) => { if (!SITE_RE.test(String(s))) throw new CoreError("bad_s
 const okVer = (v) => { if (!VERSION_RE.test(String(v))) throw new CoreError("bad_version", "معرّف إصدار غير صالح"); return v; };
 export const edgeSource = (site, version) => `core:${okSite(site)}:${okVer(version)}`;
 /** أخطاء الحافة التي لا تُعاد محاولتها (المحاولة نفسها ستفشل). غيرها عابر: يُعاد النشر تلقائياً. */
-export const EDGE_PERMANENT = new Set(["edge_file_too_large", "edge_quota_exceeded", "edge_unbound", "edge_version_conflict", "source_corrupt", "version_missing", "edge_site_inactive", "edge_object_not_staging", "edge_object_path_invalid", "edge_object_exceeds_declared", "edge_object_move_forbidden", "edge_object_delete_forbidden", "bad_site", "bad_version"]);
+export const EDGE_PERMANENT = new Set(["edge_file_too_large", "edge_quota_exceeded", "edge_unbound", "edge_version_conflict", "source_corrupt", "version_missing", "edge_site_inactive", "edge_object_not_staging", "edge_object_path_invalid", "edge_object_exceeds_declared", "edge_object_move_forbidden", "edge_object_delete_forbidden", "edge_object_rejected", "bad_site", "bad_version"]);
 
 /** يحوّل رسالة خطأ قاعدة البيانات «edge:<name>: …» إلى CoreError. */
 export function edgeErrorFrom(message, extra = {}) {

@@ -187,7 +187,7 @@ T("EP9) المراجعة الأمنية end-to-end (SQL حقيقي + Storage ب�
     assert.match(await text(await get(hostOf("site-a"))), /P2/); assert.equal((await anonGet(`site-a/v/${a2.version}/index.html`)).status, 200); assert.equal((await anonGet(`site-a/v/${a1.version}/index.html`)).status, 200, "السابق منشور سابقاً ⇒ مقروء (للتراجع)");
     // ----- 1,2) إصدار staged: لا يُقرأ ولو عُرف المسار الدقيق؛ ولا بمفتاح خاطئ
     const SV = "vsecp01-0000d00d", sp = `site-a/v/${SV}/`; const man = { files: [{ path: "index.html", size: 6, sha256: sha(enc.encode("SECRET")), type: "text/html" }], spa: false };
-    assert.equal((await put(sp + "index.html", "SECRET")).status, 400, "الكتابة لإصدار غير مسجَّل مرفوضة من القاعدة (المشغّل)");
+    assert.equal((await put(sp + "index.html", "SECRET")).status, 500, "الكتابة لإصدار غير مسجَّل مرفوضة من القاعدة (المشغّل)");
     await pointer.register("site-a", SV, { files: 1, bytes: 6, maxFile: 6, manifestSha: sha(enc.encode(JSON.stringify(man))) }); assert.equal((await put(sp + "index.html", "SECRET")).status, 200, "الكتابة لإصدار staging مسموحة"); assert.equal((await put(sp + ".deploy.json", JSON.stringify(man))).status, 200);
     assert.equal((await anonGet(sp + "index.html")).status, 400, "staging غير مقروء ولو عُرف المسار"); await pointer.complete("site-a", SV); assert.equal((await anonGet(sp + "index.html")).status, 400, "staged غير مقروء");
     assert.equal((await fetch(`${shim.url}/storage/v1/object/public/sites/${sp}index.html`)).status, 400); assert.equal((await fetch(`${shim.url}/storage/v1/object/authenticated/sites/${sp}index.html`, { headers: { apikey: "wrong" } })).status, 403);
@@ -197,7 +197,7 @@ T("EP9) المراجعة الأمنية end-to-end (SQL حقيقي + Storage ب�
     await assert.rejects(pointer.set("site-a", MV, { expect: null }), (e) => e.code === "edge_not_complete", "قبل الاكتمال لا تفعيل"); assert.equal(await live("site-a"), a2.version);
     await assert.rejects(pointer.complete("site-a", MV), (e) => e.code === "edge_incomplete"); assert.equal((await anonGet(mp + "index.html")).status, 400);
     // ----- 8) عزل: مشروع آخر لا يكتب ولا يحذف ولا يفعّل داخل مشروع/إصدار الأول
-    assert.equal((await put(`site-a/v/${a2.version}/evil.txt`, "x")).status, 400, "لا كتابة داخل إصدار منشور"); assert.equal((await put(`site-b/v/${a2.version}/evil.txt`, "x")).status, 400, "لا كتابة لإصدار غير مسجَّل لمشروعه");
+    assert.equal((await put(`site-a/v/${a2.version}/evil.txt`, "x")).status, 500, "لا كتابة داخل إصدار منشور"); assert.equal((await put(`site-b/v/${a2.version}/evil.txt`, "x")).status, 500, "لا كتابة لإصدار غير مسجَّل لمشروعه");
     await assert.rejects(store.delete([`site-a/v/${a2.version}/index.html`]), /.+/, "حذف كائن منشور مرفوض من القاعدة"); assert.equal((await anonGet(`site-a/v/${a2.version}/index.html`)).status, 200);
     await assert.rejects(pointer.set("site-b", a2.version, { expect: null }), (e) => e.code === "edge_not_complete"); await assert.rejects(pointer.rollback("site-b", { to: a2.version }), (e) => e.code === "edge_not_complete");
     assert.equal(await live("site-b"), b1.version); assert.match(await text(await get(hostOf("site-b"))), /B1/);
