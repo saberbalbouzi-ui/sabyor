@@ -71,7 +71,7 @@ create table if not exists public.media_log (
   detail jsonb not null default '{}'::jsonb
 );
 create index if not exists media_log_tenant on public.media_log (tenant_id, id desc);
-create or replace function public._media_log_immutable() returns trigger language plpgsql as $$ begin raise exception 'media_log_immutable'; end $$;
+create or replace function public._media_log_immutable() returns trigger language plpgsql set search_path = public, pg_temp as $$ begin raise exception 'media_log_immutable'; end $$;
 drop trigger if exists media_log_no_update on public.media_log;
 create trigger media_log_no_update before update or delete on public.media_log for each row execute function public._media_log_immutable();
 
