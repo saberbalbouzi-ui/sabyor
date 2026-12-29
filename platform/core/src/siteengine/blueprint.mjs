@@ -1,0 +1,59 @@
+/* مخطط الموقع (Blueprint): العقد الصارم بين أي مزوّد ذكاء (أو المزوّد المحلي الحتمي) والمحرّك.
+   النموذج لا يُنتج HTML ولا CSS ولا JS أبداً: يُنتج هذا المخطط فقط، ويُنقَّى هنا (مفاتيح مسموحة، أنواع أقسام من قائمة، نصوص بلا وسوم، أطوال محدودة)،
+   ثم يحوّله blueprintToDocument إلى SiteDocument بقوالب أقسام ثابتة ⇒ حتى مخرجات خبيثة/مضلَّلة بحقن موجَّه لا تصل إلى الصفحة إلا كنص مُهرَّب. */
+import { CoreError } from "../errors.mjs";
+import { cleanColor, cleanHref, newDocument, validateDocument, rid } from "./schema.mjs";
+
+export const SECTION_KINDS = Object.freeze(["hero", "features", "about", "stats", "faq", "cta", "contact", "list", "text"]);
+export const BP_LIMITS = Object.freeze({ pages: 8, sections: 12, items: 8, text: 600, head: 120 });
+const plain = (v, n) => String(v ?? "").replace(/<[^>]*>/g, " ").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+const slugOf = (s, fb) => { const x = String(s ?? "").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40); return x || fb; };
+
+function cleanSection(s) {
+  if (!s || typeof s !== "object") return null; const kind = SECTION_KINDS.includes(s.kind) ? s.kind : "text";
+  const items = (Array.isArray(s.items) ? s.items : []).slice(0, BP_LIMITS.items).map((i) => (typeof i === "string" ? { title: plain(i, 80), text: "" } : { title: plain(i?.title ?? i?.q, 80), text: plain(i?.text ?? i?.a, 240), icon: [...String(i?.icon ?? "")].slice(0, 2).join("") })).filter((i) => i.title || i.text);
+  const cta = s.cta && typeof s.cta === "object" ? { label: plain(s.cta.label, 40), href: cleanHref(s.cta.href) || "#contact" } : null;
+  const image = s.image && typeof s.image === "object" ? { prompt: plain(s.image.prompt, 300), alt: plain(s.image.alt, 120) } : null;
+  return { kind, heading: plain(s.heading, BP_LIMITS.head), text: plain(s.text, BP_LIMITS.text), items, cta: cta && cta.label ? cta : null, image: image && image.prompt ? image : null };
+}
+/** ينقّي مخرجات المزوّد. يرمي bad_blueprint إن لم يبقَ ما يُبنى عليه. */
+export function validateBlueprint(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new CoreError("bad_blueprint", "مخرجات الذكاء ليست مخططاً صالحاً");
+  const site = { name: plain(raw.site?.name, 80), tagline: plain(raw.site?.tagline, 160), lang: ["ar", "fr", "en"].includes(raw.site?.lang) ? raw.site.lang : "ar", contact: raw.site?.contact && typeof raw.site.contact === "object" ? raw.site.contact : {} };
+  const theme = { primary: cleanColor(raw.theme?.primary), accent: cleanColor(raw.theme?.accent), dark: cleanColor(raw.theme?.dark) };
+  const used = new Set(); let n = 0;
+  const pages = (Array.isArray(raw.pages) ? raw.pages : []).slice(0, BP_LIMITS.pages).map((p, i) => {
+    let slug = i === 0 ? "index" : slugOf(p?.slug || p?.title, "page-" + i); while (used.has(slug)) slug += "-" + (++n); used.add(slug);
+    const sections = (Array.isArray(p?.sections) ? p.sections : []).slice(0, BP_LIMITS.sections).map(cleanSection).filter(Boolean);
+    return { slug, title: plain(p?.title, 120) || site.name, desc: plain(p?.desc, 200), sections };
+  }).filter((p) => p.sections.length);
+  if (!site.name || !pages.length) throw new CoreError("bad_blueprint", "المخطط بلا اسم أو بلا صفحات صالحة");
+  return { site, theme, pages };
+}
+const J = (id, type, set) => ({ id, type, set });
+/** قوالب الأقسام الثابتة: النص يدخل كقيمة set فقط (يُهرَّب عند التصريف). */
+export function sectionToDoc(s, { rng, dark = "#173f35", images = {} }) {
+  const id = () => rid(rng), W = [], col = (widgets, set = {}) => ({ id: id(), set, widgets });
+  const sec = (set, cols) => ({ id: id(), set: { layout: "boxed", cw: { d: 1140 }, pad: { d: [64, 20, 64, 20], m: [40, 16, 40, 16] }, gap: { d: 24 }, ...set }, cols });
+  const h = (text, tag = "h2", extra = {}) => J(id(), "heading", { text, tag, fs: { d: tag === "h1" ? 44 : 32, m: tag === "h1" ? 28 : 24 }, fw: 800, ta: { d: "center" }, ...extra });
+  const p = (text, extra = {}) => J(id(), "text", { html: `<p>${String(text).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`, fs: { d: 18, m: 16 }, ta: { d: "center" }, ...extra });
+  const btn = (c) => J(id(), "button", { text: c.label, link: c.href, fs: { d: 18 }, brad: { d: 12 } });
+  const img = images[s.image?.prompt] ? J(id(), "image", { src: images[s.image.prompt], alt: s.image.alt || s.heading || "" }) : null;
+  if (s.kind === "hero") { const w = [h(s.heading, "h1", { color: "#ffffff" }), p(s.text, { color: "#f1f1f1" })]; if (s.cta) w.push(btn(s.cta)); if (img) w.push(img); return sec({ grad1: dark, grad2: "#2f5d4f", gradAng: 135, mh: { d: 420, m: 320 }, va: { d: "center" } }, [col(w)]); }
+  if (s.kind === "features" || s.kind === "stats") {
+    const cols = s.items.map((i) => col(s.kind === "stats" ? [J(id(), "counter", { n: Number(String(i.title).replace(/[^\d.]/g, "")) || 0, pre: "", suf: /[+%]/.exec(i.title)?.[0] || "", label: i.text || String(i.title).replace(/[\d.+%\s,]/g, "") || "", fs: { d: 48 } })] : [J(id(), "iconbox", { icon: i.icon || "✓", title: i.title, text: i.text, al: { d: "center" } })]));
+    return sec({}, [col([h(s.heading), ...(s.text ? [p(s.text)] : [])], { w: 100 }), ...cols]);
+  }
+  if (s.kind === "faq") return sec({}, [col([h(s.heading), J(id(), "accordion", { items: s.items.map((i) => ({ q: i.title, a: i.text })), first: true })])]);
+  if (s.kind === "list") return sec({}, [col([h(s.heading), ...(s.text ? [p(s.text)] : []), J(id(), "bullets", { items: s.items.map((i) => i.title).join("\n"), fs: { d: 18 } })])]);
+  if (s.kind === "cta") { const w = [h(s.heading, "h2", { color: "#ffffff" }), ...(s.text ? [p(s.text, { color: "#f1f1f1" })] : [])]; if (s.cta) w.push(btn(s.cta)); return sec({ grad1: dark, grad2: "#2f5d4f", gradAng: 135 }, [col(w)]); }
+  if (s.kind === "contact") return sec({}, [col([J(id(), "anchor", { id: "contact" }), J(id(), "contact", { title: s.heading, desc: s.text })])]);
+  const w = [h(s.heading), ...(s.text ? [p(s.text, { ta: { d: "start" } })] : [])]; if (img) w.push(img); return sec({}, [col(w)]);
+}
+/** مخطط → SiteDocument. images: {prompt → asset://id} (فارغة إن لم يتوفر Media Engine: لا صور مكسورة). */
+export function blueprintToDocument(bp, { rng = Math.random, images = {} } = {}) {
+  const dark = bp.theme.dark || "#173f35";
+  const pages = bp.pages.map((p) => ({ v: 1, title: p.title, slug: p.slug, desc: p.desc, bg: "#ffffff", ff: "", header: true, footer: true, css: "", sections: p.sections.map((s) => sectionToDoc(s, { rng, dark, images })).filter(Boolean) }));
+  const doc = newDocument({ name: bp.site.name, lang: bp.site.lang, theme: { primary: bp.theme.primary, accent: bp.theme.accent, dark: bp.theme.dark }, contact: bp.site.contact, pages });
+  return validateDocument(doc);
+}

@@ -1,0 +1,96 @@
+/* محرك إنشاء المواقع الموحّد: ثلاثة مسارات (ai | template | manual) ← مستند واحد (SiteDocument) ← عمليات تحرير ← تصريف ثابت ← معاينة ← نشر عبر المسار الحقيقي نفسه
+   (ZIP → importProject → تخزين الرفع → jobs.enqueue → pipeline.run → hosting/edge). لا مسار نشر جانبي: النتيجة تمرّ من الفحوص الأمنية/الحدود ذاتها وتظهر في /versions و/rollback.
+   الحالة في state (collection "sitedocs") مفتاحها معرّف المشروع؛ كل قراءة/كتابة تتحقق من المالك (عزل المشاريع). التزامن: قفل داخل العملية + baseRev (تعارض 409). */
+import { randomBytes } from "node:crypto";
+import { CoreError } from "../errors.mjs";
+import { importProject } from "../importer.mjs";
+import { SITE_RE } from "../hosting.mjs";
+import { applyOps } from "./ops.mjs";
+import { compileSite } from "./compile.mjs";
+import { buildZip } from "./zipwrite.mjs";
+import { blueprintToDocument, validateBlueprint, sectionToDoc } from "./blueprint.mjs";
+import { clone, documentFromFreeformPage, newDocument, validateDocument, LIMITS } from "./schema.mjs";
+import { localProvider } from "./llm.mjs";
+import { TEMPLATE_IDS, templateDocument } from "./templates.mjs";
+
+const COL = "sitedocs", KEEP_SNAPSHOTS = 10, KEEP_HISTORY = 100, KEEP_UPLOADS = 5;
+const need = (c, code, msg, extra) => { if (!c) throw new CoreError(code, msg, extra); };
+
+export function createSiteEngine({ state, storage, jobs, llm = localProvider(), reader = null, images = null, mediaReady = false, now = () => Date.now(), rng = Math.random }) {
+  const locks = new Map();
+  const withLock = (id, fn) => { const prev = locks.get(id) || Promise.resolve(); const next = prev.catch(() => {}).then(fn); locks.set(id, next); next.finally(() => { if (locks.get(id) === next) locks.delete(id); }).catch(() => {}); return next; };
+  const load = async (id, owner) => { need(SITE_RE.test(id), "not_found", "غير موجود"); const r = await state.get(COL, id); if (!r || r.owner !== owner) throw new CoreError("site_not_found", "لا موقع لهذا المشروع", {}); return r; };
+  const save = (r) => state.put(COL, r.project, r);
+  const stamp = (r, op, summary, by) => { r.history = [...(r.history || []), { rev: r.rev, at: now(), op, summary: String(summary).slice(0, 120), by: String(by || "").slice(0, 8) }].slice(-KEEP_HISTORY); r.snapshots = { ...(r.snapshots || {}), [r.rev]: r.doc }; const ks = Object.keys(r.snapshots).map(Number).sort((a, b) => a - b); for (const k of ks.slice(0, Math.max(0, ks.length - KEEP_SNAPSHOTS))) delete r.snapshots[k]; r.updatedAt = now(); };
+
+  async function imageMap(bp, project) {
+    const map = {}, notes = []; const want = bp.pages.flatMap((p) => p.sections).filter((s) => s.image?.prompt);
+    if (!want.length) return { map, notes };
+    if (!images?.generate || !mediaReady) { notes.push("صور القسم لم تُولَّد: Media Engine غير مهيّأ — حُذفت الصور بدل ترك مراجع مكسورة"); return { map, notes }; }
+    for (const s of want.slice(0, 8)) { try { const ref = await images.generate({ prompt: s.image.prompt, project }); if (/^asset:\/\/[A-Za-z0-9_-]{3,64}$/.test(String(ref))) map[s.image.prompt] = ref; else notes.push("مرجع صورة غير صالح من مولّد الصور"); } catch (e) { notes.push("تعذّر توليد صورة: " + String(e.code || e.message).slice(0, 60)); } }
+    return { map, notes };
+  }
+  const refOf = async (url) => { if (!url) return null; need(reader, "reader_not_configured", "قارئ المواقع غير مهيّأ"); return reader.read(url); };
+
+  const api = {
+    /** إنشاء الموقع للمشروع: source = ai | template | manual. المشروع يُفترض أنه تحقّق من ملكيته في الطبقة الأعلى (routes). */
+    async create(owner, project, o = {}) {
+      return withLock(project, async () => {
+        need(!(await state.get(COL, project)), "site_exists", "للمشروع موقع بالفعل");
+        const source = o.source; need(["ai", "template", "manual"].includes(source), "bad_request", "source يجب أن يكون ai أو template أو manual");
+        const language = ["ar", "fr", "en"].includes(o.language) ? o.language : "ar", name = String(o.name || "").trim().slice(0, 80); let doc, provider = null, notes = [], reference = null;
+        if (source === "ai") {
+          const brief = String(o.brief || "").trim(); need(brief.length >= 8 && brief.length <= 2000, "bad_request", "الوصف مطلوب (8–2000 حرفاً)");
+          reference = await refOf(o.referenceUrl); const raw = await llm.generateSite({ brief, language, reference }); const bp = validateBlueprint(raw); if (name) bp.site.name = name; bp.site.lang = language;
+          const im = await imageMap(bp, project); notes = im.notes; doc = blueprintToDocument(bp, { rng, images: im.map }); provider = llm.id || "custom";
+        } else if (source === "template") {
+          if (o.freeformPage) doc = documentFromFreeformPage(o.freeformPage, { name: name || undefined, lang: language });
+          else { need(TEMPLATE_IDS.includes(o.template), "bad_template", "قالب غير معروف", { available: TEMPLATE_IDS }); doc = await templateDocument(o.template, { name: name || "موقعي", lang: language, rng }); }
+          if (name) doc.site.name = name; provider = "template:" + (o.template || "freeform");
+        } else { doc = newDocument({ name: name || "موقعي", lang: language }); provider = "manual"; }
+        doc = validateDocument(doc); const r = { project, owner, source, provider, doc, rev: 1, createdAt: now(), updatedAt: now(), history: [], snapshots: {}, publishes: [], notes, reference: reference ? { url: reference.url, title: reference.title, notice: reference.notice } : null };
+        stamp(r, "create", `إنشاء (${source})`, owner); await save(r); return view(r);
+      });
+    },
+    async get(owner, project) { return view(await load(project, owner)); },
+    async patch(owner, project, ops, { baseRev } = {}) {
+      return withLock(project, async () => { const r = await load(project, owner); if (baseRev !== undefined) need(baseRev === r.rev, "rev_conflict", "عُدّل الموقع منذ قراءتك له", { current: r.rev, base: baseRev });
+        const doc = applyOps(r.doc, ops, { rng }); r.doc = doc; r.rev += 1; stamp(r, "patch", `${ops.length} عملية`, owner); await save(r); return view(r); });
+    },
+    /** إعادة توليد قسم واحد بتعليمة (AI أو المزوّد المحلي)؛ النتيجة تُنقّى بقوالب الأقسام نفسها. */
+    async regenerateSection(owner, project, { page, section, instruction }) {
+      return withLock(project, async () => { const r = await load(project, owner); need(String(instruction || "").trim().length >= 3, "bad_request", "التعليمة مطلوبة");
+        const pg = r.doc.pages.find((p) => p.slug === page); need(pg, "bad_op", "صفحة غير موجودة"); const i = pg.sections.findIndex((s) => s.id === section); need(i >= 0, "bad_op", "قسم غير موجود");
+        const bp = validateBlueprint({ site: { name: r.doc.site.name, lang: r.doc.site.lang }, pages: [{ title: pg.title, sections: [await llm.generateSection({ instruction: String(instruction).slice(0, 600), language: r.doc.site.lang, current: { kind: undefined } })] }] });
+        const ns = sectionToDoc(bp.pages[0].sections[0], { rng, dark: r.doc.site.theme.dark }); need(ns, "bad_blueprint", "قسم غير صالح");
+        r.doc = applyOps(r.doc, [{ op: "replace_section", page, section, with: ns }], { rng }); r.rev += 1; stamp(r, "regenerate", "إعادة توليد قسم", owner); await save(r); return view(r); });
+    },
+    async undo(owner, project, { toRev }) {
+      return withLock(project, async () => { const r = await load(project, owner); const snap = r.snapshots?.[toRev]; need(snap, "rev_unknown", "نسخة غير متاحة للاسترجاع", { available: Object.keys(r.snapshots || {}).map(Number) });
+        r.doc = validateDocument(clone(snap)); r.rev += 1; stamp(r, "undo", `استرجاع إلى ${toRev}`, owner); await save(r); return view(r); });
+    },
+    /** معاينة بلا نشر: نفس المُصرِّف. */
+    async preview(owner, project, { baseUrl = "" } = {}) { const r = await load(project, owner); const c = compileSite(r.doc, { baseUrl }); return { rev: r.rev, files: [...c.files].map(([path, u]) => ({ path, bytes: u.length })), report: c.report }; },
+    async previewFile(owner, project, path) { const r = await load(project, owner); const c = compileSite(r.doc); const p = String(path || "index.html").replace(/^\/+/, "") || "index.html"; const f = c.files.get(p) || c.files.get(p.replace(/\/?$/, "/index.html")); need(f, "not_found", "ملف المعاينة غير موجود"); return { path: p, contentType: p.endsWith(".css") ? "text/css" : p.endsWith(".xml") ? "application/xml" : p.endsWith(".txt") ? "text/plain" : "text/html", body: new TextDecoder().decode(f) }; },
+    /** نشر/إعادة نشر: يستعمل رفع ZIP نفسه وطابور المهام نفسه. */
+    async publish(owner, project, { env = "production", subdomain = null, customDomain = null, plan = "free", baseUrl = "" } = {}) {
+      return withLock(project, async () => { const r = await load(project, owner), c = compileSite(r.doc, { baseUrl });
+        need(!(c.report.assetRefs.length && !mediaReady), "media_unavailable", "الموقع يحوي صوراً من Media Engine وهو غير مهيّأ", { refs: c.report.assetRefs.length });
+        const zip = buildZip(c.files), imp = importProject(zip); need(imp.ok, "site_rejected", "رُفضت الحزمة المولَّدة في فحص الاستيراد", { report: (imp.errors || []).slice(0, 5) });
+        const p = await state.get("projects", project); need(p && p.owner === owner, "not_found", "غير موجود");
+        const uploadId = "u" + randomBytes(6).toString("hex"), key = `uploads/${project}/${uploadId}.zip`; await storage.put(key, zip, { contentType: "application/zip" });
+        const keep = await storage.list(`uploads/${project}/`); if (keep.length > KEEP_UPLOADS) await storage.delete(keep.slice(0, keep.length - KEEP_UPLOADS));
+        await state.put("projects", project, { ...p, lastUploadId: uploadId, lastUploadKey: key });
+        const prev = r.publishes || [], firstSub = subdomain && !prev.some((x) => x.subdomain === subdomain), firstDom = customDomain && !prev.some((x) => x.customDomain === customDomain);      // إعادة النشر لا تُخصِّص العنوان نفسه ثانية (address_taken)
+        const job = await jobs.enqueue({ project, owner, env, uploadKey: key, plan, subdomain: firstSub ? subdomain : null, customDomain: firstDom ? customDomain : null, allowDestructive: false });
+        r.publishes = [...(r.publishes || []), { rev: r.rev, jobId: job.id, at: now(), uploadId, subdomain: subdomain || null, customDomain: customDomain || null }].slice(-50); await save(r);
+        return { job, rev: r.rev, report: c.report };
+      });
+    },
+    async status(owner, project) { const r = await load(project, owner); const last = r.publishes?.at(-1) || null; return { rev: r.rev, publishedRev: last?.rev ?? null, dirty: !last || last.rev !== r.rev, publishes: r.publishes || [] }; },
+    async history(owner, project) { const r = await load(project, owner); return { history: r.history, snapshots: Object.keys(r.snapshots || {}).map(Number) }; },
+    async remove(owner, project) { return withLock(project, async () => { await load(project, owner); await state.delete(COL, project); return { ok: true }; }); },
+  };
+  const view = (r) => ({ rev: r.rev, source: r.source, provider: r.provider, doc: r.doc, notes: r.notes || [], reference: r.reference, publishedRev: r.publishes?.at(-1)?.rev ?? null, updatedAt: r.updatedAt });
+  return api;
+}

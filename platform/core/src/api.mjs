@@ -8,12 +8,12 @@ import { importProject } from "./importer.mjs";
 import { ENVIRONMENTS } from "./vault.mjs";
 
 const METERING_PLAN = { business: "pro" };
-const STATUS_BY_CODE = { bad_project: 400, bad_request: 400, bad_json: 400, bad_secret_name: 400, bad_secret_value: 400, bad_env: 400, bad_domain: 400, bad_subdomain: 400, platform_provided: 400, no_upload: 409, job_in_progress: 409, domain_conflict: 409, domain_reserved: 400, not_retryable: 409, project_exists: 409, project_limit: 403, plan_limit: 403, account_suspended: 403, version_missing: 404, no_previous: 409, no_live: 404, job_unknown: 404, domain_unknown: 404, payload_too_large: 413, rate_limited: 429, unauthorized: 401, not_found: 404 };
+const STATUS_BY_CODE = { bad_project: 400, bad_request: 400, bad_json: 400, bad_secret_name: 400, bad_secret_value: 400, bad_env: 400, bad_domain: 400, bad_subdomain: 400, platform_provided: 400, no_upload: 409, job_in_progress: 409, domain_conflict: 409, domain_reserved: 400, not_retryable: 409, project_exists: 409, project_limit: 403, plan_limit: 403, account_suspended: 403, version_missing: 404, no_previous: 409, no_live: 404, job_unknown: 404, domain_unknown: 404, payload_too_large: 413, rate_limited: 429, unauthorized: 401, not_found: 404, site_not_found: 404, rev_conflict: 409, bad_document: 400, bad_op: 400, bad_blueprint: 400, bad_template: 400, bad_url: 400, blocked_host: 400, not_html: 400, page_too_large: 413, too_large: 413, too_many_redirects: 400, fetch_failed: 502, ai_bad_output: 502, ai_not_configured: 503, reader_not_configured: 503, media_unavailable: 503 };
 const j = (status, json) => ({ status, json });
 const need = (cond, code, msg, extra) => { if (!cond) throw new CoreError(code, msg, extra); };
 const body = (req) => { if (!req.body?.length) return {}; try { const o = JSON.parse(Buffer.from(req.body).toString("utf8")); need(o && typeof o === "object" && !Array.isArray(o), "bad_json", "جسم الطلب يجب أن يكون كائناً"); return o; } catch (e) { if (e instanceof CoreError) throw e; throw new CoreError("bad_json", "JSON غير صالح"); } };
 
-export function createApi({ state, storage, hosting, jobs, vault, domains, metering, auth, accounts, limits = {}, now = () => Date.now(), projectLimits = { free: 1, starter: 3, pro: 10, business: 25, enterprise: null } }) {
+export function createApi({ state, storage, hosting, jobs, siteRoutes = null, vault, domains, metering, auth, accounts, limits = {}, now = () => Date.now(), projectLimits = { free: 1, starter: 3, pro: 10, business: 25, enterprise: null } }) {
   const L = { maxUploadBytes: 60 * 1024 * 1024, uploadsPerMinute: 6, keepUploads: 5, ...limits };
   const hits = new Map();
   const rate = (owner, key, max) => { const t = now(), arr = (hits.get(owner + key) || []).filter((x) => t - x < 60000); if (arr.length >= max) throw new CoreError("rate_limited", "طلبات كثيرة؛ حاول بعد قليل"); arr.push(t); hits.set(owner + key, arr); };
@@ -44,6 +44,7 @@ export function createApi({ state, storage, hosting, jobs, vault, domains, meter
       if (method === "GET") { const live = await hosting.live(id); return j(200, { project: pub(p), live, domains: await domains.list(id), usage: await metering.status(id, mplan(acct)) }); }
       throw new CoreError("not_found", "غير موجود");
     }
+    if (sub === "site" && siteRoutes) return await siteRoutes({ req, who, p, seg, acct, mplan, rate });
     // --- رفع + تقرير توافق (لا بناء ولا أثر على بنية)
     if (sub === "upload" && method === "PUT") {
       rate(who.sub, "upload", L.uploadsPerMinute); need(req.body?.length, "bad_request", "لا ملف"); need(req.body.length <= L.maxUploadBytes, "payload_too_large", "الملف أكبر من الحد");

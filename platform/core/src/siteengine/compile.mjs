@@ -1,0 +1,118 @@
+/* مُصرِّف الموقع الثابت (Static Site Compiler): SiteDocument → ملفات HTML/CSS جاهزة للنشر عبر المسار الحقيقي (ZIP → pipeline → hosting/edge).
+   - لا JavaScript في المخرج ولا طلبات خارجية (خطوط/CDN): الاتجاه RTL/LTR حسب اللغة، تجاوب بنقطة 720px من قيم d/m الموجودة في عناصر المطوّر.
+   - كل نص يُهرَّب، كل HTML مُدخَل يمرّ من منقّي القائمة البيضاء نفسه الذي يستعمله استيراد WordPress، كل لون/رابط/رقم يُتحقَّق منه.
+   - ما لا يدعمه هذا المُصرِّف (أنواع المطوّر المتقدمة، عناصر «الحر» المطلقة) لا يُخفى: يُسجَّل في report.unsupported بعدده ونوعه. */
+import { CoreError } from "../errors.mjs";
+import { escapeHtml as esc, sanitize } from "../wordpress/html.mjs";
+import { cleanColor, cleanHref, COMPILED_TYPES, validateDocument } from "./schema.mjs";
+
+const enc = new TextEncoder(), MAX_PAGE = 1024 * 1024, DEV = ["d", "t", "m"];
+const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const num = (v) => (v === "" || v == null || !Number.isFinite(Number(v)) ? null : Number(v));
+/** قيمة بجهاز: scalar ⇒ للحاسوب فقط؛ {d,t,m} ⇒ الخاصة بالجهاز (الهاتف يرث اللوحي ثم الحاسوب كما في المطوّر). */
+const own = (set, k, dev) => { const v = set[k]; return isObj(v) ? v[dev] : dev === "d" ? v : undefined; };
+const eff = (set, k, dev) => { const v = set[k]; if (!isObj(v)) return dev === "d" ? v : undefined; if (v[dev] !== undefined) return v[dev]; return undefined; };
+const FONTS = { cairo: "Cairo,Tahoma,'Segoe UI',system-ui,sans-serif", tajawal: "Tajawal,Tahoma,'Segoe UI',system-ui,sans-serif", system: "system-ui,-apple-system,'Segoe UI',Roboto,Tahoma,sans-serif" };
+const WSLUG = (s) => encodeURI(s);
+const pathOf = (slug) => (slug === "index" ? "/" : "/" + WSLUG(slug) + "/");
+const fileOf = (slug) => (slug === "index" ? "index.html" : slug + "/index.html");
+
+function boxCss(set, dev) {
+  const o = [], c = (k) => cleanColor(own(set, k, dev));
+  const px = (v, a = 0, b = 4000) => { const n = num(v); return n === null ? null : clamp(n, a, b); };
+  const fs = px(own(set, "fs", dev), 8, 200); if (fs !== null) o.push(`font-size:${fs}px`);
+  const fw = num(own(set, "fw", dev)); if (fw !== null && fw >= 100 && fw <= 900) o.push(`font-weight:${Math.round(fw / 100) * 100}`);
+  const lh = num(own(set, "lh", dev)); if (lh !== null && lh >= 0.8 && lh <= 4) o.push(`line-height:${lh}`);
+  const ta = own(set, "ta", dev); if (["start", "center", "end", "left", "right", "justify"].includes(ta)) o.push(`text-align:${ta}`);
+  if (dev === "d" ? set.color : isObj(set.color) && set.color[dev]) { const col = cleanColor(dev === "d" ? (isObj(set.color) ? set.color.d : set.color) : set.color[dev]); if (col) o.push(`color:${col}`); }
+  const bg = cleanColor(dev === "d" ? (isObj(set.bg) ? set.bg.d : set.bg) : (isObj(set.bg) ? set.bg[dev] : undefined)); if (bg) o.push(`background:${bg}`);
+  const rad = px(own(set, "rad", dev) ?? own(set, "brad", dev), 0, 200); if (rad !== null) o.push(`border-radius:${rad}px`);
+  const pad = own(set, "pad", dev) ?? own(set, "bpad", dev); if (Array.isArray(pad) && pad.length === 4 && pad.every((x) => num(x) !== null)) o.push(`padding:${pad.map((x) => clamp(num(x), 0, 400) + "px").join(" ")}`);
+  const mh = px(own(set, "mh", dev), 0, 2000); if (mh !== null) o.push(`min-height:${mh}px`);
+  return o;
+}
+
+/** يبني الصفحة الواحدة: {html, css rules, report}. */
+function renderPage(doc, page, ctx) {
+  const rules = []; let seq = 0, firstImg = true;
+  const css = (sel, set, extra = []) => { for (const dev of DEV) { const d = boxCss(set, dev).concat(dev === "d" ? extra : []); if (d.length) rules.push({ dev, text: `${sel}{${d.join(";")}}` }); } };
+  const rep = ctx.report;
+  const widget = (w, pgslug) => {
+    const s = w.set || {}, cls = "w" + (++seq), t = w.type;
+    if (!COMPILED_TYPES.includes(t)) { rep.unsupported[t] = (rep.unsupported[t] || 0) + 1; return ""; }
+    css("." + cls, s);
+    const open = `class="${cls}"`;
+    if (t === "heading") { const tag = ["h1", "h2", "h3", "h4", "h5", "h6", "div", "p"].includes(s.tag) ? s.tag : "h2"; return `<${tag} ${open}>${esc(String(s.text ?? ""))}</${tag}>`; }
+    if (t === "text") { const r = sanitize(s.html ?? ""); tally(rep, r.removed); return `<div ${open}>${r.html}</div>`; }
+    if (t === "html") { const r = sanitize(s.code ?? ""); tally(rep, r.removed); return `<div ${open}>${r.html}</div>`; }
+    if (t === "image") {
+      const src = imgSrc(s.src, rep); if (!src) { rep.warnings.push(`صورة بلا مصدر صالح في ${pgslug}`); return ""; }
+      const eager = firstImg; firstImg = false; const wd = num(s.w ?? s.width), ht = num(s.h ?? s.height);
+      return `<img ${open} src="${esc(src)}" alt="${esc(String(s.alt ?? ""))}"${eager ? "" : ' loading="lazy"'} decoding="async"${wd && ht ? ` width="${clamp(wd, 1, 5000)}" height="${clamp(ht, 1, 5000)}"` : ""}>`;
+    }
+    if (t === "button") { const href = cleanHref(s.link) || "#"; const bgc = cleanColor(s.bgc) || ctx.theme.primary, col = cleanColor(s.color) || "#ffffff"; rules.push({ dev: "d", text: `.${cls}{display:inline-block;background:${bgc};color:${col};text-decoration:none}` }); return `<div class="btnrow"><a ${open} href="${esc(href)}"${/^https?:/i.test(href) ? ' rel="noopener noreferrer"' : ""}>${esc(String(s.text ?? ""))}</a></div>`; }
+    if (t === "iconbox") { const ic = String(s.icon ?? ""), icon = ic && !/^(ic|img):/.test(ic) && [...ic].length <= 4 ? `<div class="ico">${esc(ic)}</div>` : ""; return `<div ${open}>${icon}<h3>${esc(String(s.title ?? ""))}</h3><p>${esc(String(s.text ?? ""))}</p></div>`; }
+    if (t === "bullets") { const items = String(s.items ?? "").split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 40); return `<ul ${open}>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`; }
+    if (t === "accordion") { const its = (Array.isArray(s.items) ? s.items : []).slice(0, 40); return `<div ${open}>${its.map((x, i) => `<details${s.first && i === 0 ? " open" : ""}><summary>${esc(String(x?.q ?? ""))}</summary><p>${esc(String(x?.a ?? ""))}</p></details>`).join("")}</div>`; }
+    if (t === "counter") return `<div ${open}><div class="num">${esc(String(s.pre ?? ""))}${esc(String(num(s.n) ?? 0))}${esc(String(s.suf ?? ""))}</div><div class="lbl">${esc(String(s.label ?? ""))}</div></div>`;
+    if (t === "spacer") return `<div ${open}></div>`;
+    if (t === "divider") return `<hr ${open}>`;
+    if (t === "anchor") { const id = String(s.id ?? s.name ?? "").replace(/[^\w\u0600-\u06ff-]+/gu, "-").slice(0, 40); return id ? `<a id="${esc(id)}"></a>` : ""; }
+    if (t === "contact") {
+      const c = doc.site.contact || {}, links = []; if (c.whatsapp) links.push(`<a class="cl" href="https://wa.me/${esc(c.whatsapp.replace(/\D/g, ""))}" rel="noopener noreferrer">${ctx.t.wa}</a>`); if (c.phone) links.push(`<a class="cl" href="tel:${esc(c.phone.replace(/[^\d+]/g, ""))}">${ctx.t.call}</a>`); if (c.email) links.push(`<a class="cl" href="mailto:${esc(c.email)}">${ctx.t.mail}</a>`);
+      rep.warnings.push("نموذج الاتصال غير مدعوم في النشر الثابت: استُبدل بروابط تواصل (واتساب/هاتف/بريد) من إعدادات الموقع");
+      return `<div ${open}><h3>${esc(String(s.title ?? ctx.t.contact))}</h3><p>${esc(String(s.desc ?? ""))}</p><div class="cls">${links.join("")}</div></div>`;
+    }
+    return "";
+  };
+  const secs = page.sections.map((sec, si) => {
+    const s = sec.set || {}, cls = "s" + si, full = s.layout === "full"; let extra = [];
+    const g1 = cleanColor(s.grad1), g2 = cleanColor(s.grad2); if (g1 && g2) extra.push(`background:linear-gradient(${clamp(num(s.gradAng) ?? 180, 0, 360)}deg,${g1},${g2})`);
+    const cw = clamp(num(isObj(s.cw) ? s.cw.d : s.cw) ?? 1140, 280, 2400); if (sec.cols.length) rules.push({ dev: "d", text: `.${cls}>.in{max-width:${full ? "none" : cw + "px"}}` });
+    css("." + cls, s, extra);
+    const cols = sec.cols.map((c) => `<div class="col${c.set && c.set.w === 100 ? " wide" : ""}">${(c.widgets || []).map((w) => widget(w, page.slug)).join("")}</div>`).join("");
+    if (Array.isArray(sec.free) && sec.free.length) for (const f of sec.free) rep.unsupported["free:" + f.type] = (rep.unsupported["free:" + f.type] || 0) + 1;
+    return `<section class="${cls}"><div class="in">${cols}</div></section>`;
+  }).join("\n");
+  return { body: secs, rules };
+}
+const tally = (rep, rm) => { for (const [k, v] of Object.entries(rm || {})) if (v) rep.sanitized[k] = (rep.sanitized[k] || 0) + v; };
+function imgSrc(v, rep) {
+  v = String(v ?? "").trim(); if (!v) return "";
+  const a = /^asset:\/\/([A-Za-z0-9_-]{3,64})$/.exec(v); if (a) { rep.assetRefs.add(v); return v; }
+  if (/^\/(?!\/)[\w\u0600-\u06ff\-./%]+$/u.test(v)) return v;
+  if (/^https:\/\/[^\s"'<>]+$/i.test(v)) return v;
+  return "";
+}
+const I18N = { ar: { wa: "واتساب", call: "اتصال", mail: "بريد", contact: "تواصل معنا", home: "الرئيسية", nf: "الصفحة غير موجودة", back: "العودة للرئيسية", rights: "جميع الحقوق محفوظة" }, fr: { wa: "WhatsApp", call: "Appeler", mail: "E-mail", contact: "Contactez-nous", home: "Accueil", nf: "Page introuvable", back: "Retour à l'accueil", rights: "Tous droits réservés" }, en: { wa: "WhatsApp", call: "Call", mail: "Email", contact: "Contact us", home: "Home", nf: "Page not found", back: "Back to home", rights: "All rights reserved" } };
+
+const BASE_CSS = (th, font) => `*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:${th.bg};color:${th.text};font-family:${font};line-height:1.7}img{max-width:100%;height:auto;display:block}a{color:${th.primary}}.in{margin:0 auto;display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}.col{flex:1 1 280px;min-width:0}.col.wide{flex-basis:100%}section{padding:48px 20px}.hdr{background:${th.dark};color:#fff}.hdr .in{align-items:center;justify-content:space-between;padding:14px 20px;max-width:1140px;gap:12px}.hdr a{color:#fff;text-decoration:none;font-weight:700}.hdr nav{display:flex;gap:16px;flex-wrap:wrap}.ftr{background:${th.dark};color:#ddd;text-align:center;padding:24px 20px;font-size:14px}.btnrow{margin:8px 0}.btnrow a{padding:14px 32px;border-radius:12px;font-weight:800}.ico{font-size:40px}.num{font-size:44px;font-weight:800;color:${th.accent}}details{border:1px solid #0002;border-radius:10px;padding:10px 14px;margin:8px 0}summary{cursor:pointer;font-weight:700}.cls{display:flex;gap:10px;flex-wrap:wrap}.cl{padding:10px 18px;border-radius:10px;background:${th.primary};color:#fff;text-decoration:none}`;
+
+/** يُصرِّف المستند كاملاً. opts: {baseUrl:"https://x.sabyor.com"}. يرمي bad_document إن لم يصحّ المستند. */
+export function compileSite(input, { baseUrl = "" } = {}) {
+  const doc = validateDocument(input), th = doc.site.theme, T = I18N[doc.site.lang], dir = doc.site.dir, font = FONTS[th.font] || FONTS.system;
+  const base = String(baseUrl || "").replace(/\/+$/, ""); if (base && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(base)) throw new CoreError("bad_request", "baseUrl غير صالح");
+  const report = { pages: doc.pages.length, files: 0, bytes: 0, unsupported: {}, warnings: [], sanitized: {}, assetRefs: new Set() };
+  const files = new Map(), allRules = [];
+  const nav = (doc.site.nav.length ? doc.site.nav : doc.pages.filter((p) => p.header !== false).slice(0, 8).map((p) => ({ label: p.slug === "index" ? T.home : p.title.slice(0, 30), href: pathOf(p.slug) })));
+  const hdr = `<header class="hdr"><div class="in"><a href="/">${esc(doc.site.name)}</a><nav>${nav.map((n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`).join("")}</nav></div></header>`;
+  const ftr = `<footer class="ftr">© ${esc(doc.site.name)} — ${T.rights}</footer>`;
+  const used = new Set();
+  doc.pages.forEach((pg, pi) => {
+    const ctx = { report, theme: th, t: T }; const r = renderPage(doc, pg, ctx);
+    const scope = `.p${pi} `; const sc = (txt) => txt.replace(/(^|\})([.][A-Za-z0-9]+)/g, (m, a, b) => a + scope + b);
+    const own = { d: [], t: [], m: [] }; for (const x of r.rules) own[x.dev].push(sc(x.text)); allRules.push(own);
+    const title = esc(pg.seoTitle || pg.title) + (pg.slug === "index" || (pg.seoTitle || pg.title) === doc.site.name ? "" : " — " + esc(doc.site.name)), url = base ? base + pathOf(pg.slug) : "";
+    const html = `<!doctype html>\n<html lang="${doc.site.lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>${pg.desc ? `<meta name="description" content="${esc(pg.desc)}">` : ""}${url ? `<link rel="canonical" href="${esc(url)}"><meta property="og:url" content="${esc(url)}">` : ""}<meta property="og:title" content="${esc(pg.seoTitle || pg.title)}">${pg.desc ? `<meta property="og:description" content="${esc(pg.desc)}">` : ""}<meta property="og:type" content="website"><meta name="theme-color" content="${esc(th.primary)}"><link rel="stylesheet" href="/assets/site.css"></head><body class="p${pi}" style="background:${esc(cleanColor(pg.bg) || th.bg)}">${pg.header !== false ? hdr : ""}<main>${r.body}</main>${pg.footer !== false ? ftr : ""}</body></html>\n`;
+    if (html.length > MAX_PAGE) throw new CoreError("page_too_large", "ناتج الصفحة أكبر من الحد", { page: pg.slug, bytes: html.length });
+    const f = fileOf(pg.slug); if (used.has(f)) throw new CoreError("bad_document", "تعارض مسارات", { path: f }); used.add(f); files.set(f, enc.encode(html));
+  });
+  const cssText = BASE_CSS(th, font) + "\n" + allRules.map((o) => o.d.join("\n")).join("\n") + `\n@media(max-width:1024px){${allRules.map((o) => o.t.join("")).join("")}}\n@media(max-width:720px){${allRules.map((o) => o.m.join("")).join("")}.in{gap:14px}section{padding:32px 16px}}\n`;
+  files.set("assets/site.css", enc.encode(cssText));
+  files.set("404.html", enc.encode(`<!doctype html><html lang="${doc.site.lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404 — ${esc(doc.site.name)}</title><link rel="stylesheet" href="/assets/site.css"></head><body><section><div class="in"><div class="col"><h1>404</h1><p>${T.nf}</p><p><a href="/">${T.back}</a></p></div></div></section></body></html>\n`));
+  files.set("robots.txt", enc.encode(`User-agent: *\nAllow: /\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ""}`));
+  if (base) files.set("sitemap.xml", enc.encode(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${doc.pages.map((p) => `<url><loc>${esc(base + pathOf(p.slug))}</loc></url>`).join("\n")}\n</urlset>\n`));
+  report.files = files.size; report.bytes = [...files.values()].reduce((a, b) => a + b.length, 0); report.assetRefs = [...report.assetRefs];
+  return { files, report, doc };
+}
