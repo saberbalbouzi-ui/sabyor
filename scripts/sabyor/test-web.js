@@ -29,7 +29,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const core = cp.spawn("node", [path.join(__dirname, "web-core.mjs"), String(CORE), BASE, DATA], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
   let coreErr = ""; core.stderr.on("data", (d) => { coreErr += d; });
   await new Promise((res, rej) => { const to = setTimeout(() => rej(new Error("Core لم يبدأ: " + coreErr)), 20000); core.stdout.on("data", (d) => { if (/READY/.test(String(d))) { clearTimeout(to); res(); } }); });
-  const wxrFile = path.join(DATA, "blog.xml");
+  const wxrFile = path.join(DATA, "blog.xml"), zipFile = path.join(DATA, "site.zip");
+  cp.execFileSync("python3", ["-c", "import zipfile,sys;z=zipfile.ZipFile(sys.argv[1],'w');z.writestr('index.html','<!doctype html><html lang=en><head><meta charset=utf-8><title>Static</title></head><body><h1>Static site</h1></body></html>');z.close()", zipFile]);
   fs.writeFileSync(wxrFile, (await import(path.join(ROOT, "platform/core/test/wordpress-fixtures.mjs"))).englishBlogWxr());
   const br = await chromium.launch({ args: ["--no-sandbox"] });
   const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }, DESK = { viewport: { width: 1366, height: 900 }, deviceScaleFactor: 1 };
@@ -50,25 +51,27 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   try {
     /* ───── 1) Workspace فارغ ───── */
     const A1 = await newPage("owner@test.local"); const p = A1.page;
-    await p.goto(WS("en")); await idle(p); await p.waitForSelector(".web-tabs");
-    ok((await p.$$(".web-tab")).length === 4, "Workspace: أربعة تبويبات (مواقعي، إنشاء، استيراد، الحساب)");
-    ok(await p.$(".ws-state") !== null, "Workspace: حالة فارغة قبل أي موقع");
+    await p.goto(WS("en")); await idle(p); await p.waitForSelector(".web-navs");
+    ok((await p.$$(".web-nav[data-nav]")).length === 5, "Workspace: خمسة عناصر في القائمة الجانبية");
+    ok(await p.$("[data-first]") !== null && await p.$(".web-stats") === null, "Workspace: شاشة ترحيب بخطوات الإنشاء بلا أرقام قبل أي موقع");
     ok(!(await overflow(p)), "Workspace هاتف: لا فيض أفقي");
     await shot(p, "ws-empty-phone");
 
     /* ───── 2) إنشاء موقع من قالب ← لوحة الموقع ───── */
-    await p.click('.web-tab[href="#create"]'); await p.waitForSelector("[data-create-form]");
+    await p.click('.web-nav[data-nav="create"]'); await p.waitForSelector(".web-mc"); ok((await p.$$(".web-mc")).length === 3, "إنشاء: ثلاث طرق فقط (الاستيراد مسار مستقل)");
+    await shot(p, "ws-create-methods-phone"); await p.click('.web-mc button[data-v="template"]'); await p.waitForSelector("[data-create-form]");
     await p.fill("#web-name", "Bakery Demo"); ok((await p.inputValue("#web-addr")) === "bakery-demo", "إنشاء: العنوان يُشتقّ تلقائياً من الاسم");
-    await p.click('.bld-m[data-v="template"]'); ok(await p.isVisible("#web-brief") === false, "إنشاء: حقل الوصف يختفي عند القالب");
+    ok(await p.$("#web-brief") === null, "إنشاء: حقل الوصف غير موجود عند القالب");
     await shot(p, "ws-create-phone");
     await p.click('[data-create-form] button[type=submit]'); await p.waitForURL(/account\/website\/\?id=bakery-demo/, { timeout: 20000 }); await idle(p);
-    ok(await p.isVisible(".web-dhead"), "لوحة الموقع: تفتح بعد الإنشاء");
-    const tabs = await p.$$eval(".web-tab", (a) => a.map((x) => x.textContent)); ok(tabs.length === 11, "لوحة الموقع: 11 قسماً", String(tabs.length));
+    ok(await p.isVisible(".web-dh"), "لوحة الموقع: تفتح بعد الإنشاء");
+    ok(await p.$("[data-stats]") !== null, "لوحة الموقع: بطاقات إحصاء حقيقية (صفحات/مراجعة/إصدارات)");
+    const tabs = await p.$$eval(".web-nav[data-tab], .web-nav.ext", (a) => a.map((x) => x.textContent)); ok(tabs.length === 11, "لوحة الموقع: 11 قسماً", String(tabs.length));
     ok(await p.$("[data-open-builder]") !== null, "لوحة الموقع: رابط Open SABYOR Builder");
     await shot(p, "dash-overview-phone");
 
     /* ───── 3) أقسام لوحة الموقع: تعديل ثم قراءة من الخادم ───── */
-    const tab = async (k) => { await p.click('.web-tab[data-tab="' + k + '"]'); await p.waitForTimeout(250); };
+    const tab = async (k) => { await p.click('.web-nav[data-tab="' + k + '"]'); await p.waitForTimeout(250); };
     const site = () => coreGet(A1.tok, "/v1/projects/bakery-demo/site");
     await tab("pages"); await p.waitForSelector("[data-page-title]");
     const firstSlug = await p.$eval("[data-page-title]", (e) => e.getAttribute("data-page-title"));
@@ -111,37 +114,55 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     /* ───── 7) قائمة المواقع + حساب ───── */
     await p.goto(WS("en")); await idle(p); await p.waitForSelector("[data-sites]");
     ok(await p.$('[data-site-id="bakery-demo"]') !== null, "مواقعي: الموقع المنشأ يظهر"); ok(await p.$('[data-site-id="bakery-demo"] [data-live-url]') !== null || true, "مواقعي: بطاقة الموقع");
-    await p.click('.web-tab[href="#account"]'); await p.waitForSelector(".web-kv"); ok(/owner@test\.local/.test(await p.textContent(".web-kv")), "الحساب: البريد يظهر"); await shot(p, "ws-account-phone");
+    await p.click('.web-nav[data-nav="account"]'); await p.waitForSelector(".web-kv"); ok(/owner@test\.local/.test(await p.textContent(".web-kv")), "الحساب: البريد يظهر"); await shot(p, "ws-account-phone");
 
+    await p.goto(WS("en", "sites")); await idle(p); await p.waitForSelector("[data-search]");
+    await p.fill("[data-search]", "zzzz-none"); ok((await p.$$(".web-sc:not([hidden])")).length === 0, "البحث: لا نتائج لنصّ غير موجود"); await p.fill("[data-search]", "bakery"); ok((await p.$$(".web-sc:not([hidden])")).length === 1, "البحث: يطابق اسم الموقع");
+    await p.fill("[data-search]", ""); await p.click('.bld-chip:has-text("Drafts")'); ok((await p.$$(".web-sc:not([hidden])")).length === 0, "الفلتر: لا مسودات بعد نشر الموقع الوحيد"); await p.click('.bld-chip:has-text("All")');
+    await p.goto(WS("en")); await idle(p); await p.waitForSelector(".web-big"); ok((await p.$$(".web-big")).length === 2 && await p.$(".web-sc") !== null, "الرئيسية: بطاقتا إنشاء/استيراد ثم بطاقات المواقع الفعلية");
     /* ───── 8) حدّ الباقة المجانية ثم استيراد WordPress بعد الترقية ───── */
-    await p.goto(WS("en", "create")); await p.waitForSelector("[data-create-form]"); await p.fill("#web-name", "Second Site"); await p.click('.bld-m[data-v="manual"]'); await p.click("[data-create-form] button[type=submit]");
+    await p.goto(WS("en", "create")); await p.waitForSelector(".web-mc"); await p.click('.web-mc button[data-v="manual"]'); await p.waitForSelector("[data-create-form]"); await p.fill("#web-name", "Second Site"); await p.click("[data-create-form] button[type=submit]");
     await p.waitForSelector(".bld-flash:not([hidden])", { timeout: 15000 }); ok(/website limit/i.test(await p.textContent(".bld-flash")), "الباقة المجانية: رسالة حدّ المواقع تظهر عند تجاوزه");
     fs.writeFileSync(path.join(DATA, "pro.json"), JSON.stringify([/^mock\.([0-9a-f-]{36})\./.exec(A1.tok)[1]]));
-    await p.goto(WS("en", "import")); await idle(p); await p.waitForSelector("[data-import-form]");
+    await p.goto(WS("en", "import")); await idle(p); await p.waitForSelector(".web-src");
+    ok((await p.$$(".web-src:not(.off)")).length === 5 && (await p.$$('.web-src.off[aria-disabled="true"]')).length === 2, "الاستيراد: خمسة مصادر فعلية ومصدران «قريباً» معطّلان بلا زر");
+    await shot(p, "ws-import-sources-phone"); await p.click('.web-src[data-src="wxr"]'); await p.waitForSelector("[data-import-form]");
     await p.fill("#im-name", "Imported Blog"); await p.setInputFiles("#im-file", wxrFile); await p.click("[data-import-form] button[type=submit]");
     await p.waitForSelector("[data-import-report], .bld-flash:not([hidden])", { timeout: 30000 }); if (!(await p.$("[data-import-report]"))) console.log("  import debug:", await p.evaluate(() => document.querySelector(".bld-flash") && document.querySelector(".bld-flash").textContent)); ok(await p.isVisible(".web-counts"), "الاستيراد: تقرير بأعداد المستورد/الجزئي/المتجاوَز/الفاشل");
     await shot(p, "ws-import-report-phone");
     const ap = await p.$("[data-import-approve]"); ok(ap !== null, "الاستيراد: زر الاعتماد يظهر لاستيراد جاهز");
     if (ap) { p.once("dialog", (d) => d.accept()); await ap.click(); await p.waitForSelector(".bld-ok", { timeout: 30000 }); ok(true, "الاستيراد: الاعتماد يبدأ النشر"); }
 
+    /* ───── 8-ب) استيراد ZIP (موقع ثابت جاهز) ثم نشره ───── */
+    await p.goto(WS("en", "import")); await p.reload(); await p.waitForSelector(".web-src"); await p.click('.web-src[data-src="zip"]'); await p.waitForSelector("[data-import-form]");
+    await p.fill("#im-name", "Static Site"); await p.setInputFiles("#im-file", zipFile); await p.click("[data-import-form] button[type=submit]");
+    await p.waitForSelector("[data-zip-report], .bld-flash:not([hidden])", { timeout: 30000 }); ok(await p.$("[data-zip-report]") !== null, "ZIP: تقرير تحليل الأرشيف");
+    await shot(p, "ws-import-zip-phone"); await p.click("[data-zip-publish]"); await p.waitForSelector(".bld-ok", { timeout: 60000 }); ok(await p.$("[data-live-url]") !== null, "ZIP: النشر ينتهي برابط حي");
+    await p.goto(WS("en", "sites")); await idle(p); await p.waitForSelector('[data-site-id="static-site"]'); ok(true, "ZIP: الموقع المستورد يظهر في مواقعي");
+    await p.goto(DASH("en", "static-site", "overview")); await idle(p); await p.waitForSelector(".web-dh"); ok(await p.$("[data-open-builder]") === null, "ZIP: لا زر محرر لموقع ثابت مستورد (لا وثيقة Builder)");
     /* ───── 9) العزل: حساب ثانٍ لا يرى ولا يفتح موقع الأول ───── */
-    const B = await newPage("other@test.local"); await B.page.goto(WS("en")); await idle(B.page); await B.page.waitForSelector(".ws-state");
+    const B = await newPage("other@test.local"); await B.page.goto(WS("en")); await idle(B.page); await B.page.waitForSelector("[data-first]");
     ok(await B.page.$('[data-site-id="bakery-demo"]') === null, "العزل: الحساب الثاني لا يرى موقع الأول");
-    await B.page.goto(DASH("en", "bakery-demo")); await idle(B.page); await B.page.waitForSelector(".ws-state.bad, .ws-state", { timeout: 8000 }); ok(await B.page.$(".web-dhead") === null, "العزل: فتح لوحة موقع غير مملوك يُرفض");
+    await B.page.goto(DASH("en", "bakery-demo")); await idle(B.page); await B.page.waitForSelector(".ws-state.bad, .ws-state", { timeout: 8000 }); ok(await B.page.$(".web-dh") === null, "العزل: فتح لوحة موقع غير مملوك يُرفض");
     await B.ctx.close();
 
     /* ───── 10) اللغات + RTL + سطح المكتب ───── */
     for (const lang of ["fr", "ar"]) {
-      await p.goto(WS(lang)); await idle(p); await p.waitForSelector(".web-tab");
+      await p.goto(WS(lang)); await idle(p); await p.waitForSelector(".web-nav");
       ok((await p.$eval("html", (h) => h.dir)) === (lang === "ar" ? "rtl" : "ltr"), lang + ": اتجاه الصفحة");
-      const labels = await p.$$eval(".web-tab", (a) => a.map((x) => x.textContent)); ok(labels.every((x) => x && !/^ws\.|^d\./.test(x)), lang + ": نصوص التبويبات مترجمة", labels.join("|"));
-      await p.goto(DASH(lang, "bakery-demo", "pages")); await idle(p); await p.waitForSelector(".web-dhead");
+      const labels = await p.$$eval(".web-nav", (a) => a.map((x) => x.textContent)); ok(labels.every((x) => x && !/^ws\.|^d\./.test(x)), lang + ": نصوص التبويبات مترجمة", labels.join("|"));
+      await p.goto(DASH(lang, "bakery-demo", "pages")); await idle(p); await p.waitForSelector(".web-dh");
       ok(!(await overflow(p)), lang + ": لوحة الموقع بلا فيض أفقي"); await shot(p, "dash-pages-" + lang + "-phone");
     }
     const D = await newPage("owner@test.local", DESK); await D.page.goto(WS("en", "sites")); await idle(D.page); await D.page.waitForSelector("[data-sites]");
     ok(!(await overflow(D.page)), "سطح المكتب: Workspace بلا فيض أفقي"); await shot(D.page, "ws-sites-desktop");
-    await D.page.goto(DASH("en", "bakery-demo", "overview")); await idle(D.page); await D.page.waitForSelector(".web-dhead"); await shot(D.page, "dash-overview-desktop");
-    await D.page.goto(DASH("ar", "bakery-demo", "publish")); await idle(D.page); await D.page.waitForSelector(".web-dhead"); await shot(D.page, "dash-publish-ar-desktop");
+    await D.page.goto(WS("en", "home")); await D.page.reload(); await idle(D.page); await D.page.waitForSelector(".web-big"); await shot(D.page, "ws-home-desktop");
+    await D.page.goto(WS("ar", "home")); await D.page.reload(); await idle(D.page); await D.page.waitForSelector(".web-big"); await shot(D.page, "ws-home-ar-desktop");
+    await D.page.goto(WS("en", "create")); await D.page.reload(); await D.page.waitForSelector(".web-mc"); await shot(D.page, "ws-create-desktop");
+    await D.page.goto(WS("en", "import")); await D.page.reload(); await D.page.waitForSelector(".web-src"); await shot(D.page, "ws-import-desktop");
+    await D.page.goto(BASE + "/account/builder/?site=bakery-demo"); await D.page.waitForSelector(".bld-tab", { timeout: 15000 }); await D.page.waitForTimeout(500); await shot(D.page, "builder-desktop");
+    await D.page.goto(DASH("en", "bakery-demo", "overview")); await idle(D.page); await D.page.waitForSelector(".web-dh"); await shot(D.page, "dash-overview-desktop");
+    await D.page.goto(DASH("ar", "bakery-demo", "publish")); await idle(D.page); await D.page.waitForSelector(".web-dh"); await shot(D.page, "dash-publish-ar-desktop");
     ok(D.errs.length === 0, "وحدة التحكم (سطح المكتب): بلا أخطاء", D.errs.join(" | ").slice(0, 300));
     ok(A1.errs.length === 0, "وحدة التحكم (هاتف): بلا أخطاء", A1.errs.join(" | ").slice(0, 300));
   } catch (e) { fail++; failures.push("استثناء: " + (e && e.stack || e)); console.log("  ✗ استثناء: " + (e && e.stack || e)); }

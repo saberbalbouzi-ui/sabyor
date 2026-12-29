@@ -1,6 +1,6 @@
 {
  "en": {
-  "label": "My websites",
+  "label": "SABYOR Builder",
   "title": "Build and publish your website.",
   "sub": "Create a website with AI, from a template or by hand, edit it, preview it and publish it on your own address.",
   "create": "Create a website",
@@ -53,6 +53,7 @@
   },
   "ed": {
    "back": "All websites",
+      "backDash": "Website dashboard",
    "tabs": {
     "content": "Content",
     "preview": "Preview",
@@ -214,7 +215,7 @@
   }
  },
  "fr": {
-  "label": "Mes sites web",
+  "label": "SABYOR Builder",
   "title": "Créez et publiez votre site web.",
   "sub": "Créez un site avec l’IA, à partir d’un modèle ou à la main, modifiez-le, prévisualisez-le et publiez-le sur votre propre adresse.",
   "create": "Créer un site web",
@@ -267,6 +268,7 @@
   },
   "ed": {
    "back": "Tous les sites",
+      "backDash": "Tableau de bord du site",
    "tabs": {
     "content": "Contenu",
     "preview": "Aperçu",
@@ -428,7 +430,7 @@
   }
  },
  "ar": {
-  "label": "مواقعي الإلكترونية",
+  "label": "SABYOR Builder",
   "title": "أنشئ موقعك وانشره.",
   "sub": "أنشئ موقعاً بالذكاء الاصطناعي أو من قالب أو يدوياً، ثم عدّله وعاينه وانشره على عنوانك الخاص.",
   "create": "إنشاء موقع",
@@ -481,6 +483,7 @@
   },
   "ed": {
    "back": "كل المواقع",
+      "backDash": "لوحة الموقع",
    "tabs": {
     "content": "المحتوى",
     "preview": "المعاينة",

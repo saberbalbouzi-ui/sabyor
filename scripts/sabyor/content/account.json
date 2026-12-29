@@ -8,7 +8,7 @@
    "account": "My account",
    "workspace": "My workspace",
    "sites": "My sites",
-   "builder": "My websites",
+   "builder": "SABYOR Builder",
    "webspace": "SABYOR Web",
    "website": "Website dashboard"
   },
@@ -445,7 +445,7 @@
    "account": "Mon compte",
    "workspace": "Mon espace de travail",
    "sites": "Mes sites",
-   "builder": "Mes sites web",
+   "builder": "SABYOR Builder",
    "webspace": "SABYOR Web",
    "website": "Tableau de bord du site"
   },
@@ -882,7 +882,7 @@
    "account": "حسابي",
    "workspace": "مساحة عملي",
    "sites": "مواقعي",
-   "builder": "مواقعي الإلكترونية",
+   "builder": "SABYOR Builder",
    "webspace": "SABYOR Web",
    "website": "لوحة الموقع"
   },

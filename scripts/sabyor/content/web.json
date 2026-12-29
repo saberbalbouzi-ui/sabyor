@@ -10,7 +10,45 @@
         "import": "Import website",
         "account": "Account & billing"
       },
-      "notConfigured": "The website service is not available yet."
+      "notConfigured": "The website service is not available yet.",
+      "nav": {
+        "home": "My workspace",
+        "create": "Create website",
+        "import": "Import website",
+        "sites": "My websites",
+        "account": "Account & billing",
+        "settings": "Settings",
+        "help": "Help center"
+      },
+      "promo": {
+        "title": "Grow your website further",
+        "cta": "Discover services"
+      },
+      "welcome": "Welcome to SABYOR Web",
+      "welcomeSub": "Manage your websites and start new projects from one place.",
+      "big": {
+        "create": "Create a website",
+        "createD": "Start a new project",
+        "import": "Import a website",
+        "importD": "Move your existing website"
+      },
+      "mine": "My websites",
+      "viewAll": "View all",
+      "search": "Search my websites…",
+      "f": {
+        "all": "All",
+        "published": "Published",
+        "draft": "Drafts",
+        "changed": "Unpublished changes"
+      },
+      "noMatch": "No website matches your search.",
+      "first": {
+        "title": "Create your first website",
+        "text": "Three steps take you from an idea to a live website.",
+        "s1": "Choose how to start: a description, a template or a blank page.",
+        "s2": "Edit your content in SABYOR Builder and preview it.",
+        "s3": "Publish it and share the link."
+      }
     },
     "loading": "Loading…",
     "retry": "Try again",
@@ -53,7 +91,19 @@
         "restaurant": "Restaurant"
       },
       "submit": "Create website",
-      "creating": "Creating…"
+      "creating": "Creating…",
+      "back": "Back to my workspace",
+      "title": "Create a new website",
+      "sub": "Choose the way that suits you.",
+      "go": {
+        "ai": "Start with a description",
+        "template": "Choose a template",
+        "manual": "Create a blank site"
+      },
+      "importHint": "Already have a website?",
+      "importLink": "Import it instead",
+      "step2": "Website details",
+      "change": "Change method"
     },
     "im": {
       "heading": "Import a website",
@@ -87,7 +137,38 @@
       "open": "Open website dashboard",
       "ackPartial": "Some items were only partly imported or failed checks. Approve anyway?",
       "done": "Import approved: the site is being published to your address. Open the website dashboard to follow it.",
-      "note": "Imported content is checked first and nothing is published until you approve. An approved import is served as a static copy of the original site."
+      "note": "Imported content is checked first and nothing is published until you approve. An approved import is served as a static copy of the original site.",
+      "title": "Import a ready website",
+      "sub": "Choose the source of the website you want to move. You see what can be imported before anything is published.",
+      "src": {
+        "url": "Website link",
+        "url_d": "Extract pages and content from a public address.",
+        "wxr": "WordPress export (XML)",
+        "wxr_d": "The content export file made from the WordPress dashboard.",
+        "backup": "WordPress backup (ZIP)",
+        "backup_d": "A backup archive of your WordPress site.",
+        "sql": "WordPress database (SQL)",
+        "sql_d": "A SQL dump of the WordPress database.",
+        "zip": "Website files (ZIP)",
+        "zip_d": "A ready static website: HTML, CSS, JS and images.",
+        "github": "GitHub",
+        "github_d": "Connect a repository.",
+        "other": "Another source",
+        "other_d": "Tell us what you need."
+      },
+      "soon": "Coming soon",
+      "pick": "Choose",
+      "back": "Choose another source",
+      "fileAny": "File",
+      "zip": {
+        "report": "Archive analysis",
+        "files": "Files: %n",
+        "risks": "Items needing attention: %n",
+        "bad": "This archive is not a ready static website, so it cannot be imported yet.",
+        "publish": "Publish this website",
+        "publishing": "Publishing…",
+        "done": "Published. Open the dashboard to manage it."
+      }
     },
     "ac": {
       "heading": "Account & billing",
@@ -118,7 +199,20 @@
         "backups": "Backups & versions",
         "services": "Services & modules",
         "builder": "Open SABYOR Builder"
-      }
+      },
+      "nav": {
+        "back": "All websites"
+      },
+      "openEditor": "Open editor",
+      "preview": "Preview",
+      "vers": "Published versions",
+      "health": {
+        "ok": "Your website is running normally.",
+        "none": "Not published yet. Publish to put your website online.",
+        "bad": "The live version did not pass the health check."
+      },
+      "status": "Website status",
+      "imported": "Imported static website: content editing is available through a new import or Builder, not page by page."
     },
     "ov": {
       "status": "Status",
@@ -248,7 +342,15 @@
       "empty": "No usage recorded yet."
     },
     "met": {
-      "build_minutes": "Build minutes"
+      "build_minutes": "Build minutes",
+      "bandwidth_bytes": "Bandwidth",
+      "function_invocations": "Function calls",
+      "function_errors": "Function errors",
+      "deployments": "Publications",
+      "requests": "Requests",
+      "storage_bytes": "Storage",
+      "db_bytes": "Database",
+      "media_bytes": "Media"
     },
     "unit": {
       "min": "min"
@@ -259,6 +361,14 @@
       "import_failed": "This import failed and cannot be approved.",
       "url_import_disabled": "Importing from an address is not enabled yet. Upload the export file instead.",
       "payload_too_large": "The file is too large."
+    },
+    "card": {
+      "updated": "Updated %when",
+      "manage": "Manage website",
+      "edit": "Edit",
+      "notPublished": "Not published yet",
+      "imported": "Imported website",
+      "empty": "No content yet"
     }
   },
   "fr": {
@@ -272,7 +382,45 @@
         "import": "Importer un site",
         "account": "Compte et facturation"
       },
-      "notConfigured": "Le service de sites web n'est pas encore disponible."
+      "notConfigured": "Le service de sites web n'est pas encore disponible.",
+      "nav": {
+        "home": "Mon espace",
+        "create": "Créer un site",
+        "import": "Importer un site",
+        "sites": "Mes sites",
+        "account": "Compte et facturation",
+        "settings": "Paramètres",
+        "help": "Centre d'aide"
+      },
+      "promo": {
+        "title": "Développez encore votre site",
+        "cta": "Découvrir les services"
+      },
+      "welcome": "Bienvenue sur SABYOR Web",
+      "welcomeSub": "Gérez vos sites et lancez de nouveaux projets depuis un seul endroit.",
+      "big": {
+        "create": "Créer un site",
+        "createD": "Démarrer un nouveau projet",
+        "import": "Importer un site",
+        "importD": "Migrez votre site existant"
+      },
+      "mine": "Mes sites",
+      "viewAll": "Tout voir",
+      "search": "Rechercher dans mes sites…",
+      "f": {
+        "all": "Tous",
+        "published": "Publiés",
+        "draft": "Brouillons",
+        "changed": "Modifications non publiées"
+      },
+      "noMatch": "Aucun site ne correspond à votre recherche.",
+      "first": {
+        "title": "Créez votre premier site",
+        "text": "Trois étapes vous mènent de l'idée à un site en ligne.",
+        "s1": "Choisissez comment commencer : une description, un modèle ou une page vierge.",
+        "s2": "Modifiez votre contenu dans SABYOR Builder et prévisualisez-le.",
+        "s3": "Publiez-le et partagez le lien."
+      }
     },
     "loading": "Chargement…",
     "retry": "Réessayer",
@@ -315,7 +463,19 @@
         "restaurant": "Restaurant"
       },
       "submit": "Créer le site",
-      "creating": "Création…"
+      "creating": "Création…",
+      "back": "Retour à mon espace",
+      "title": "Créer un nouveau site",
+      "sub": "Choisissez la méthode qui vous convient.",
+      "go": {
+        "ai": "Commencer avec une description",
+        "template": "Choisir un modèle",
+        "manual": "Créer un site vierge"
+      },
+      "importHint": "Vous avez déjà un site ?",
+      "importLink": "L'importer à la place",
+      "step2": "Détails du site",
+      "change": "Changer de méthode"
     },
     "im": {
       "heading": "Importer un site",
@@ -349,7 +509,38 @@
       "open": "Ouvrir le tableau de bord du site",
       "ackPartial": "Certains éléments sont partiels ou ont échoué aux contrôles. Approuver quand même ?",
       "done": "Import approuvé : le site est en cours de publication à votre adresse. Ouvrez le tableau de bord du site pour le suivre.",
-      "note": "Le contenu importé est vérifié d'abord et rien n'est publié avant votre approbation. Un import approuvé est servi comme copie statique du site d'origine."
+      "note": "Le contenu importé est vérifié d'abord et rien n'est publié avant votre approbation. Un import approuvé est servi comme copie statique du site d'origine.",
+      "title": "Importer un site existant",
+      "sub": "Choisissez la source du site à migrer. Vous voyez ce qui peut être importé avant toute publication.",
+      "src": {
+        "url": "Lien du site",
+        "url_d": "Extraire pages et contenu depuis une adresse publique.",
+        "wxr": "Export WordPress (XML)",
+        "wxr_d": "Le fichier d'export de contenu créé depuis WordPress.",
+        "backup": "Sauvegarde WordPress (ZIP)",
+        "backup_d": "Une archive de sauvegarde de votre site WordPress.",
+        "sql": "Base WordPress (SQL)",
+        "sql_d": "Un dump SQL de la base WordPress.",
+        "zip": "Fichiers du site (ZIP)",
+        "zip_d": "Un site statique prêt : HTML, CSS, JS et images.",
+        "github": "GitHub",
+        "github_d": "Connecter un dépôt.",
+        "other": "Autre source",
+        "other_d": "Dites-nous ce qu'il vous faut."
+      },
+      "soon": "Bientôt",
+      "pick": "Choisir",
+      "back": "Choisir une autre source",
+      "fileAny": "Fichier",
+      "zip": {
+        "report": "Analyse de l'archive",
+        "files": "Fichiers : %n",
+        "risks": "Points à vérifier : %n",
+        "bad": "Cette archive n'est pas un site statique prêt, elle ne peut pas encore être importée.",
+        "publish": "Publier ce site",
+        "publishing": "Publication…",
+        "done": "Publié. Ouvrez le tableau de bord pour le gérer."
+      }
     },
     "ac": {
       "heading": "Compte et facturation",
@@ -380,7 +571,20 @@
         "backups": "Sauvegardes et versions",
         "services": "Services et modules",
         "builder": "Ouvrir SABYOR Builder"
-      }
+      },
+      "nav": {
+        "back": "Tous les sites"
+      },
+      "openEditor": "Ouvrir l'éditeur",
+      "preview": "Aperçu",
+      "vers": "Versions publiées",
+      "health": {
+        "ok": "Votre site fonctionne normalement.",
+        "none": "Pas encore publié. Publiez pour mettre votre site en ligne.",
+        "bad": "La version en ligne n'a pas passé le contrôle de santé."
+      },
+      "status": "État du site",
+      "imported": "Site statique importé : l'édition du contenu passe par un nouvel import ou par Builder, pas page par page."
     },
     "ov": {
       "status": "État",
@@ -510,7 +714,15 @@
       "empty": "Aucune utilisation enregistrée."
     },
     "met": {
-      "build_minutes": "Minutes de build"
+      "build_minutes": "Minutes de build",
+      "bandwidth_bytes": "Bande passante",
+      "function_invocations": "Appels de fonctions",
+      "function_errors": "Erreurs de fonctions",
+      "deployments": "Publications",
+      "requests": "Requêtes",
+      "storage_bytes": "Stockage",
+      "db_bytes": "Base de données",
+      "media_bytes": "Médias"
     },
     "unit": {
       "min": "min"
@@ -521,6 +733,14 @@
       "import_failed": "Cet import a échoué et ne peut pas être approuvé.",
       "url_import_disabled": "L'import depuis une adresse n'est pas encore activé. Téléversez plutôt le fichier d'export.",
       "payload_too_large": "Le fichier est trop volumineux."
+    },
+    "card": {
+      "updated": "Mis à jour %when",
+      "manage": "Gérer le site",
+      "edit": "Modifier",
+      "notPublished": "Pas encore publié",
+      "imported": "Site importé",
+      "empty": "Pas encore de contenu"
     }
   },
   "ar": {
@@ -534,7 +754,45 @@
         "import": "استيراد موقع",
         "account": "الحساب والفوترة"
       },
-      "notConfigured": "خدمة المواقع غير متاحة بعد."
+      "notConfigured": "خدمة المواقع غير متاحة بعد.",
+      "nav": {
+        "home": "مساحتي",
+        "create": "إنشاء موقع",
+        "import": "استيراد موقع",
+        "sites": "مواقعي",
+        "account": "الحساب والفوترة",
+        "settings": "الإعدادات",
+        "help": "مركز المساعدة"
+      },
+      "promo": {
+        "title": "طوّر موقعك أكثر",
+        "cta": "اكتشف الخدمات"
+      },
+      "welcome": "مرحباً بك في SABYOR WEB",
+      "welcomeSub": "أدر مواقعك وأنشئ مشاريع جديدة من مكان واحد.",
+      "big": {
+        "create": "إنشاء موقع",
+        "createD": "ابدأ مشروعاً جديداً",
+        "import": "استيراد موقع",
+        "importD": "انقل موقعك الحالي"
+      },
+      "mine": "مواقعي",
+      "viewAll": "عرض الكل",
+      "search": "ابحث في مواقعي…",
+      "f": {
+        "all": "الكل",
+        "published": "منشورة",
+        "draft": "مسودات",
+        "changed": "تعديلات غير منشورة"
+      },
+      "noMatch": "لا يوجد موقع يطابق بحثك.",
+      "first": {
+        "title": "أنشئ موقعك الأول",
+        "text": "ثلاث خطوات تنقلك من الفكرة إلى موقع منشور.",
+        "s1": "اختر طريقة البدء: وصف أو قالب أو صفحة فارغة.",
+        "s2": "حرّر المحتوى في SABYOR Builder وعاينه.",
+        "s3": "انشره وشارك الرابط."
+      }
     },
     "loading": "جارٍ التحميل…",
     "retry": "إعادة المحاولة",
@@ -577,7 +835,19 @@
         "restaurant": "مطعم"
       },
       "submit": "أنشئ الموقع",
-      "creating": "جارٍ الإنشاء…"
+      "creating": "جارٍ الإنشاء…",
+      "back": "العودة إلى مساحتي",
+      "title": "إنشاء موقع جديد",
+      "sub": "اختر الطريقة التي تناسبك لإنشاء موقعك.",
+      "go": {
+        "ai": "ابدأ بوصف نشاطك",
+        "template": "اختر قالباً",
+        "manual": "أنشئ موقعاً فارغاً"
+      },
+      "importHint": "لديك موقع جاهز؟",
+      "importLink": "استورده بدلاً من ذلك",
+      "step2": "بيانات الموقع",
+      "change": "تغيير الطريقة"
     },
     "im": {
       "heading": "استيراد موقع",
@@ -611,7 +881,38 @@
       "open": "افتح لوحة الموقع",
       "ackPartial": "بعض العناصر مستوردة جزئياً أو لم تجتز الفحوص. هل تعتمد رغم ذلك؟",
       "done": "اعتُمد الاستيراد: يجري نشر الموقع على عنوانك. افتح لوحة الموقع لمتابعته.",
-      "note": "يُفحص المحتوى المستورد أولاً ولا يُنشر شيء قبل اعتمادك. الموقع المستورد المعتمد يُخدَّم نسخةً ثابتة من الموقع الأصلي."
+      "note": "يُفحص المحتوى المستورد أولاً ولا يُنشر شيء قبل اعتمادك. الموقع المستورد المعتمد يُخدَّم نسخةً ثابتة من الموقع الأصلي.",
+      "title": "استيراد موقع جاهز",
+      "sub": "اختر مصدر الموقع الذي تريد نقله. نوضّح لك ما يمكن استيراده قبل نشر أي شيء.",
+      "src": {
+        "url": "رابط موقع",
+        "url_d": "استخراج الصفحات والمحتوى من عنوان عام.",
+        "wxr": "تصدير WordPress (XML)",
+        "wxr_d": "ملف تصدير المحتوى من لوحة WordPress.",
+        "backup": "نسخة WordPress (ZIP)",
+        "backup_d": "أرشيف نسخة احتياطية لموقع WordPress.",
+        "sql": "قاعدة WordPress (SQL)",
+        "sql_d": "نسخة SQL من قاعدة بيانات WordPress.",
+        "zip": "ملفات موقع (ZIP)",
+        "zip_d": "موقع ثابت جاهز: HTML وCSS وJS وصور.",
+        "github": "GitHub",
+        "github_d": "ربط مستودع.",
+        "other": "مصدر آخر",
+        "other_d": "أخبرنا بما تحتاجه."
+      },
+      "soon": "قريباً",
+      "pick": "اختيار",
+      "back": "اختيار مصدر آخر",
+      "fileAny": "الملف",
+      "zip": {
+        "report": "تحليل الأرشيف",
+        "files": "الملفات: %n",
+        "risks": "عناصر تحتاج انتباهاً: %n",
+        "bad": "هذا الأرشيف ليس موقعاً ثابتاً جاهزاً، لذلك لا يمكن استيراده الآن.",
+        "publish": "انشر هذا الموقع",
+        "publishing": "جارٍ النشر…",
+        "done": "تم النشر. افتح لوحة الموقع لإدارته."
+      }
     },
     "ac": {
       "heading": "الحساب والفوترة",
@@ -642,7 +943,20 @@
         "backups": "النسخ والإصدارات",
         "services": "الخدمات والوحدات",
         "builder": "افتح SABYOR Builder"
-      }
+      },
+      "nav": {
+        "back": "كل المواقع"
+      },
+      "openEditor": "فتح المحرر",
+      "preview": "معاينة",
+      "vers": "الإصدارات المنشورة",
+      "health": {
+        "ok": "موقعك يعمل بشكل طبيعي.",
+        "none": "لم يُنشر بعد. انشره ليصبح موقعك على الإنترنت.",
+        "bad": "النسخة المنشورة لم تجتز فحص السلامة."
+      },
+      "status": "حالة الموقع",
+      "imported": "موقع ثابت مستورد: تعديل المحتوى يتم بإعادة الاستيراد أو عبر Builder، لا صفحة بصفحة."
     },
     "ov": {
       "status": "الحالة",
@@ -772,7 +1086,15 @@
       "empty": "لا استهلاك مسجّلاً بعد."
     },
     "met": {
-      "build_minutes": "دقائق البناء"
+      "build_minutes": "دقائق البناء",
+      "bandwidth_bytes": "عرض النطاق",
+      "function_invocations": "استدعاءات الدوال",
+      "function_errors": "أخطاء الدوال",
+      "deployments": "عمليات النشر",
+      "requests": "الطلبات",
+      "storage_bytes": "التخزين",
+      "db_bytes": "قاعدة البيانات",
+      "media_bytes": "الوسائط"
     },
     "unit": {
       "min": "دقيقة"
@@ -783,6 +1105,14 @@
       "import_failed": "فشل هذا الاستيراد ولا يمكن اعتماده.",
       "url_import_disabled": "الاستيراد من عنوان غير مفعّل بعد. ارفع ملف التصدير بدلاً منه.",
       "payload_too_large": "الملف كبير جداً."
+    },
+    "card": {
+      "updated": "آخر تعديل %when",
+      "manage": "إدارة الموقع",
+      "edit": "تحرير",
+      "notPublished": "غير منشور بعد",
+      "imported": "موقع مستورد",
+      "empty": "بلا محتوى بعد"
     }
   }
 }

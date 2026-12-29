@@ -21,7 +21,7 @@
   function ico(name, cls) {
     var s = doc.createElementNS(NS, "svg"), u = doc.createElementNS(NS, "use");
     s.setAttribute("class", "wi" + (cls ? " " + cls : "")); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false");
-    u.setAttribute("href", "#" + (/^(up|down|trash|phone|desk|undo|spark|send|refresh|copy|edit|page)$/.test(name) ? "b-" : "w-") + name); s.appendChild(u); return s;
+    u.setAttribute("href", "#" + (/^(up|down|trash|phone|desk|undo|spark|send|refresh|copy|edit|page|upload|image|brush|mail|users|history|card|wand|tpl|blank|wp|zip|code|db)$/.test(name) ? "b-" : "w-") + name); s.appendChild(u); return s;
   }
   function button(label, cls, icon, onclick) {
     var b = el("button", "btn " + (cls || "sec")); b.type = "button";
@@ -83,10 +83,10 @@
   function failScreen(e, retry) { var a = el("div", "bld-actions"); a.appendChild(button(t("retry"), "primary", "refresh", retry)); mount(state("bad", "alert", errText(e), "", a)); }
   function siteOrNull(id) { return call("GET", P(id, "/site")).then(null, function (e) { if (e.code === "site_not_found") return null; throw e; }); }
   function siteState(s) {
-    if (!s) return { label: t("st.nosite"), tone: "mute" };
+    if (!s) return { label: t("st.nosite"), tone: "mute", key: "draft" };
     var st = s.status || {};
-    if (st.publishedRev == null) return { label: t("st.draft"), tone: "mute" };
-    return st.dirty ? { label: t("st.changed"), tone: "warn" } : { label: t("st.published"), tone: "ok" };
+    if (st.publishedRev == null) return { label: t("st.draft"), tone: "mute", key: "draft" };
+    return st.dirty ? { label: t("st.changed"), tone: "warn", key: "changed" } : { label: t("st.published"), tone: "ok", key: "published" };
   }
   function liveUrl(id, st) {
     var pubs = (st && st.publishes) || []; if (!pubs.length || !pubs[pubs.length - 1].jobId) return Promise.resolve("");
@@ -108,119 +108,200 @@
   }
 
   /* ═════════ Workspace ═════════ */
-  var WS_TABS = ["sites", "create", "import", "account"];
-  function wsTab() { var h = String(location.hash || "").replace("#", ""); return WS_TABS.indexOf(h) >= 0 ? h : "sites"; }
-  function wsShell(cur, body) {
-    var w = el("div", "web-shell"), nav = el("nav", "web-tabs"); nav.setAttribute("aria-label", t("ws.title")); nav.setAttribute("role", "tablist");
-    WS_TABS.forEach(function (k) {
-      var a = el("a", "web-tab", t("ws.tabs." + k)); a.href = "#" + k; a.setAttribute("role", "tab"); a.setAttribute("aria-selected", k === cur ? "true" : "false"); if (k === cur) a.setAttribute("aria-current", "page"); nav.appendChild(a);
-    }); w.appendChild(nav); w.appendChild(body); return w;
+  var WS_TABS = ["home", "create", "import", "sites", "account"], WS_ICO = { home: "home", create: "plus", import: "upload", sites: "grid", account: "card" };
+  function hashOf() { return String(location.hash || "").replace("#", ""); }
+  function wsTab() { var h = hashOf(); return WS_TABS.indexOf(h) >= 0 ? h : "home"; }
+  function dataHref(k) { return root.getAttribute("data-" + k) || ""; }
+  function navItem(href, icon, label, active) { var a = el("a", "web-nav"); a.href = href; a.appendChild(ico(icon)); a.appendChild(el("span", "", label)); if (active) a.setAttribute("aria-current", "page"); return a; }
+  function appShell(items, body, promo, label) {
+    var w = el("div", "webapp"), side = el("aside", "web-side"), nav = el("nav", "web-navs"); nav.setAttribute("aria-label", label || t("ws.title"));
+    items.forEach(function (n) { nav.appendChild(n); }); side.appendChild(nav); if (promo) side.appendChild(promo); w.appendChild(side); w.appendChild(body); return w;
+  }
+  function promoCard() {
+    var h = dataHref("services"); if (!h) return null; var a = el("a", "web-promo"); a.href = h; a.appendChild(ico("spark")); a.appendChild(el("b", "", t("ws.promo.title"))); a.appendChild(el("span", "web-promo-go", t("ws.promo.cta"))); return a;
   }
   function showWs() {
     if (!CORE) { mount(state("", "alert", t("ws.notConfigured"))); return; }
-    var cur = wsTab(); var body = el("div", "web-body"); mount(wsShell(cur, body)); loading(body);
-    var done = function (n) { clear(body); body.appendChild(n); };
-    if (cur === "sites") wsSites().then(done, function (e) { done(state("bad", "alert", errText(e))); });
-    else if (cur === "create") done(wsCreate());
+    var cur = wsTab(), body = el("div", "web-main"); body.setAttribute("data-view", cur);
+    var items = WS_TABS.map(function (k) { var a = navItem("#" + k, WS_ICO[k], t("ws.nav." + k), k === cur); a.setAttribute("data-nav", k); return a; });
+    items.push(navItem(url("account"), "gear", t("ws.nav.settings"), false)); items.push(navItem(url("account") + "#support", "help", t("ws.nav.help"), false));
+    mount(appShell(items, body, promoCard())); loading(body);
+    var done = function (n) { clear(body); body.appendChild(n); }, bad = function (e) { done(state("bad", "alert", errText(e))); };
+    if (cur === "create") done(wsCreate());
     else if (cur === "import") done(wsImport());
-    else wsAccount().then(done, function (e) { done(state("bad", "alert", errText(e))); });
+    else if (cur === "account") wsAccount().then(done, bad);
+    else loadItems().then(function (items2) { done(cur === "home" ? viewHome(items2) : viewSites(items2)); }, bad);
   }
   function dashHref(id, tab) { return url("website") + "?id=" + encodeURIComponent(id) + (tab ? "#" + tab : ""); }
-  function builderHref(id, pg) { return url("builder") + "?site=" + encodeURIComponent(id) + (pg ? "&page=" + encodeURIComponent(pg) : ""); }
-
-  function wsSites() {
+  function builderHref(id, pg, tab) { return url("builder") + "?site=" + encodeURIComponent(id) + (pg ? "&page=" + encodeURIComponent(pg) : "") + (tab ? "&tab=" + tab : ""); }
+  function safeColor(c, d) { return /^#[0-9a-f]{3,8}$/i.test(String(c || "")) ? c : d; }
+  function when(ts) {
+    var d = Number(ts) || Date.parse(ts); if (!d) return "";
+    try {
+      var rtf = new Intl.RelativeTimeFormat(A.meta("sabyor-lang") || doc.documentElement.lang || "en", { numeric: "auto" }), df = Math.round((d - Date.now()) / 1000), ab = Math.abs(df);
+      return ab < 3600 ? rtf.format(Math.round(df / 60), "minute") : ab < 86400 ? rtf.format(Math.round(df / 3600), "hour") : rtf.format(Math.round(df / 86400), "day");
+    } catch (e) { return ""; }
+  }
+  function liveFromJobs(id) {
+    return call("GET", P(id, "/jobs")).then(function (r) {
+      var js = (r.jobs || []).filter(function (j) { return j.status === "succeeded" && j.result && j.result.url; }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      var u = js.length ? js[0].result.url : ""; return /^https:\/\/[a-z0-9.-]+(:\d+)?(\/.*)?$/i.test(u) ? u : "";
+    }, function () { return ""; });
+  }
+  function loadItems() {
     return call("GET", "/v1/projects").then(function (r) {
-      var ps = r.projects || [];
-      return Promise.all(ps.map(function (p) { return siteOrNull(p.id).then(function (s) { return { p: p, s: s }; }); })).then(function (items) {
-        var w = head(t("ws.tabs.sites"), t("ws.sub"));
-        if (!items.length) {
-          var a = el("div", "bld-actions"); a.appendChild(link(t("ws.tabs.create"), "#create", "primary", "plus")); a.appendChild(link(t("ws.tabs.import"), "#import", "line", "doc"));
-          w.appendChild(state("", "store", t("sites.empty"), t("sites.emptyText"), a)); return w;
-        }
-        var ul = el("ul", "bld-list"); ul.setAttribute("data-sites", "");
-        items.forEach(function (it) {
-          var li = el("li", "bld-card"), top = el("div", "bld-card-top"), idb = el("div", "bld-id"), st = siteState(it.s);
-          li.setAttribute("data-site-id", it.p.id); idb.appendChild(el("h3", "", it.p.name)); var ad = el("p", "bld-addr"); ad.appendChild(bdi(it.p.id)); idb.appendChild(ad);
-          top.appendChild(idb); top.appendChild(pill(st.label, st.tone)); li.appendChild(top);
-          if (it.s && it.s.doc) li.appendChild(help(t("sites.pages", { n: it.s.doc.pages.length })));
-          var acts = el("div", "bld-actions"); acts.appendChild(link(t("sites.dash"), dashHref(it.p.id), "primary", "grid"));
-          if (it.s) acts.appendChild(link(t("sites.builder"), builderHref(it.p.id), "line", "browser"));
-          li.appendChild(acts);
-          if (it.s && it.s.status && it.s.status.publishedRev != null) liveUrl(it.p.id, it.s.status).then(function (u) { if (u) li.insertBefore(liveLink(u), acts); });
-          ul.appendChild(li);
+      var ps = (r.projects || []).slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      return Promise.all(ps.map(function (p) {
+        return siteOrNull(p.id).then(function (s) {
+          if (s) return { p: p, s: s, st: siteState(s) };
+          return call("GET", P(p.id, "/versions")).then(function (v) { return (v.versions || []).some(function (x) { return x.live; }); }, function () { return false; }).then(function (live) {
+            return { p: p, s: null, imported: true, st: live ? { label: t("st.published"), tone: "ok", key: "published" } : { label: t("card.empty"), tone: "mute", key: "draft" } };
+          });
         });
-        w.appendChild(ul); return w;
-      });
+      }));
     });
   }
+  function siteCard(it) {
+    var li = el("li", "web-sc"), th = el("div", "web-sc-th"), theme = it.s && it.s.doc && it.s.doc.site && it.s.doc.site.theme || {};
+    li.setAttribute("data-site-id", it.p.id); th.style.background = "linear-gradient(135deg," + safeColor(theme.primary, "#1d7a4f") + "," + safeColor(theme.bg, "#0d1a14") + ")";
+    th.appendChild(el("b", "", String(it.p.name || it.p.id).trim().charAt(0).toUpperCase())); th.appendChild(pill(it.st.label, it.st.tone)); li.appendChild(th);
+    var bd = el("div", "web-sc-bd"); bd.appendChild(el("h3", "", it.p.name));
+    var dom = el("p", "web-sc-dom"); dom.appendChild(bdi(it.p.id)); bd.appendChild(dom);
+    var upd = it.s && it.s.updatedAt ? when(it.s.updatedAt) : ""; var meta = el("p", "web-sc-meta", upd ? t("card.updated", { when: upd }) : it.imported ? t("card.imported") : ""); bd.appendChild(meta);
+    var acts = el("div", "bld-actions"); acts.appendChild(link(t("card.manage"), dashHref(it.p.id), "primary", "grid")); if (it.s) acts.appendChild(link(t("card.edit"), builderHref(it.p.id), "line", "edit")); bd.appendChild(acts); li.appendChild(bd);
+    (it.s && it.s.status && it.s.status.publishedRev != null ? liveUrl(it.p.id, it.s.status) : it.imported && it.st.key === "published" ? liveFromJobs(it.p.id) : Promise.resolve("")).then(function (u) {
+      if (u) { dom.textContent = ""; var a = liveLink(u); dom.appendChild(a); } else if (!it.imported) { dom.textContent = ""; dom.appendChild(doc.createTextNode(t("card.notPublished"))); }
+    });
+    return li;
+  }
+  function viewHome(items) {
+    var w = el("div", "web-wrap"), hero = el("div", "web-hero"), r = el("div", "ring"); r.appendChild(ico("store")); hero.appendChild(r);
+    var tx = el("div"); tx.appendChild(el("h2", "web-h1", t("ws.welcome"))); tx.appendChild(help(t("ws.welcomeSub"))); hero.appendChild(tx); w.appendChild(hero);
+    if (!items.length) {
+      var c = card(t("ws.first.title")); c.setAttribute("data-first", ""); c.appendChild(help(t("ws.first.text")));
+      var ol = el("ol", "web-steps"); ["s1", "s2", "s3"].forEach(function (k, i) { var li = el("li"); li.appendChild(el("i", "", String(i + 1))); li.appendChild(el("span", "", t("ws.first." + k))); ol.appendChild(li); }); c.appendChild(ol);
+      var a = el("div", "bld-actions"); a.appendChild(link(t("ws.first.title"), "#create", "primary", "plus")); a.appendChild(link(t("ws.nav.import"), "#import", "line", "upload")); c.appendChild(a); w.appendChild(c); return w;
+    }
+    var bigs = el("div", "web-bigs");
+    [["create", "plus", "lime"], ["import", "upload", "dark"]].forEach(function (b) {
+      var a = el("a", "web-big " + b[2]); a.href = "#" + b[0]; a.appendChild(ico(b[1])); a.appendChild(el("b", "", t("ws.big." + b[0]))); a.appendChild(el("span", "", t("ws.big." + b[0] + "D"))); bigs.appendChild(a);
+    }); w.appendChild(bigs);
+    var hd = el("div", "web-sec"); hd.appendChild(el("h3", "", t("ws.mine") + " (" + items.length + ")")); hd.appendChild(link(t("ws.viewAll"), "#sites", "sec", "chevi")); w.appendChild(hd);
+    var ul = el("ul", "web-grid"); ul.setAttribute("data-sites", ""); items.slice(0, 6).forEach(function (it) { ul.appendChild(siteCard(it)); }); w.appendChild(ul); return w;
+  }
+  function viewSites(items) {
+    var w = head(t("ws.mine") + " (" + items.length + ")", t("ws.sub"));
+    if (!items.length) { var a = el("div", "bld-actions"); a.appendChild(link(t("ws.first.title"), "#create", "primary", "plus")); w.appendChild(state("", "store", t("sites.empty"), t("sites.emptyText"), a)); return w; }
+    var q = input("search", "", 80); q.placeholder = t("ws.search"); q.setAttribute("aria-label", t("ws.search")); q.setAttribute("data-search", ""); var fl = "all", ul = el("ul", "web-grid"), none = help(t("ws.noMatch"));
+    ul.setAttribute("data-sites", ""); none.hidden = true;
+    var bar = el("div", "web-bar"); bar.appendChild(q); bar.appendChild(chips(["all", "published", "draft", "changed"].map(function (k) { return { v: k, label: t("ws.f." + k) }; }), fl, function (v) { fl = v; apply(); }, t("ws.mine"))); w.appendChild(bar);
+    var cards = items.map(function (it) { var li = siteCard(it); ul.appendChild(li); return { it: it, li: li }; });
+    function apply() {
+      var s = q.value.trim().toLowerCase(), n = 0;
+      cards.forEach(function (c) { var ok = (fl === "all" || c.it.st.key === fl) && (!s || (c.it.p.name + " " + c.it.p.id).toLowerCase().indexOf(s) >= 0); c.li.hidden = !ok; if (ok) n++; }); none.hidden = n > 0;
+    } q.addEventListener("input", apply); w.appendChild(ul); w.appendChild(none); return w;
+  }
 
+  function backLink() { return link(t("cr.back"), "#home", "sec", "chevi"); }
   function wsCreate() {
-    var w = head(t("cr.heading")), form = el("form", "bld-form"), created = null, sending = false, method = "ai", lang = A.meta("sabyor-lang") || "en", tpl = "landing", touched = false;
-    form.noValidate = true; form.setAttribute("data-create-form", "");
-    var name = input("text", "", 80), addr = input("text", "", 63); addr.setAttribute("dir", "ltr");
-    addr.addEventListener("input", function () { touched = true; }); name.addEventListener("input", function () { if (!touched) addr.value = slugify(name.value); });
-    form.appendChild(field("web-name", t("cr.name"), name)); form.appendChild(field("web-addr", t("cr.address"), addr, t("cr.addressHelp")));
-    var lw = el("div", "bld-f"); lw.appendChild(el("p", "bld-lab", t("cr.lang")));
-    lw.appendChild(chips([{ v: "ar", label: "AR" }, { v: "fr", label: "FR" }, { v: "en", label: "EN" }], lang, function (v) { lang = v; }, t("cr.lang"))); form.appendChild(lw);
-    var mw = el("div", "bld-f"); mw.appendChild(el("p", "bld-lab", t("cr.method"))); var cards = el("div", "bld-methods"); cards.setAttribute("role", "group"); cards.setAttribute("aria-label", t("cr.method"));
-    [["ai", "spark"], ["template", "page"], ["manual", "edit"]].forEach(function (m) {
-      var c = el("button", "bld-m"); c.type = "button"; c.setAttribute("data-v", m[0]); c.appendChild(ico(m[1])); var tx = el("span", "tx"); tx.appendChild(el("b", "", t("cr.m." + m[0]))); tx.appendChild(el("span", "", t("cr.m." + m[0] + "_d"))); c.appendChild(tx);
-      c.addEventListener("click", function () { method = m[0]; paint(); }); cards.appendChild(c);
-    }); mw.appendChild(cards); form.appendChild(mw);
-    var brief = textarea("", 5, 2000), bw = field("web-brief", t("cr.brief"), brief, t("cr.briefHelp")); form.appendChild(bw);
-    var tw = el("div", "bld-f"); tw.appendChild(el("p", "bld-lab", t("cr.template")));
-    tw.appendChild(chips(TEMPLATES.map(function (x) { return { v: x, label: t("cr.tpl." + x) }; }), tpl, function (v) { tpl = v; }, t("cr.template"))); form.appendChild(tw);
-    function paint() {
-      Array.prototype.forEach.call(cards.children, function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-v") === method ? "true" : "false"); });
-      bw.hidden = method !== "ai"; tw.hidden = method !== "template";
-    } paint();
-    var submit = button(t("cr.submit"), "primary", "plus"); submit.type = "submit"; form.appendChild(submit);
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault(); if (sending) return; flash("");
-      var nm = name.value.trim(), id = addr.value.trim().toLowerCase(), bf = brief.value.trim();
-      if (!nm) { flash(A.tr("builder.err.bad_request")); name.focus(); return; }
-      if (!created && !SLUG_RE.test(id)) { flash(A.tr("builder.err.bad_project")); addr.focus(); return; }
-      if (method === "ai" && (bf.length < 8 || bf.length > 2000)) { flash(A.tr("builder.err.bad_request")); brief.focus(); return; }
-      sending = true; submit.disabled = true; submit.lastChild.textContent = t("cr.creating");
-      var body = { source: method, language: lang, name: nm }; if (method === "ai") body.brief = bf; if (method === "template") body.template = tpl;
-      var step = created ? Promise.resolve() : call("POST", "/v1/projects", { name: nm, id: id }).then(function () { created = id; });
-      step.then(function () { return call("POST", P(created, "/site"), body); }).then(function () { location.href = dashHref(created); }, function (e) {
-        sending = false; submit.disabled = false; submit.lastChild.textContent = t("cr.submit"); if (created) addr.disabled = true; flash(errText(e));
-      });
-    });
-    w.appendChild(form); return w;
+    var w = el("div", "web-wrap"), host = el("div", "web-host"), method = "", lang = A.meta("sabyor-lang") || "en", tpl = "landing";
+    flashBox = el("p", "bld-flash"); flashBox.hidden = true; flashBox.setAttribute("role", "alert");
+    function stepOne() {
+      clear(host); flash(""); host.appendChild(backLink()); host.appendChild(el("h2", "web-h1", t("cr.title"))); host.appendChild(help(t("cr.sub")));
+      var cards = el("div", "web-mcs");
+      [["ai", "wand"], ["template", "tpl"], ["manual", "blank"]].forEach(function (m) {
+        var c = el("article", "web-mc"), r = el("div", "ring"); r.appendChild(ico(m[1])); c.appendChild(r); c.appendChild(el("h3", "", t("cr.m." + m[0]))); c.appendChild(el("p", "", t("cr.m." + m[0] + "_d")));
+        var b = button(t("cr.go." + m[0]), "primary", "send", function () { method = m[0]; stepTwo(); }); b.setAttribute("data-v", m[0]); c.appendChild(b); cards.appendChild(c);
+      }); host.appendChild(cards);
+      var im = el("p", "web-alt", t("cr.importHint") + " "); var a = el("a", "", t("cr.importLink")); a.href = "#import"; im.appendChild(a); host.appendChild(im);
+    }
+    function stepTwo() {
+      clear(host); flash(""); host.appendChild(button(t("cr.change"), "sec", "chevi", stepOne)); host.appendChild(el("h2", "web-h1", t("cr.m." + method))); host.appendChild(help(t("cr.m." + method + "_d"))); host.appendChild(flashBox);
+      var form = el("form", "bld-form"), created = null, sending = false, touched = false; form.noValidate = true; form.setAttribute("data-create-form", ""); form.setAttribute("data-method", method);
+      var name = input("text", "", 80), addr = input("text", "", 63); addr.setAttribute("dir", "ltr");
+      addr.addEventListener("input", function () { touched = true; }); name.addEventListener("input", function () { if (!touched) addr.value = slugify(name.value); });
+      form.appendChild(el("h3", "", t("cr.step2"))); form.appendChild(field("web-name", t("cr.name"), name)); form.appendChild(field("web-addr", t("cr.address"), addr, t("cr.addressHelp")));
+      var lw = el("div", "bld-f"); lw.appendChild(el("p", "bld-lab", t("cr.lang")));
+      lw.appendChild(chips([{ v: "ar", label: "AR" }, { v: "fr", label: "FR" }, { v: "en", label: "EN" }], lang, function (v) { lang = v; }, t("cr.lang"))); form.appendChild(lw);
+      var brief = textarea("", 5, 2000);
+      if (method === "ai") form.appendChild(field("web-brief", t("cr.brief"), brief, t("cr.briefHelp")));
+      if (method === "template") { var tw = el("div", "bld-f"); tw.appendChild(el("p", "bld-lab", t("cr.template"))); tw.appendChild(chips(TEMPLATES.map(function (x) { return { v: x, label: t("cr.tpl." + x) }; }), tpl, function (v) { tpl = v; }, t("cr.template"))); form.appendChild(tw); }
+      var submit = button(t("cr.submit"), "primary", "plus"); submit.type = "submit"; form.appendChild(submit);
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault(); if (sending) return; flash("");
+        var nm = name.value.trim(), id = addr.value.trim().toLowerCase(), bf = brief.value.trim();
+        if (!nm) { flash(A.tr("builder.err.bad_request")); name.focus(); return; }
+        if (!created && !SLUG_RE.test(id)) { flash(A.tr("builder.err.bad_project")); addr.focus(); return; }
+        if (method === "ai" && (bf.length < 8 || bf.length > 2000)) { flash(A.tr("builder.err.bad_request")); brief.focus(); return; }
+        sending = true; submit.disabled = true; submit.lastChild.textContent = t("cr.creating");
+        var body = { source: method, language: lang, name: nm }; if (method === "ai") body.brief = bf; if (method === "template") body.template = tpl;
+        var step = created ? Promise.resolve() : call("POST", "/v1/projects", { name: nm, id: id }).then(function () { created = id; });
+        step.then(function () { return call("POST", P(created, "/site"), body); }).then(function () { location.href = dashHref(created); }, function (e) {
+          sending = false; submit.disabled = false; submit.lastChild.textContent = t("cr.submit"); if (created) addr.disabled = true; flash(errText(e));
+        });
+      }); host.appendChild(form);
+    }
+    w.appendChild(host); stepOne(); return w;
   }
 
+  var IMPORT_SRC = [["url", "link", 1], ["wxr", "wp", 1], ["backup", "zip", 1], ["sql", "db", 1], ["zip", "code", 1], ["github", "code", 0], ["other", "upload", 0]];
+  var IMPORT_ACCEPT = { wxr: ".xml,application/xml,text/xml", backup: ".zip,application/zip", sql: ".sql,.txt,text/plain", zip: ".zip,application/zip" };
   function wsImport() {
-    var w = head(t("im.heading"), t("im.lead")), form = el("form", "bld-form"), kind = "wxr", created = null, busy = false, out = el("div");
-    form.noValidate = true; form.setAttribute("data-import-form", "");
-    var name = input("text", "", 80), addr = input("text", "", 63), file = input("file"), site = input("url", "", 500); addr.setAttribute("dir", "ltr"); site.setAttribute("dir", "ltr");
-    file.accept = ".xml,application/xml,text/xml"; var touched = false;
-    addr.addEventListener("input", function () { touched = true; }); name.addEventListener("input", function () { if (!touched) addr.value = slugify(name.value); });
-    form.appendChild(field("im-name", t("im.name"), name)); form.appendChild(field("im-addr", t("im.address"), addr, t("cr.addressHelp")));
-    var kw = el("div", "bld-f"); kw.appendChild(el("p", "bld-lab", t("im.kind")));
-    kw.appendChild(chips([{ v: "wxr", label: t("im.k.wxr") }, { v: "url", label: t("im.k.url") }], kind, function (v) { kind = v; paint(); }, t("im.kind"))); form.appendChild(kw);
-    var fw = field("im-file", t("im.file"), file), uw = field("im-url", t("im.url"), site); form.appendChild(fw); form.appendChild(uw);
-    function paint() { fw.hidden = kind !== "wxr"; uw.hidden = kind !== "url"; } paint();
-    var go = button(t("im.go"), "primary", "doc"); go.type = "submit"; form.appendChild(go); form.appendChild(help(t("im.note")));
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault(); if (busy) return; flash(""); clear(out);
-      var nm = name.value.trim(), id = addr.value.trim().toLowerCase();
-      if (!nm) { flash(A.tr("builder.err.bad_request")); name.focus(); return; }
-      if (!created && !SLUG_RE.test(id)) { flash(A.tr("builder.err.bad_project")); addr.focus(); return; }
-      if (kind === "wxr" && !(file.files && file.files[0])) { flash(A.tr("builder.err.bad_request")); file.focus(); return; }
-      if (kind === "url" && !/^https:\/\/[^\s]+$/i.test(site.value.trim())) { flash(A.tr("builder.err.bad_request")); site.focus(); return; }
-      busy = true; go.disabled = true; go.lastChild.textContent = t("im.analyzing");
-      var make = created ? Promise.resolve() : call("POST", "/v1/projects", { name: nm, id: id }).then(function () { created = id; });
-      make.then(function () {
-        if (kind === "wxr") return file.files[0].arrayBuffer().then(function (buf) { return call("PUT", P(created, "/wordpress/upload?kind=wxr"), undefined, buf); });
-        return call("POST", P(created, "/wordpress/imports"), { url: site.value.trim() });
-      }).then(function (r) { busy = false; go.disabled = false; go.lastChild.textContent = t("im.go"); report(out, created, r); }, function (e) {
-        busy = false; go.disabled = false; go.lastChild.textContent = t("im.go");
-        var inf = e && e.info && e.info.details && e.info.details.import; if (inf) { report(out, created, { import: inf, report: null }); return; } flash(errText(e));
-      });
-    });
-    w.appendChild(form); w.appendChild(out); return w;
+    var w = el("div", "web-wrap"), host = el("div", "web-host"), out = el("div");
+    flashBox = el("p", "bld-flash"); flashBox.hidden = true; flashBox.setAttribute("role", "alert");
+    function stepOne() {
+      clear(host); clear(out); flash(""); host.appendChild(backLink()); host.appendChild(el("h2", "web-h1", t("im.title"))); host.appendChild(help(t("im.sub")));
+      var g = el("div", "web-srcs");
+      IMPORT_SRC.forEach(function (s) {
+        var c = el(s[2] ? "button" : "div", "web-src" + (s[2] ? "" : " off")); c.setAttribute("data-src", s[0]);
+        if (s[2]) c.type = "button"; else c.setAttribute("aria-disabled", "true");
+        var r = el("div", "ring"); r.appendChild(ico(s[1])); c.appendChild(r); c.appendChild(el("b", "", t("im.src." + s[0]))); c.appendChild(el("span", "", t("im.src." + s[0] + "_d")));
+        if (s[2]) c.appendChild(el("i", "web-src-go", t("im.pick"))); else c.appendChild(pill(t("im.soon"), "mute"));
+        if (s[2]) c.addEventListener("click", function () { stepTwo(s[0]); }); g.appendChild(c);
+      }); host.appendChild(g);
+    }
+    function stepTwo(kind) {
+      clear(host); clear(out); flash(""); host.appendChild(button(t("im.back"), "sec", "chevi", stepOne)); host.appendChild(el("h2", "web-h1", t("im.src." + kind))); host.appendChild(help(t("im.src." + kind + "_d"))); host.appendChild(flashBox);
+      var form = el("form", "bld-form"), created = null, busy = false, touched = false; form.noValidate = true; form.setAttribute("data-import-form", ""); form.setAttribute("data-kind", kind);
+      var name = input("text", "", 80), addr = input("text", "", 63); addr.setAttribute("dir", "ltr");
+      addr.addEventListener("input", function () { touched = true; }); name.addEventListener("input", function () { if (!touched) addr.value = slugify(name.value); });
+      form.appendChild(field("im-name", t("im.name"), name)); form.appendChild(field("im-addr", t("im.address"), addr, t("cr.addressHelp")));
+      var file = null, site = null;
+      if (kind === "url") { site = input("url", "", 500); site.setAttribute("dir", "ltr"); form.appendChild(field("im-url", t("im.url"), site)); }
+      else { file = input("file"); file.accept = IMPORT_ACCEPT[kind]; form.appendChild(field("im-file", t("im.fileAny"), file)); }
+      var go = button(t("im.go"), "primary", "upload"); go.type = "submit"; form.appendChild(go); if (kind !== "zip") form.appendChild(help(t("im.note")));
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault(); if (busy) return; flash(""); clear(out);
+        var nm = name.value.trim(), id = addr.value.trim().toLowerCase();
+        if (!nm) { flash(A.tr("builder.err.bad_request")); name.focus(); return; }
+        if (!created && !SLUG_RE.test(id)) { flash(A.tr("builder.err.bad_project")); addr.focus(); return; }
+        if (file && !(file.files && file.files[0])) { flash(A.tr("builder.err.bad_request")); file.focus(); return; }
+        if (site && !/^https:\/\/[^\s]+$/i.test(site.value.trim())) { flash(A.tr("builder.err.bad_request")); site.focus(); return; }
+        busy = true; go.disabled = true; go.lastChild.textContent = t("im.analyzing");
+        var done = function () { busy = false; go.disabled = false; go.lastChild.textContent = t("im.go"); };
+        var make = created ? Promise.resolve() : call("POST", "/v1/projects", { name: nm, id: id }).then(function () { created = id; });
+        make.then(function () {
+          if (kind === "url") return call("POST", P(created, "/wordpress/imports"), { url: site.value.trim() });
+          return file.files[0].arrayBuffer().then(function (buf) { return call("PUT", kind === "zip" ? P(created, "/upload") : P(created, "/wordpress/upload?kind=" + kind), undefined, buf); });
+        }).then(function (r) { done(); if (kind === "zip") zipReport(out, created, r); else report(out, created, r); }, function (e) {
+          done(); if (kind === "zip" && e.status === 422) { flash(t("im.zip.bad")); return; }
+          var inf = e && e.info && e.info.details && e.info.details.import; if (inf) { report(out, created, { import: inf, report: null }); return; } flash(errText(e));
+        });
+      }); host.appendChild(form);
+    }
+    w.appendChild(host); w.appendChild(out); stepOne(); return w;
+  }
+  function zipReport(box, id, r) {
+    clear(box); var rep = r && r.report || {}, c = card(t("im.zip.report")); c.setAttribute("data-zip-report", "");
+    var ul = el("ul", "web-counts"); [[t("im.zip.files", { n: (Array.isArray(rep.files) ? rep.files.length : rep.files && typeof rep.files === "object" ? (rep.files.count != null ? rep.files.count : Object.keys(rep.files).length) : Number(rep.files) || 0) }), ""], [t("im.zip.risks", { n: (rep.risks || []).length }), ""]].forEach(function (x) { var li = el("li"); li.appendChild(el("span", "", x[0])); ul.appendChild(li); }); c.appendChild(ul);
+    var jobBox = el("div"), pub = button(t("im.zip.publish"), "primary", "send", function () {
+      pub.disabled = true; pub.lastChild.textContent = t("im.zip.publishing"); flash("");
+      call("POST", P(id, "/deployments"), { env: "production", uploadId: r.uploadId, subdomain: id }).then(function (j) { return track(id, j.job.id, jobBox); }).then(function (job) {
+        if (job.status !== "succeeded") { pub.disabled = false; pub.lastChild.textContent = t("im.zip.publish"); flash(t("pu.job.failed")); return; }
+        clear(pub.parentNode); c.appendChild(el("p", "bld-ok", t("im.zip.done"))); var a = el("div", "bld-actions");
+        var u = job.result && job.result.url; if (u && /^https:\/\//i.test(u)) a.appendChild(liveLink(u)); a.appendChild(link(t("im.open"), dashHref(id), "primary", "grid")); c.appendChild(a);
+      }, function (e) { pub.disabled = false; pub.lastChild.textContent = t("im.zip.publish"); flash(errText(e)); });
+    }); pub.setAttribute("data-zip-publish", ""); var acts = el("div", "bld-actions"); acts.appendChild(pub); c.appendChild(jobBox); c.appendChild(acts); box.appendChild(c);
   }
   function report(box, id, r) {
     clear(box); var imp = r && r.import || {}, sm = imp.summary || {}, c = card(t("im.report")); c.setAttribute("data-import-report", "");
@@ -245,10 +326,12 @@
       var email = s && (s.email || (s.user && s.user.email)) || "";
       var dl = el("dl", "web-kv"); function row(k, v, ltr) { dl.appendChild(el("dt", "", k)); var d = el("dd"); d.appendChild(ltr ? bdi(v) : doc.createTextNode(v)); dl.appendChild(d); }
       row(t("ac.email"), email || "—", true); row(t("ac.sites"), String(ps.length));
-      var plan = ps.length ? call("GET", P(ps[0].id)).then(function (p) { return p && p.usage && p.usage.plan; }, function () { return ""; }) : Promise.resolve("");
-      return plan.then(function (pl) {
+      var plan = ps.length ? call("GET", P(ps[0].id)).then(function (p) { return p; }, function () { return null; }) : Promise.resolve(null);
+      return plan.then(function (pj) {
+        var pl = pj && pj.usage && pj.usage.plan;
         row(t("ac.plan"), pl ? (A.tr("web.plan." + pl) || pl) : "—"); c.appendChild(dl);
         var acts = el("div", "bld-actions"); acts.appendChild(link(t("ac.settings"), url("account"), "line", "user")); c.appendChild(acts); w.appendChild(c);
+        if (pj && pj.usage) { var us = card(t("ov.usage")); us.appendChild(usageList(pj.usage)); w.appendChild(us); }
         var b = card(t("ac.billingTitle")); b.appendChild(help(t("ac.billingNA"))); w.appendChild(b); return w;
       });
     });
@@ -265,23 +348,37 @@
   }
   function loadSite(id) {
     return Promise.all([call("GET", P(id)), siteOrNull(id)]).then(function (a) {
-      D = { id: id, project: a[0], rev: a[1] && a[1].rev, doc: a[1] && a[1].doc, status: a[1] && a[1].status, tab: dTab(), q: Promise.resolve() }; return D;
+      D = { id: id, project: a[0], rev: a[1] && a[1].rev, updatedAt: a[1] && a[1].updatedAt, doc: a[1] && a[1].doc, status: a[1] && a[1].status, tab: dTab(), q: Promise.resolve() }; return D;
     });
   }
   function pageOf(slug) { var ps = D.doc ? D.doc.pages : []; for (var i = 0; i < ps.length; i++) if (ps[i].slug === slug) return ps[i]; return null; }
+  var TAB_ICO = { overview: "grid", pages: "doc", media: "image", design: "brush", publish: "globe", seo: "search", forms: "mail", users: "users", backups: "history", services: "sliders" };
   function renderSite() {
-    var w = el("div", "web-shell"), top = el("div", "web-dhead"), back = link(t("d.back"), url("webspace"), "sec", "chevi"); top.appendChild(back);
-    var tt = el("div", "bld-id"); tt.appendChild(el("h2", "web-h2", D.project.project.name)); var ad = el("p", "bld-addr"); ad.appendChild(bdi(D.id)); tt.appendChild(ad); top.appendChild(tt);
-    var st = siteState(D.doc ? { status: D.status } : null); top.appendChild(pill(st.label, st.tone)); w.appendChild(top);
-    var nav = el("nav", "web-tabs"); nav.setAttribute("aria-label", D.project.project.name); nav.setAttribute("role", "tablist");
-    TABS.forEach(function (k) { var a = el("a", "web-tab", t("d.tabs." + k)); a.href = "#" + k; a.setAttribute("role", "tab"); a.setAttribute("data-tab", k); a.setAttribute("aria-selected", k === D.tab ? "true" : "false"); nav.appendChild(a); });
-    var bl = el("a", "web-tab web-tab-ext", t("d.tabs.builder")); bl.href = builderHref(D.id); bl.setAttribute("data-open-builder", ""); nav.appendChild(bl); w.appendChild(nav);
-    D.panel = el("div", "web-body"); flashBox = el("p", "bld-flash"); flashBox.hidden = true; flashBox.setAttribute("role", "alert"); w.appendChild(flashBox); w.appendChild(D.panel); mount(w); paintTab();
+    var items = [navItem(url("webspace"), "chevi", t("d.nav.back"), false)]; items[0].classList.add("back");
+    TABS.forEach(function (k) { var a = navItem("#" + k, TAB_ICO[k], t("d.tabs." + k), k === D.tab); a.setAttribute("data-tab", k); items.push(a); });
+    var bl = navItem(builderHref(D.id), "browser", t("d.tabs.builder"), false); bl.classList.add("ext"); bl.setAttribute("data-builder-nav", ""); if (D.doc) items.push(bl);
+    var main = el("div", "web-main"); flashBox = el("p", "bld-flash"); flashBox.hidden = true; flashBox.setAttribute("role", "alert");
+    main.appendChild(dashHeader()); main.appendChild(flashBox); D.panel = el("div", "web-body"); main.appendChild(D.panel);
+    mount(appShell(items, main, null, D.project.project.name)); paintTab();
+  }
+  function dashHeader() {
+    var c = el("section", "web-dh"), theme = D.doc && D.doc.site && D.doc.site.theme || {}, th = el("div", "web-dh-th"), nm = D.project.project.name;
+    th.style.background = "linear-gradient(135deg," + safeColor(theme.primary, "#1d7a4f") + "," + safeColor(theme.bg, "#0d1a14") + ")"; th.appendChild(el("b", "", String(nm || D.id).trim().charAt(0).toUpperCase())); c.appendChild(th);
+    var info = el("div", "web-dh-info"), row = el("div", "web-dh-row"), st = siteState(D.doc ? { status: D.status } : null); row.appendChild(el("h2", "web-h1", nm)); row.appendChild(pill(D.doc ? st.label : t("card.imported"), D.doc ? st.tone : "mute")); info.appendChild(row);
+    var dm = el("p", "web-sc-dom"); dm.appendChild(bdi(D.id)); info.appendChild(dm);
+    var upd = D.doc && D.updatedAt ? when(D.updatedAt) : ""; if (upd) info.appendChild(el("p", "web-sc-meta", t("card.updated", { when: upd })));
+    (D.doc ? (D.status && D.status.publishedRev != null ? liveUrl(D.id, D.status) : Promise.resolve("")) : liveFromJobs(D.id)).then(function (u) { if (u) { dm.textContent = ""; dm.appendChild(liveLink(u)); } });
+    c.appendChild(info);
+    if (D.doc) {
+      var a = el("div", "bld-actions"), ed = link(t("d.openEditor"), builderHref(D.id), "primary", "edit"); ed.setAttribute("data-open-builder", ""); a.appendChild(ed);
+      a.appendChild(link(t("d.preview"), builderHref(D.id, null, "preview"), "line", "browser")); c.appendChild(a);
+    }
+    return c;
   }
   function paintTab() {
-    D.tab = dTab(); Array.prototype.forEach.call(root.querySelectorAll(".web-tab[data-tab]"), function (a) { a.setAttribute("aria-selected", a.getAttribute("data-tab") === D.tab ? "true" : "false"); });
+    D.tab = dTab(); Array.prototype.forEach.call(root.querySelectorAll(".web-nav[data-tab]"), function (a) { if (a.getAttribute("data-tab") === D.tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     clear(D.panel); flash("");
-    if (!D.doc && ["overview", "backups", "services"].indexOf(D.tab) < 0) { D.panel.appendChild(state("", "alert", t("d.noSite"), "", link(t("sites.builder"), builderHref(D.id), "primary", "browser"))); return; }
+    if (!D.doc && ["overview", "publish", "backups", "services"].indexOf(D.tab) < 0) { D.panel.appendChild(state("", "alert", t("d.noSite"), t("d.imported"))); return; }
     ({ overview: tabOverview, pages: tabPages, media: tabMedia, design: tabDesign, publish: tabPublish, seo: tabSeo, forms: tabForms, users: tabUsers, backups: tabBackups, services: tabServices })[D.tab]();
   }
   function patch(ops) {
@@ -294,9 +391,11 @@
     D.q = D.q.then(run, run); return D.q;
   }
   function refresh() { return call("GET", P(D.id, "/site/status")).then(function (s) { D.status = s; return s; }); }
+  function fmtNum(n) { try { return Number(n).toLocaleString(A.meta("sabyor-lang") || "en"); } catch (e) { return String(n); } }
+  function fmtBytes(n) { var u = ["B", "KB", "MB", "GB", "TB"], i = 0, v = Number(n) || 0; while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; } return (i ? v.toFixed(v >= 100 ? 0 : 1) : String(Math.round(v))) + " " + u[i]; }
   function meter(k, m) {
     var li = el("li", "web-meter"), top = el("div", "top"); top.appendChild(el("span", "", A.tr("web.met." + k) || k.replace(/_/g, " ")));
-    var lim = m.limit == null ? "∞" : String(m.limit); top.appendChild(bdi(String(m.used) + " / " + lim + (m.unit ? " " + (A.tr("web.unit." + (m.unit === "minutes" ? "min" : m.unit)) || m.unit) : ""))); li.appendChild(top);
+    var by = m.unit === "bytes", f = by ? fmtBytes : fmtNum, lim = m.limit == null ? "∞" : f(m.limit); top.appendChild(bdi(f(m.used) + " / " + lim + (m.unit === "minutes" ? " " + t("unit.min") : ""))); li.appendChild(top);
     var bar = el("div", "bar"), fill = el("i"); fill.style.width = Math.max(0, Math.min(100, m.pct || 0)) + "%"; bar.appendChild(fill); li.appendChild(bar); return li;
   }
   function usageList(u) {
@@ -305,16 +404,19 @@
   }
 
   function tabOverview() {
-    var c = card(""), dl = el("dl", "web-kv"); function row(k, v, node) { dl.appendChild(el("dt", "", k)); var d = el("dd"); if (node) d.appendChild(node); else d.textContent = v; dl.appendChild(d); }
-    var st = siteState(D.doc ? { status: D.status } : null); var sp = el("span"); sp.appendChild(pill(st.label, st.tone)); row(t("ov.status"), "", sp);
-    row(t("ov.address"), "", bdi(D.id)); if (D.doc) { row(t("ov.pages"), String(D.doc.pages.length)); row(t("ov.rev"), String(D.rev)); }
-    c.appendChild(dl); var lb = el("div"); c.appendChild(lb); D.panel.appendChild(c);
-    liveUrl(D.id, D.status).then(function (u) { lb.appendChild(u ? liveLink(u) : help(t("ov.notPublished"))); });
-    var u = card(t("ov.usage")); u.appendChild(usageList(D.project.usage)); D.panel.appendChild(u);
-    var q = card(t("ov.actions")), a = el("div", "bld-actions");
-    if (D.doc) { a.appendChild(link(t("sites.builder"), builderHref(D.id), "primary", "browser")); a.appendChild(link(t("ov.goPublish"), "#publish", "line", "send")); }
-    else a.appendChild(link(t("sites.builder"), builderHref(D.id), "primary", "browser"));
-    q.appendChild(a); D.panel.appendChild(q);
+    var stats = el("ul", "web-stats"); stats.setAttribute("data-stats", "");
+    function stat(k, v) { var li = el("li"), b = el("b", "", String(v)); li.appendChild(b); li.appendChild(el("span", "", k)); stats.appendChild(li); return b; }
+    if (D.doc) { stat(t("ov.pages"), D.doc.pages.length); stat(t("ov.rev"), D.rev); }
+    var vb = stat(t("d.vers"), "—"); D.panel.appendChild(stats);
+    call("GET", P(D.id, "/versions")).then(function (r) { vb.textContent = String((r.versions || []).length); }, function () { });
+    var hc = card(t("d.status")), hl = el("p", "web-health", ""); hc.appendChild(hl); D.panel.appendChild(hc);
+    call("GET", P(D.id, "/health")).then(function (h) {
+      if (!h || !h.live) { hl.textContent = t("d.health.none"); return; }
+      hl.className = "web-health " + (h.ok ? "ok" : "bad"); hl.setAttribute("data-health", h.ok ? "ok" : "bad"); hl.appendChild(ico(h.ok ? "check" : "alert")); hl.appendChild(doc.createTextNode(" " + (h.ok ? t("d.health.ok") : t("d.health.bad"))));
+    }, function (e) { hl.textContent = errText(e); });
+    if (!D.doc) D.panel.appendChild(help(t("d.imported")));
+    if (D.doc) { var q = card(t("ov.actions")), a = el("div", "bld-actions"); a.appendChild(link(t("ov.goPublish"), "#publish", "primary", "send")); a.appendChild(link(t("d.tabs.pages"), "#pages", "line", "doc")); q.appendChild(a); D.panel.appendChild(q); }
+    var u = card(t("ov.usage")); u.classList.add("web-wide"); u.appendChild(usageList(D.project.usage)); D.panel.appendChild(u);
   }
 
   function tabPages() {
@@ -369,10 +471,10 @@
     var ul = el("ul"); Object.keys(d.unsupported || {}).forEach(function (k) { ul.appendChild(el("li", "", t("pu.dropped", { n: d.unsupported[k], t: k }))); }); w.appendChild(ul);
     var a = el("div", "bld-actions"); a.appendChild(button(t("pu.ackConfirm"), "primary", "send", onGo)); w.appendChild(a); box.appendChild(w);
   }
-  function track(jobId, box) {
+  function track(id, jobId, box) {
     var t0 = Date.now();
     function step() {
-      return call("GET", P(D.id, "/jobs/" + encodeURIComponent(jobId))).then(function (r) {
+      return call("GET", P(id, "/jobs/" + encodeURIComponent(jobId))).then(function (r) {
         var j = r.job || r; clear(box); var line = el("p", "bld-job"); line.setAttribute("data-job", j.status);
         line.appendChild(pill(t("pu.job." + (j.status === "succeeded" ? "succeeded" : j.status === "running" ? "running" : j.status === "queued" ? "queued" : "failed")), j.status === "succeeded" ? "ok" : j.status === "running" || j.status === "queued" ? "warn" : "bad")); box.appendChild(line);
         if (["succeeded", "failed", "needs_secrets", "unsupported", "cancelled"].indexOf(j.status) >= 0) return j;
@@ -399,7 +501,7 @@
       function run(ack) {
         if (busy) return; busy = true; pub.disabled = true; clear(ackBox); flash(""); pub.lastChild.textContent = t("pu.publishing");
         var body = { env: "production", subdomain: D.id }; if (ack) body.acknowledgeDropped = true;
-        D.q.then(function () { return call("POST", P(D.id, "/site/publish"), body); }).then(function (r) { return track(r.job.id, jobBox); }).then(function (job) {
+        D.q.then(function () { return call("POST", P(D.id, "/site/publish"), body); }).then(function (r) { return track(D.id, r.job.id, jobBox); }).then(function (job) {
           busy = false; pub.disabled = false; return refresh().then(function () { if (job.status === "succeeded") paintTab(); else { pub.lastChild.textContent = t("pu.republish"); flash(t("pu.job.failed")); } });
         }).catch(function (e) { busy = false; pub.disabled = false; pub.lastChild.textContent = t("pu.republish"); if (e.code === "unsupported_elements") showAck(ackBox, e, function () { run(true); }); else flash(errText(e)); });
       }

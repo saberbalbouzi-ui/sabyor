@@ -185,11 +185,11 @@
 
   /* ───── المحرّر ───── */
   var E = null;   // { id, rev, doc, status, notes, page, tab, q, saveEl, panel, tabs }
-  var wantPage = "";
+  var wantPage = "", wantTab = "", fromDash = false;
   function showEditor(id, tab) {
     loading();
     call("GET", P(id, "/site")).then(function (v) {
-      E = { id: id, rev: v.rev, doc: v.doc, status: v.status || null, notes: v.notes || [], page: "index", tab: tab || "content", q: Promise.resolve(), saveEl: null, panel: null, tabs: null, source: v.source };
+      E = { id: id, rev: v.rev, doc: v.doc, status: v.status || null, notes: v.notes || [], page: "index", tab: tab || wantTab || "content", q: Promise.resolve(), saveEl: null, panel: null, tabs: null, source: v.source };
       if (wantPage && pageOf(wantPage)) E.page = wantPage; wantPage = "";
       if (!pageOf(E.page)) E.page = E.doc.pages[0].slug;
       renderEditor();
@@ -202,7 +202,7 @@
   }
   function renderEditor() {
     var w = el("div", "bld-wrap"), head = el("div", "bld-ehead");
-    head.appendChild(button(t("ed.back"), "sec", "chevi", showList));
+    head.appendChild(button(fromDash ? t("ed.backDash") : t("ed.back"), "sec", "chevi", fromDash ? function () { location.href = String(A.meta("sabyor-url-website") || "") + "?id=" + encodeURIComponent(E.id); } : showList));
     var ttl = el("div", "bld-et"); ttl.appendChild(el("h2", "", E.doc.site.name)); E.saveEl = el("span", "bld-save"); E.saveEl.setAttribute("role", "status"); ttl.appendChild(E.saveEl); head.appendChild(ttl);
     w.appendChild(head);
     flashBox = el("p", "bld-flash"); flashBox.hidden = true; flashBox.setAttribute("role", "alert"); w.appendChild(flashBox);
@@ -502,7 +502,8 @@
     A.session().then(function (s) {
       if (!s) { A.goLogin(); return; }
       var m = /[?&]site=([a-z0-9-]{3,63})(?:&|#|$)/.exec(location.search || ""), pg = /[?&]page=([a-z0-9-]{1,63})(?:&|#|$)/.exec(location.search || "");   // رابط من لوحة الموقع (account/website/)
-      if (m) { wantPage = pg ? pg[1] : ""; showEditor(m[1]); return; }
+      var tb = /[?&]tab=(content|preview|publish|domain)(?:&|#|$)/.exec(location.search || "");
+      if (m) { wantPage = pg ? pg[1] : ""; wantTab = tb ? tb[1] : ""; fromDash = true; showEditor(m[1]); return; }
       showList();
     });
   }

@@ -4,7 +4,7 @@
  - Workspace العام منفصل عن لوحة الموقع الواحد: صفحتان بمعرّفين مختلفين وبيانات مختلفة؛ والربط بينهما بـ?id=.
  - السياسة الأمنية (CSP) هي نفسها لصفحة «مواقعي الإلكترونية»: الاتصال بخدمة الحساب وخدمة المواقع فقط؛ بلا سكربت مضمَّن.
  - عنوان خدمة المواقع من SABYOR_CORE_URL (فارغ ⇒ الصفحة تعرض «غير متاحة بعد» ولا تتصل بشيء)."""
-from .config import CORE_URL, builder_content, web_content
+from .config import CORE_URL, builder_content, web_content, rel_to
 from .components import esc
 from .sites import document, _w, _chrome
 from .account import acct_url, NOSCRIPT
@@ -17,9 +17,8 @@ def render_web_page(page, lang, ver_site, ver_acct):
     title = k["a"]["title"][page["id"]]
     sub = w["d"]["missing"] if site else w["ws"]["sub"]
     main = f'''{B_SPRITE}<main id="main" class="ws bld web">
-<section class="bld-head" aria-labelledby="web-title"><p class="kick">{_w("grid")}<span>{esc(w["label"])}</span></p>
-<h1 id="web-title">{esc(title)}</h1>{"" if site else f'<p class="sub">{esc(sub)}</p>'}</section>
-<section id="web-app" class="bld-app web-app" data-web="{"site" if site else "ws"}" aria-live="polite" aria-busy="true"><noscript><p class="ws-msg">{esc(NOSCRIPT[lang])}</p></noscript></section>
+<h1 id="web-title" class="sr">{esc(title)}</h1>
+<section id="web-app" class="bld-app web-app" data-web="{"site" if site else "ws"}" data-services="{rel_to(lang, "apps", page)}" aria-live="polite" aria-busy="true"><noscript><p class="ws-msg">{esc(NOSCRIPT[lang])}</p></noscript></section>
 </main>'''
     bar = (f'<a class="bi" href="{k["account"]}">{_w("user")}<span>{esc(k["w"]["bar"]["account"])}</span></a>'
            f'<a class="bi hot" href="{acct_url(lang, "workspace", page)}">{_w("home")}<span>{esc(k["w"]["menu"]["workspace"])}</span></a>')
