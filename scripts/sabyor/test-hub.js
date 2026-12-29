@@ -68,7 +68,7 @@ const ORDER = ["web", "commerce", "pagebuilder", "studio", "scout", "verify", "a
         if (a) { const html = fs.readFileSync(p ? f : path.join(OUT, dirOf, "index.html"), "utf8"); if (!html.includes(`id="${a}"`)) bad.push("لا مرساة:" + h); }
       }
       ck(T, "كل روابط البطاقات والترويسة والقائمة تصل إلى صفحة/مرساة موجودة", bad.length === 0, bad.slice(0, 5));
-      ck(T, "وجهات البطاقات: Web→محرّر، Commerce→المنصة، Scout/Verify→صفحتاهما، الباقي→الأدوات", /ecommerce\/#builder$/.test(d.hrefs[0]) && /ecommerce\/$/.test(d.hrefs[1]) && /ecommerce\/#tools$/.test(d.hrefs[2]) && /apps\/product-scout\/$/.test(d.hrefs[4]) && /apps\/sabyor-verify\/$/.test(d.hrefs[5]), d.hrefs);
+      ck(T, "وجهات البطاقات: Web→صفحة /web/، Commerce→المنصة، Scout/Verify→صفحتاهما، الباقي→الأدوات", /(^|\/)web\/$/.test(d.hrefs[0]) && /ecommerce\/$/.test(d.hrefs[1]) && /ecommerce\/#tools$/.test(d.hrefs[2]) && /apps\/product-scout\/$/.test(d.hrefs[4]) && /apps\/sabyor-verify\/$/.test(d.hrefs[5]), d.hrefs);
       // مبدّل اللغة (details) وقائمة الهاتف
       await page.click(".dz-lang summary"); ck(T, "مبدّل اللغة يفتح قائمة بثلاث لغات ويُغلق بالنقر خارجها", await page.isVisible(".dz-pop") && (await page.click(".dz-hero h1", { force: true }), !(await page.isVisible(".dz-pop"))));
       await page.click(".dz-hdr .menu-btn"); await page.waitForTimeout(350); ck(T, "زر القائمة يفتح اللوحة (Escape يغلقها)", await page.isVisible("#panel") && (await page.keyboard.press("Escape"), await page.waitForTimeout(450), !(await page.isVisible("#panel"))));

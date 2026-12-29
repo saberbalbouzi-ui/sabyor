@@ -101,7 +101,7 @@ def _info(c, A, lang, page, k, e):
 <div class="dz-x"><h3 id="h-{k}"><a href="{_lnk(lang, page, e["link"])}">{esc(p["n"])}</a></h3><p class="dz-d">{esc(p["d"])}</p><ul class="dz-chips">{chips}</ul></div></article></li>'''
 
 CARDS = [  # (المفتاح، النوع، إعداد) — الترتيب الفيزيائي كالتصميم: يسار ثم يمين في الصفوف المزدوجة
-    ("web", "big", {"icon": "monitor", "inIcon": "layers", "img": "web", "logos": ["wp", "elementor"], "link": "ecommerce#builder"}),
+    ("web", "big", {"icon": "monitor", "inIcon": "layers", "img": "web", "logos": ["wp", "elementor"], "link": "web"}),
     ("commerce", "big", {"icon": "cart", "inIcon": "form", "img": "commerce", "logos": ["woo"], "link": "ecommerce"}),
     ("pagebuilder", "app", {"icon": "layers", "img": "pagebuilder", "tone": "purple", "link": "ecommerce#tools"}),
     ("studio", "app", {"icon": "image", "img": "studio", "tone": "lime", "logos": ["canva"], "link": "ecommerce#tools"}),

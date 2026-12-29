@@ -27,6 +27,19 @@
       ]
     },
     {
+      "id": "web",
+      "path": "web",
+      "indexable": true,
+      "sections": [
+        "sweb_hero",
+        "sweb_start",
+        "sweb_editor",
+        "sweb_flow",
+        "sweb_more",
+        "sweb_cta"
+      ]
+    },
+    {
       "id": "ecommerce",
       "path": "ecommerce",
       "indexable": true,

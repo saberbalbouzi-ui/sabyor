@@ -1012,5 +1012,141 @@
       "cta": "Create free account",
       "alt": "A laptop with a growth chart"
     }
+  },
+  "sweb": {
+    "meta": {
+      "title": "SABYOR Web: build and run your website with a visual editor | Sabyor",
+      "description": "Create your site from a description of your business or from a template, edit it in a visual editor, and publish it on sabyor.com or your own domain, with saved versions you can roll back to.",
+      "ogTitle": "SABYOR Web: build and run your website with a visual editor",
+      "ogDescription": "A draft site from your business description, a visual editor, publishing on your own address and versions you can roll back to."
+    },
+    "hero": {
+      "eyebrow": "SABYOR Web",
+      "title": "Your website, *built and published* without writing a line of code.",
+      "lead": "Start from a description of your business or from a template, edit everything in a visual editor, then publish on your own address with saved versions you can roll back to.",
+      "cta": "Start your site",
+      "cta2": "See how it works",
+      "tags": [
+        [
+          "Ways to start",
+          "start"
+        ],
+        [
+          "Visual editor",
+          "editor"
+        ],
+        [
+          "Publishing",
+          "flow"
+        ],
+        [
+          "And more",
+          "more"
+        ]
+      ],
+      "note": "The service is opening gradually to new accounts.",
+      "alt": "SABYOR Web: the site editor on a laptop"
+    },
+    "start": {
+      "eyebrow": "Ways to start",
+      "title": "Start where it suits you.",
+      "lead": "Three ways to create the same site, all ending in the same editor.",
+      "items": [
+        {
+          "t": "From your business description",
+          "d": "Describe what your business offers and get a complete draft site with its pages, text and colours, ready to edit as you like."
+        },
+        {
+          "t": "From a ready-made template",
+          "d": "Pick a design that suits your business and start editing right away."
+        },
+        {
+          "t": "From scratch",
+          "d": "Start with a blank page and build your site section by section."
+        }
+      ]
+    },
+    "editor": {
+      "eyebrow": "Visual editor",
+      "title": "Edit what you see.",
+      "lead": "Every change shows up instantly, with no code and no complexity.",
+      "points": [
+        {
+          "t": "Direct editing",
+          "d": "Change text, images, colours, sections and their order."
+        },
+        {
+          "t": "Responsive design",
+          "d": "Pages are published to work on phones and computers."
+        },
+        {
+          "t": "Preview before publishing",
+          "d": "See the site as a visitor will see it before you publish."
+        },
+        {
+          "t": "Nothing is dropped silently",
+          "d": "If an element isn't supported at publish time, you're told plainly. It never disappears without your knowledge."
+        }
+      ],
+      "alt": "The SABYOR Web editor on a laptop"
+    },
+    "flow": {
+      "eyebrow": "How it works",
+      "title": "From idea to published site in four steps.",
+      "lead": "Every publish is saved as a version, so you never lose what came before.",
+      "steps": [
+        {
+          "t": "Create",
+          "d": "Choose how to start and name your site."
+        },
+        {
+          "t": "Edit",
+          "d": "Adjust the content and design in the visual editor."
+        },
+        {
+          "t": "Preview",
+          "d": "Review the site as a visitor will see it."
+        },
+        {
+          "t": "Publish",
+          "d": "Choose an address on sabyor.com, or connect your own domain."
+        }
+      ]
+    },
+    "more": {
+      "eyebrow": "And more",
+      "title": "What stays with you after publishing.",
+      "items": [
+        {
+          "t": "Migrate from WordPress",
+          "d": "Import your current site's content from an export file or its address, then review what was moved and what needs follow-up."
+        },
+        {
+          "t": "Versions and rollback",
+          "d": "Every publish is a saved version, and you can go back to an earlier one."
+        },
+        {
+          "t": "Your own domain",
+          "d": "Connect your domain with clear DNS steps and a check that the connection works."
+        },
+        {
+          "t": "Isolated data",
+          "d": "Each account's project is isolated from the others and reachable only by you."
+        },
+        {
+          "t": "Pause anytime",
+          "d": "Suspend your site and reactivate it whenever you want."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Start your site now",
+      "text": "Create your account and start your site's draft, then follow your projects in “My sites”.",
+      "button": "Start your site",
+      "otherText": "Prefer that we build it for you?",
+      "otherWa": "Message us on WhatsApp",
+      "otherAll": "All services",
+      "waMsg": "Hello Sabyor, I'd like a website."
+    }
   }
 }

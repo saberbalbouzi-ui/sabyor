@@ -226,13 +226,58 @@ def ecom_cta(c, A, ctx):
 <div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}" id="ecom-create-2">{esc(t["button"])}{ic("arrow","arr")}</a></div>
 <p class="eother">{esc(t["otherText"])} <a class="tl" href="{wa}" target="_blank" rel="noopener noreferrer">{esc(t["otherWa"])}</a> · <a class="tl" href="{hp}#services">{esc(t["otherAll"])}</a></p></div></div></section>'''
 
+
+# ───────── صفحة SABYOR Web (/web/): منتج إنشاء المواقع ─────────
+def sweb_hero(c, A, ctx):
+    page, lang = ctx; h = c["sweb"]["hero"]
+    login, sites = _gate(lang, page)
+    tags = "".join(f'<li><a href="#{a}">{esc(t)}</a></li>' for t, a in h["tags"])
+    return f'''<section class="hero ecom-hero" id="top" aria-labelledby="h-web"><div class="wrap"><div class="grid">
+<div class="hl"><p class="eyebrow">{esc(h["eyebrow"])}</p><h1 class="h1" id="h-web">{em(h["title"])}</h1><p class="lead">{esc(h["lead"])}</p>
+<div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}" id="web-create">{esc(h["cta"])}{ic("arrow","arr")}</a><a class="btn ghost" href="#flow">{esc(h["cta2"])}</a></div>
+<ul class="tags">{tags}</ul><p class="pv-note">{esc(h["note"])}</p></div>
+<div class="hr"><figure class="pl-fig"><img src="{A}img/dz-web.webp" width="900" height="586" alt="{esc(h["alt"])}" fetchpriority="high" decoding="async"></figure></div>
+</div></div></section>'''
+
+def sweb_start(c, A, ctx):
+    p = c["sweb"]["start"]
+    trio = "".join(f'<div class="rv" style="--d:{.06 * k}s"><b>{esc(x["t"])}</b><span>{esc(x["d"])}</span></div>' for k, x in enumerate(p["items"]))
+    return f'''<section class="sec ecs esh" id="start" aria-labelledby="h-start0"><div class="wrap"><div class="center-h">{_txt("h-start0", p["eyebrow"], p["title"], p["lead"])}</div>
+<div class="trio">{trio}</div></div></section>'''
+
+def sweb_editor(c, A, ctx):
+    p = c["sweb"]["editor"]
+    return f'''<section class="sec ecs esh band" id="editor" aria-labelledby="h-editor"><div class="wrap"><div class="sg">
+<div class="stx">{_txt("h-editor", p["eyebrow"], p["title"], p["lead"])}{_pts(p["points"])}</div>
+<div class="svis rv"><figure class="pl-fig"><img src="{A}img/dz-web.webp" width="900" height="586" alt="{esc(p["alt"])}" loading="lazy" decoding="async"></figure></div>
+</div></div></section>'''
+
+def sweb_flow(c, A, ctx):
+    h = c["sweb"]["flow"]
+    steps = "".join(f'<li class="rv" style="--d:{.06*k}s"><span class="dot" aria-hidden="true">{k + 1}</span><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></li>' for k, x in enumerate(h["steps"]))
+    return f'''<section class="sec ecs" id="flow" aria-labelledby="h-flow"><div class="wrap">{sh(3, "h-flow", h["eyebrow"], h["title"], h["lead"])}<ol class="esteps">{steps}</ol></div></section>'''
+
+def sweb_more(c, A, ctx):
+    p = c["sweb"]["more"]
+    rows = "".join(f'<li class="rv" style="--d:{.05 * k}s"><span class="mn" aria-hidden="true">{k + 1:02d}</span><div><h3>{esc(x["t"])}</h3><p>{esc(x["d"])}</p></div></li>' for k, x in enumerate(p["items"]))
+    return f'''<section class="sec ecs band" id="more" aria-labelledby="h-wmore"><div class="wrap">{sh(4, "h-wmore", p["eyebrow"], p["title"])}<ul class="mlist">{rows}</ul></div></section>'''
+
+def sweb_cta(c, A, ctx):
+    page, lang = ctx; t = c["sweb"]["cta"]
+    login, sites = _gate(lang, page); hp = rel_to(lang, "agency", page)
+    wa = f"https://wa.me/{WA}?text=" + quote(t["waMsg"], safe="")
+    return f'''<section class="sec ecs" id="begin" aria-labelledby="h-begin"><div class="wrap"><div class="ecta rv"><h2 class="h2" id="h-begin">{esc(t["title"])}</h2><p class="lead">{esc(t["text"])}</p>
+<div class="cta-row"><a class="btn primary" href="{login}" data-gate data-sites="{sites}" id="web-create-2">{esc(t["button"])}{ic("arrow","arr")}</a></div>
+<p class="eother">{esc(t["otherText"])} <a class="tl" href="{wa}" target="_blank" rel="noopener noreferrer">{esc(t["otherWa"])}</a> · <a class="tl" href="{hp}#services">{esc(t["otherAll"])}</a></p></div></div></section>'''
+
 # أقسام تحتاج سياق الصفحة (الصفحة + اللغة) لبناء روابط نسبية
-CTX_SECTIONS = {"dz_hero", "dz_products", "dz_cta", "platform", "ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_tools", "ecom_more", "ecom_how", "ecom_cta"}
+CTX_SECTIONS = {"dz_hero", "dz_products", "dz_cta", "platform", "ecom_hero", "ecom_landing", "ecom_order", "ecom_builder", "ecom_tools", "ecom_more", "ecom_how", "ecom_cta", "sweb_hero", "sweb_start", "sweb_editor", "sweb_flow", "sweb_more", "sweb_cta"}
 
 SECTIONS = {
     "hero": hero, "services": services, "work": work, "approach": approach, "why": why,
     "faq": lambda c, A: faq(c), "contact": lambda c, A: contact(c),
     "platform": platform, "ecom_hero": ecom_hero, "ecom_landing": ecom_landing, "ecom_order": ecom_order, "ecom_builder": ecom_builder, "ecom_tools": ecom_tools, "ecom_more": ecom_more, "ecom_how": ecom_how, "ecom_cta": ecom_cta,
+    "sweb_hero": sweb_hero, "sweb_start": sweb_start, "sweb_editor": sweb_editor, "sweb_flow": sweb_flow, "sweb_more": sweb_more, "sweb_cta": sweb_cta,
 }
 
 from .hubhome import HUB_SECTIONS      # واجهة Sabyor الجديدة (dz_*)

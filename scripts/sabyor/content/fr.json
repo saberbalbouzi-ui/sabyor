@@ -1012,5 +1012,141 @@
       "cta": "Créer un compte gratuit",
       "alt": "Ordinateur portable avec un graphique de croissance"
     }
+  },
+  "sweb": {
+    "meta": {
+      "title": "SABYOR Web : créez et gérez votre site avec un éditeur visuel | Sabyor",
+      "description": "Créez votre site à partir de la description de votre activité ou d'un modèle, modifiez-le dans un éditeur visuel, publiez-le sur sabyor.com ou votre propre domaine, avec des versions conservées pour revenir en arrière.",
+      "ogTitle": "SABYOR Web : créez et gérez votre site avec un éditeur visuel",
+      "ogDescription": "Un brouillon de site à partir de votre activité, un éditeur visuel, la publication sur votre adresse et des versions pour revenir en arrière."
+    },
+    "hero": {
+      "eyebrow": "SABYOR Web",
+      "title": "Votre site web, *créé et publié* sans écrire une ligne de code.",
+      "lead": "Partez de la description de votre activité ou d'un modèle, modifiez tout dans un éditeur visuel, puis publiez sur votre adresse avec des versions conservées pour revenir en arrière.",
+      "cta": "Démarrer mon site",
+      "cta2": "Voir comment ça marche",
+      "tags": [
+        [
+          "Façons de démarrer",
+          "start"
+        ],
+        [
+          "Éditeur visuel",
+          "editor"
+        ],
+        [
+          "Publication",
+          "flow"
+        ],
+        [
+          "Et plus",
+          "more"
+        ]
+      ],
+      "note": "Le service s'ouvre progressivement aux nouveaux comptes.",
+      "alt": "SABYOR Web : l'éditeur de sites sur un ordinateur portable"
+    },
+    "start": {
+      "eyebrow": "Façons de démarrer",
+      "title": "Commencez là où ça vous convient.",
+      "lead": "Trois façons de créer un même site, qui mènent toutes au même éditeur.",
+      "items": [
+        {
+          "t": "À partir de votre activité",
+          "d": "Décrivez ce que fait votre activité : vous obtenez un brouillon de site complet, avec pages, textes et couleurs, à modifier à votre guise."
+        },
+        {
+          "t": "À partir d'un modèle",
+          "d": "Choisissez un design adapté à votre activité et commencez à le modifier tout de suite."
+        },
+        {
+          "t": "De zéro",
+          "d": "Partez d'une page vide et construisez votre site section par section."
+        }
+      ]
+    },
+    "editor": {
+      "eyebrow": "Éditeur visuel",
+      "title": "Modifiez ce que vous voyez.",
+      "lead": "Chaque changement s'affiche immédiatement, sans code et sans complexité.",
+      "points": [
+        {
+          "t": "Modification directe",
+          "d": "Changez les textes, les images, les couleurs, les sections et leur ordre."
+        },
+        {
+          "t": "Design adaptatif",
+          "d": "Les pages sont publiées pour fonctionner sur mobile et sur ordinateur."
+        },
+        {
+          "t": "Aperçu avant publication",
+          "d": "Voyez le site tel que le verra le visiteur avant de le publier."
+        },
+        {
+          "t": "Rien n'est supprimé en silence",
+          "d": "Si un élément n'est pas pris en charge à la publication, vous en êtes informé clairement : il ne disparaît pas à votre insu."
+        }
+      ],
+      "alt": "L'éditeur SABYOR Web sur un ordinateur portable"
+    },
+    "flow": {
+      "eyebrow": "Comment ça marche",
+      "title": "De l'idée au site publié en quatre étapes.",
+      "lead": "Chaque publication est conservée comme version : vous ne perdez rien.",
+      "steps": [
+        {
+          "t": "Créez",
+          "d": "Choisissez comment démarrer et donnez un nom à votre site."
+        },
+        {
+          "t": "Modifiez",
+          "d": "Ajustez le contenu et le design dans l'éditeur visuel."
+        },
+        {
+          "t": "Prévisualisez",
+          "d": "Relisez le site tel qu'il apparaîtra au visiteur."
+        },
+        {
+          "t": "Publiez",
+          "d": "Choisissez une adresse sur sabyor.com ou reliez votre propre domaine."
+        }
+      ]
+    },
+    "more": {
+      "eyebrow": "Et plus",
+      "title": "Ce qui reste à vos côtés après la publication.",
+      "items": [
+        {
+          "t": "Migration depuis WordPress",
+          "d": "Importez le contenu de votre site actuel depuis un fichier d'export ou son adresse, puis vérifiez ce qui a été migré et ce qui demande un suivi."
+        },
+        {
+          "t": "Versions et retour arrière",
+          "d": "Chaque publication est une version conservée, et vous pouvez revenir à une version précédente."
+        },
+        {
+          "t": "Votre propre domaine",
+          "d": "Reliez votre domaine avec des étapes DNS claires et une vérification de la connexion."
+        },
+        {
+          "t": "Données isolées",
+          "d": "Le projet de chaque compte est isolé des autres et n'est accessible qu'à vous."
+        },
+        {
+          "t": "Mise en pause",
+          "d": "Suspendez votre site et réactivez-le quand vous le souhaitez."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Démarrez votre site maintenant",
+      "text": "Créez votre compte et lancez le brouillon de votre site, puis suivez vos projets dans « Mes sites ».",
+      "button": "Démarrer mon site",
+      "otherText": "Vous préférez que nous le construisions pour vous ?",
+      "otherWa": "Écrivez-nous sur WhatsApp",
+      "otherAll": "Tous les services",
+      "waMsg": "Bonjour Sabyor, je souhaite un site web."
+    }
   }
 }

@@ -76,7 +76,7 @@ def _own_meta(c, page):
     if page and page.get("apps") and "apps" in c:               # SABYOR APPS: بيانات SEO من content/apps.json
         m = dict(c["meta"]); m.update(c["apps"]["pages"][page["apps"]]["meta"]); return m
     if page and page.get("path", "").strip("/"):
-        k = {"ecommerce": "ecom"}.get(page["id"], page["id"])
+        k = {"ecommerce": "ecom", "web": "sweb"}.get(page["id"], page["id"])
         if k in c and "meta" in c[k]:
             m = dict(c["meta"]); m.update(c[k]["meta"]); return m
     return c["meta"]
