@@ -3,11 +3,9 @@
    الحالة في state (collection "sitedocs") مفتاحها معرّف المشروع؛ كل قراءة/كتابة تتحقق من المالك (عزل المشاريع). التزامن: قفل داخل العملية + baseRev (تعارض 409). */
 import { createHash, randomBytes } from "node:crypto";
 import { CoreError } from "../errors.mjs";
-import { importProject } from "../importer.mjs";
 import { SITE_RE } from "../hosting.mjs";
 import { applyOps } from "./ops.mjs";
 import { compileSite } from "./compile.mjs";
-import { buildZip } from "./zipwrite.mjs";
 import { blueprintToDocument, validateBlueprint, sectionToDoc } from "./blueprint.mjs";
 import { clone, documentFromFreeformPage, newDocument, validateDocument, LIMITS } from "./schema.mjs";
 import { localProvider } from "./llm.mjs";
@@ -27,7 +25,7 @@ export function sniffImage(b) {
 }
 const need = (c, code, msg, extra) => { if (!c) throw new CoreError(code, msg, extra); };
 
-export function createSiteEngine({ state, storage, jobs, llm = localProvider(), reader = null, images = null, mediaReady = false, now = () => Date.now(), rng = Math.random }) {
+export function createSiteEngine({ state, storage, jobs, publishFiles = null, llm = localProvider(), reader = null, images = null, mediaReady = false, now = () => Date.now(), rng = Math.random }) {
   const locks = new Map();
   const withLock = (id, fn) => { const prev = locks.get(id) || Promise.resolve(); const next = prev.catch(() => {}).then(fn); locks.set(id, next); next.finally(() => { if (locks.get(id) === next) locks.delete(id); }).catch(() => {}); return next; };
   const load = async (id, owner) => { need(SITE_RE.test(id), "not_found", "غير موجود"); const r = await state.get(COL, id); if (!r || r.owner !== owner) throw new CoreError("site_not_found", "لا موقع لهذا المشروع", {}); return r; };
@@ -105,6 +103,12 @@ export function createSiteEngine({ state, storage, jobs, llm = localProvider(), 
       return withLock(project, async () => { const r = await load(project, owner), c = await attachMedia(project, r.doc, compileSite(r.doc, { baseUrl }));
         need(!c.report.unsupportedTotal || acknowledgeDropped === true, "unsupported_elements", "يحوي الموقع عناصر لا يدعمها المُصرِّف الثابت وستُحذف من الموقع المنشور؛ راجع القائمة ثم أعد النشر مع الإقرار acknowledgeDropped=true أو عدّل المحتوى", { unsupported: c.report.unsupported, total: c.report.unsupportedTotal, dropped: c.report.dropped.slice(0, 50) });
         need(!(c.report.assetRefs.length && !mediaReady), "media_unavailable", "الموقع يحوي صوراً من Media Engine وهو غير مهيّأ", { refs: c.report.assetRefs.length });
+        if (publishFiles) {      // نشر بلا مضيف (دالة Supabase): الملفات مباشرة إلى الحافة، بلا ZIP ولا طابور مهام
+          const pr = await publishFiles({ project, owner, rev: r.rev, files: c.files, report: c.report, baseUrl, now: now() });
+          r.publishes = [...(r.publishes || []), { rev: r.rev, jobId: pr.jobId, at: now(), version: pr.version, url: pr.url || null, subdomain: null, customDomain: null }].slice(-50); await save(r);
+          return { job: { id: pr.jobId, status: "succeeded" }, rev: r.rev, report: c.report, version: pr.version };
+        }
+        const { buildZip } = await import("./zipwrite.mjs"), { importProject } = await import("../importer.mjs");
         const zip = buildZip(c.files), imp = importProject(zip); need(imp.ok, "site_rejected", "رُفضت الحزمة المولَّدة في فحص الاستيراد", { report: (imp.errors || []).slice(0, 5) });
         const p = await state.get("projects", project); need(p && p.owner === owner, "not_found", "غير موجود");
         const uploadId = "u" + randomBytes(6).toString("hex"), key = `uploads/${project}/${uploadId}.zip`; await storage.put(key, zip, { contentType: "application/zip" });

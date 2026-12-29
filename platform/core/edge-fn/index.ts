@@ -1,0 +1,147 @@
+// @ts-nocheck
+/* SABYOR Web — دالة Edge «web»: حفظ مستند الموقع ونشره بلا خادم دائم. تُولَّد حزمتها من build.py (لا تُنشَر يدوياً).
+   تعيد استعمال محرّك Core نفسه (siteengine) حرفياً؛ ما يخصّ هذه الدالة فقط: المصادقة، مخزن الحالة (جدول web_projects بتزامن متفائل)،
+   مخزن الوسائط (حاوية web-media الخاصة)، والنشر إلى الحافة (حاوية sites + دوال المؤشر core_edge_*) بدل ZIP والطابور. */
+import { Buffer } from "node:buffer";
+globalThis.Buffer ||= Buffer;
+import { createHash } from "node:crypto";
+import { createSiteEngine } from "./src/siteengine/engine.mjs";
+import { createSiteRoutes } from "./src/siteengine/routes.mjs";
+import { CoreError } from "./src/errors.mjs";
+import { supabaseStorage, memoryStorage } from "./src/storage.mjs";
+import { createEdgePublisher, supabasePointer } from "./src/edge.mjs";
+import { mimeOf, SITE_RE } from "./src/hosting.mjs";
+import { STATUS_BY_CODE } from "./src/status.mjs";
+
+const SB = Deno.env.get("SUPABASE_URL"), KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), ANON = Deno.env.get("SUPABASE_ANON_KEY");
+const PLATFORM_DOMAIN = Deno.env.get("PLATFORM_DOMAIN") || "sabyor.com";
+const WEB_STATUS = { no_site_available: 409, site_unavailable: 409, rev_conflict: 409 };
+const COL = "sitedocs", PUBLISH_PER_HOUR = 20, MAX_BODY = 8 * 1024 * 1024;
+const enc = new TextEncoder(), sha = (u8) => createHash("sha256").update(u8).digest("hex");
+const need = (c, code, m, extra) => { if (!c) throw new CoreError(code, m, extra); };
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type, apikey, x-client-info", "access-control-allow-methods": "GET, POST, PATCH, PUT, DELETE, OPTIONS", "access-control-max-age": "600" };
+const out = (status, json) => new Response(JSON.stringify(json), { status, headers: { ...CORS, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+
+/* ───── PostgREST بمفتاح الخدمة (الكتابة هنا فقط؛ لا وصول مباشر للعميل) ───── */
+const RH = { apikey: KEY, Authorization: "Bearer " + KEY, "content-type": "application/json" };
+async function rest(method, path, body, prefer) {
+  const r = await fetch(`${SB}/rest/v1/${path}`, { method, headers: prefer ? { ...RH, Prefer: prefer } : RH, body: body === undefined ? undefined : JSON.stringify(body) });
+  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (_) { /* */ }
+  if (!r.ok) throw new CoreError("storage_error", "فشل الوصول إلى قاعدة البيانات", { status: r.status, pg: String(j?.code || "") });
+  return j;
+}
+const rpc = (fn, args) => rest("POST", `rpc/${fn}`, args);
+
+/* ───── المصادقة: رمز الجلسة يُتحقَّق منه عند GoTrue نفسه (لا ثقة بمحتوى الرمز) ───── */
+async function whoIs(req) {
+  const m = /^Bearer ([A-Za-z0-9._-]+)$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
+  const r = await fetch(`${SB}/auth/v1/user`, { headers: { apikey: ANON, Authorization: "Bearer " + m[1] } }); if (!r.ok) return null;
+  const u = await r.json(); if (!u?.id || !u.email_confirmed_at) return null; return { sub: u.id };
+}
+
+/* ───── مخزن الحالة: web_projects.rec مع تزامن متفائل (ver) عبر كل الأيزولات ───── */
+const state = {
+  async get(col, id) {
+    need(col === COL, "internal", "مجموعة غير مدعومة");
+    const rows = await rest("GET", `web_projects?id=eq.${encodeURIComponent(id)}&select=rec,ver`); const row = rows?.[0]; if (!row || !row.rec) return null;
+    Object.defineProperty(row.rec, "__ver", { value: row.ver, enumerable: false, writable: true }); return row.rec;
+  },
+  async put(col, id, r) {
+    need(col === COL, "internal", "مجموعة غير مدعومة"); let ver = r.__ver;
+    if (ver === undefined) { const rows = await rest("GET", `web_projects?id=eq.${encodeURIComponent(id)}&select=ver`); need(rows?.[0], "not_found", "غير موجود"); ver = rows[0].ver; }
+    const rows = await rest("PATCH", `web_projects?id=eq.${encodeURIComponent(id)}&ver=eq.${ver}`, { rec: r, ver: ver + 1, updated_at: new Date().toISOString() }, "return=representation");
+    need(rows?.length === 1, "rev_conflict", "عُدّل الموقع من جلسة أخرى أثناء الحفظ؛ أعد التحميل", { current: null, base: null });
+    Object.defineProperty(r, "__ver", { value: ver + 1, enumerable: false, writable: true });
+  },
+  async delete(col, id) { need(col === COL, "internal", "مجموعة غير مدعومة"); await rest("PATCH", `web_projects?id=eq.${encodeURIComponent(id)}`, { rec: null, ver: 0 }); },
+};
+const mediaStore = () => supabaseStorage({ url: SB, key: KEY, bucket: "web-media", guarded: false });
+const edgeStore = () => supabaseStorage({ url: SB, key: KEY, bucket: "sites" });
+
+/* ───── النشر إلى الحافة: يعيد استعمال ناشر Core نفسه؛ مخزن المضيف هنا ذاكرة مؤقتة لهذا الطلب فقط ───── */
+async function siteHost(project) {
+  const rows = await rest("GET", `web_projects?id=eq.${encodeURIComponent(project)}&select=site_id`);
+  const s = await rest("GET", `saas_sites?id=eq.${rows[0].site_id}&select=sub,customer_id`); const site = s?.[0]; need(site, "not_found", "غير موجود");
+  let label = site.sub; if (!label) { const c = await rest("GET", `saas_customers?id=eq.${site.customer_id}&select=handle`); label = c?.[0]?.handle; }
+  return label ? `${label}.${PLATFORM_DOMAIN}` : null;
+}
+async function publishFiles({ project, rev, files }) {
+  const r = await state.get(COL, project); const hour = Date.now() - 3600_000;
+  need((r?.publishes || []).filter((p) => p.at > hour).length < PUBLISH_PER_HOUR, "rate_limited", "تجاوزتَ حدّ النشر في الساعة؛ حاول لاحقاً");
+  const keep = [...files].filter(([p]) => !p.split("/").some((s) => s.startsWith("."))).sort(([a], [b]) => (a < b ? -1 : 1));
+  need(keep.some(([p]) => p === "index.html"), "no_index", "لا index.html في المخرجات");
+  const listing = keep.map(([p, u]) => ({ path: p, size: u.length, sha256: sha(u), type: mimeOf(p) }));
+  const treeHash = sha(enc.encode(listing.map((l) => l.path + ":" + l.sha256).join("\n")));
+  const pointer = supabasePointer({ url: SB, key: KEY }), cur = await pointer.get(project);
+  const url = await siteHost(project).then((h) => (h ? `https://${h}/` : null));
+  if (cur) { const m = await edgeStore().get(`${project}/v/${cur.version}/.deploy.json`); if (m && JSON.parse(new TextDecoder().decode(m.bytes)).treeHash === treeHash) return { version: cur.version, jobId: "j" + cur.version, url, deduped: true }; }
+  const version = "v" + Date.now().toString(36) + "-" + treeHash.slice(0, 8), stage = memoryStorage();
+  for (const [p, u8] of keep) await stage.put(`${project}/.v/${version}/${p}`, u8, { contentType: mimeOf(p) });
+  await stage.put(`${project}/.v/${version}/.deploy.json`, enc.encode(JSON.stringify({ version, createdAt: Date.now(), treeHash, spa: false, files: listing, framework: null, manifestSha: null })), { contentType: "application/json" });
+  const pub = createEdgePublisher({ storage: stage, edge: edgeStore(), pointer, keep: 5 });
+  const res = await pub.publish(project, version, { actor: "web" });
+  return { version, jobId: "j" + version, url, seq: res.seq };
+}
+
+const engine = createSiteEngine({ state, storage: mediaStore(), jobs: null, publishFiles, mediaReady: false });
+const siteRoutes = createSiteRoutes({ engine, limits: { genPerMin: 20, publishPerMin: 20, mediaPerMin: 120 } });
+const buckets = new Map();
+const rate = (owner, key, per) => { const k = owner + ":" + key, t = Math.floor(Date.now() / 60000), b = buckets.get(k); if (!b || b.t !== t) buckets.set(k, { t, n: 1 }); else { b.n++; need(b.n <= per, "rate_limited", "طلبات كثيرة؛ انتظر قليلاً"); } if (buckets.size > 5000) buckets.clear(); };
+
+/* ───── المشاريع: مرتبطة بمواقع المستأجر المعتمدة (الحصة والموافقة من بنية المنصة القائمة) ───── */
+const asProject = (r) => ({ id: r.id, name: r.name, createdAt: Date.parse(r.created_at) || 0, siteId: r.site_id });
+async function projectOf(uid, id) {
+  need(SITE_RE.test(String(id)), "not_found", "غير موجود");
+  const rows = await rest("GET", `web_projects?id=eq.${encodeURIComponent(id)}&select=id,name,owner,site_id,created_at`); const r = rows?.[0];
+  if (!r || r.owner !== uid) throw new CoreError("not_found", "غير موجود");     // رسالة واحدة للغائب ولغير المملوك: لا كشف لوجود مشروع غيرك
+  return r;
+}
+async function createProject(uid, b) {
+  const name = String(b?.name || "").trim().slice(0, 120); need(name.length >= 1, "bad_request", "الاسم مطلوب");
+  const id = String(b?.id || ""); need(SITE_RE.test(id), "bad_project", "معرّف المشروع غير صالح");
+  const cs = await rest("GET", `saas_customers?owner_uid=eq.${uid}&tenant_managed=is.true&select=id`); need(cs?.length, "no_site_available", "لا موقع معتمد لحسابك بعد؛ اطلب موقعاً وانتظر الموافقة");
+  const sites = await rest("GET", `saas_sites?customer_id=in.(${cs.map((c) => c.id).join(",")})&status=eq.active&lifecycle_managed=is.true&select=id&order=created_at.asc`);
+  const used = new Set((await rest("GET", `web_projects?owner=eq.${uid}&select=site_id`)).map((x) => x.site_id));
+  const pick = (b?.site ? sites.filter((s) => s.id === b.site) : sites).find((s) => !used.has(s.id)); need(pick, "no_site_available", "كل مواقعك المعتمدة لها مشاريع بالفعل");
+  try { await rest("POST", "web_projects", { id, site_id: pick.id, owner: uid, name }, "return=minimal"); }
+  catch (e) { if (e.pg === "23505") throw new CoreError("project_exists", "المعرّف مستعمل"); throw e; }
+  try { await rpc("core_edge_bind", { p_project: id, p_site: pick.id, p_actor: "web" }); }
+  catch (e) { await rest("DELETE", `web_projects?id=eq.${encodeURIComponent(id)}`); throw new CoreError("site_unavailable", "تعذّر ربط الموقع بالمشروع", { status: e.status }); }
+  return { id, name };
+}
+
+async function handle(req) {
+  const url = new URL(req.url), p = url.pathname.replace(/^\/(?:functions\/v1\/)?web(?=\/|$)/, "");
+  const seg = p.split("/").filter(Boolean); const method = req.method;
+  if (method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  if (seg[0] === "health" || (seg[0] === "v1" && seg[1] === "health")) return out(200, { ok: true, service: "sabyor-web" });
+  if (seg[0] !== "v1" || seg[1] !== "projects") return out(404, { error: { code: "not_found", message: "غير موجود" } });
+  const who = await whoIs(req); if (!who) return out(401, { error: { code: "unauthorized", message: "تسجيل الدخول مطلوب" } });
+  const body = ["POST", "PATCH", "PUT"].includes(method) ? new Uint8Array(await req.arrayBuffer()) : new Uint8Array(0); need(body.length <= MAX_BODY, "payload_too_large", "الطلب أكبر من الحد");
+  const q = Object.fromEntries(url.searchParams);
+  if (seg.length === 2) {
+    if (method === "GET") { const rows = await rest("GET", `web_projects?owner=eq.${who.sub}&select=id,name,site_id,created_at&order=created_at.desc&limit=100`); return out(200, { projects: rows.map(asProject) }); }
+    if (method === "POST") { rate(who.sub, "project-create", 10); const b = body.length ? JSON.parse(new TextDecoder().decode(body)) : {}; return out(201, await createProject(who.sub, b)); }
+  }
+  const pr = await projectOf(who.sub, seg[2]), id = pr.id, sub = seg[3];
+  if (seg.length === 3 && method === "GET") return out(200, asProject(pr));
+  if (sub === "site") { const r = await siteRoutes({ req: { method, body, query: q }, who, p: pr, seg, acct: null, mplan: () => "free", rate }); return out(r.status, r.json); }
+  if (sub === "versions" && method === "GET") { const cur = await supabasePointer({ url: SB, key: KEY }).get(id); const pub = createEdgePublisher({ storage: memoryStorage(), edge: edgeStore(), pointer: supabasePointer({ url: SB, key: KEY }) }); const vs = await pub.versions(id); return out(200, { versions: vs.slice().reverse().map((v) => ({ version: v, live: cur?.version === v, previous: cur?.previous === v })) }); }
+  if (sub === "rollback" && method === "POST") { rate(who.sub, "rollback", 10); const b = body.length ? JSON.parse(new TextDecoder().decode(body)) : {}; const pub = createEdgePublisher({ storage: memoryStorage(), edge: edgeStore(), pointer: supabasePointer({ url: SB, key: KEY }) }); return out(200, await pub.rollback(id, { to: b.version || null, actor: "web" })); }
+  if (sub === "jobs" && seg.length === 4 && method === "GET") { const r = await state.get(COL, id); const ps = (r?.publishes || []).slice().reverse(); return out(200, { jobs: ps.map((x) => ({ id: x.jobId, status: "succeeded", rev: x.rev, at: x.at })) }); }
+  if (sub === "jobs" && seg.length === 5 && method === "GET") { const r = await state.get(COL, id); const x = (r?.publishes || []).find((y) => y.jobId === seg[4]); need(x, "job_unknown", "مهمة غير معروفة"); return out(200, { job: { id: x.jobId, status: "succeeded", result: { url: x.url, version: x.version } } }); }
+  if (sub === "domains" && method === "GET") { const h = await siteHost(id); return out(200, { domains: h ? [{ host: h, type: "platform", status: "active" }] : [] }); }
+  if (sub === "domains") return out(501, { error: { code: "not_supported", message: "ربط نطاق مخصص غير متاح في هذا الإصدار" } });
+  if (sub === "health" && method === "GET") return out(200, { ok: true });
+  return out(404, { error: { code: "not_found", message: "غير موجود" } });
+}
+
+Deno.serve(async (req) => {
+  try { return await handle(req); }
+  catch (e) {
+    if (e instanceof SyntaxError) return out(400, { error: { code: "bad_json", message: "JSON غير صالح" } });
+    const code = e.code || "error", st = STATUS_BY_CODE[code] || WEB_STATUS[code] || (e instanceof CoreError ? 400 : 500);
+    if (st === 500) console.error("[web] internal", String(e?.stack || e).slice(0, 1200));
+    return out(st, { error: { code: st === 500 ? "internal" : code, message: st === 500 ? "خطأ داخلي" : String(e.message).slice(0, 200), ...(e.used != null ? { used: e.used, limit: e.limit } : {}), ...(e.code === "unsupported_elements" ? { details: { unsupported: e.unsupported, total: e.total, dropped: e.dropped } } : {}), ...(e.code === "rev_conflict" ? { current: e.current, base: e.base } : {}) } });
+  }
+});
