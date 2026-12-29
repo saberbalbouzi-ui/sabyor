@@ -8,7 +8,7 @@
 import json
 import posixpath
 
-from .config import API_URL, API_KEY, NAME, SOCIAL, PANEL_URL, ACCOUNT_PAGES, account_content, content, page_dir, rel_to
+from .config import API_URL, API_KEY, NAME, SOCIAL, PANEL_URL, CORE_URL, ACCOUNT_PAGES, account_content, content, page_dir, rel_to
 from .components import esc, rel, brand_img, icon_links
 from .account import SPRITE, _ic, _csp, ORDER, NOSCRIPT, acct_url
 
@@ -58,7 +58,7 @@ def _brand(href, label, A):
     """شعار Sabyor: الكلمة الشعارية (صورة) + «COMMERCE» (لاتيني دائماً، LTR)."""
     return f'<a class="ws-brand" href="{href}" aria-label="{esc(label)}" dir="ltr">{brand_img(A, "brand-img")}<span class="wm"><i>COMMERCE</i></span></a>'
 
-def _chrome(page, lang, current):
+def _chrome(page, lang, current, i18n_extra=None, metas_extra=None):
     """مكوّنات القشرة المشتركة: (A, L, home_rel, account, menu قائمة الحساب، bar الشريط السفلي، metas، i18n، lang-chips، theme-chips)."""
     a = account_content(lang); c = content(lang); w = a["sites"]; ui = a["ui"]; P = page["id"]
     A, L = rel(lang, page)
@@ -67,8 +67,9 @@ def _chrome(page, lang, current):
     metas = {"sabyor-api": API_URL, "sabyor-key": API_KEY, "sabyor-page": P, "sabyor-lang": lang, "sabyor-url-home": home_rel, "sabyor-social": ",".join(SOCIAL), "sabyor-panel": PANEL_URL,
              "sabyor-url-ecommerce": rel_to(lang, "ecommerce", page)}
     for pg in ACCOUNT_PAGES: metas["sabyor-url-" + pg["id"]] = acct_url(lang, pg["id"], page)
+    metas.update(metas_extra or {})
     mt = "".join(f'<meta name="{k}" content="{esc(v)}">' for k, v in metas.items())
-    i18n = json.dumps(a, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    i18n = json.dumps({**a, **(i18n_extra or {})}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     langs = "".join(f'<a class="chip" href="{L[l]}" hreflang="{l}" lang="{l}" title="{esc(content(l)["name"])}"' + (' aria-current="true"' if l == lang else "") + f'>{l.upper()}</a>' for l in ORDER)
     themes = "".join(f'<button class="chip" type="button" data-theme-set="{k}" aria-pressed="false">{esc(w["menu"][k])}</button>' for k in ("auto", "light", "dark"))
     other = ("workspace", w["menu"]["workspace"]) if current == "sites" else ("sites", ui["mysites"])
@@ -77,11 +78,12 @@ def _chrome(page, lang, current):
            f'<button class="bi out" type="button" data-act="signout">{_w("logout")}<span>{esc(ui["signout"])}</span></button>')
     return dict(a=a, c=c, w=w, ui=ui, P=P, A=A, L=L, home_rel=home_rel, account=account, mt=mt, i18n=i18n, langs=langs, themes=themes, other=other, bar=bar)
 
-def document(page, lang, ver_acct, main, current, bell=True, desc="", body_cls="", bar_html=None):
+def document(page, lang, ver_acct, main, current, bell=True, desc="", body_cls="", bar_html=None, csp=None, scripts=("portal-auth.js", "portal-sites.js"), css_extra=(), i18n_extra=None, metas_extra=None):
     """الوثيقة الكاملة (head + شريط علوي + main + شريط سفلي + نصوص) — مشتركة بين «مواقعي» و«مساحة عملي»."""
-    k = _chrome(page, lang, current); a, c, w, ui, A = k["a"], k["c"], k["w"], k["ui"], k["A"]
+    k = _chrome(page, lang, current, i18n_extra, metas_extra); a, c, w, ui, A = k["a"], k["c"], k["w"], k["ui"], k["A"]
     ou, ol = k["other"]; account = k["account"]
     font = "cairo-arabic-wght-normal.woff2" if lang == "ar" else "cairo-latin-wght-normal.woff2"
+    builder_link = (f'<a class="mi" href="{acct_url(lang, "builder", page)}">{_w("browser")}<span>{esc(a["title"]["builder"])}</span></a>' if CORE_URL and k["P"] != "builder" else "")
     bell_html = (f'<a class="ws-bell" href="{account}#support" data-bell aria-label="{esc(w["bell"]["label"])}" title="{esc(w["bell"]["label"])}">{_w("bell")}<i class="dot" data-bell-dot hidden></i></a>' if bell else "")
     return f'''<!doctype html>
 <html lang="{lang}" dir="{c["dir"]}" data-theme="auto">
@@ -92,14 +94,14 @@ def document(page, lang, ver_acct, main, current, bell=True, desc="", body_cls="
 <meta name="description" content="{esc(desc)}">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="{esc(_csp())}">
+<meta http-equiv="Content-Security-Policy" content="{esc(csp or _csp())}">
 <meta name="theme-color" content="#060b0c">
 <meta name="color-scheme" content="dark light">
 {k["mt"]}
 {icon_links(A)}
 <link rel="preload" href="{A}fonts/{font}" as="font" type="font/woff2" crossorigin>
 <script src="{A}js/portal-theme.js?v={ver_acct}"></script>
-<link rel="stylesheet" href="{A}css/workspace.css?v={ver_acct}">
+<link rel="stylesheet" href="{A}css/workspace.css?v={ver_acct}">{"".join(f'<link rel="stylesheet" href="{A}css/{f}?v={ver_acct}">' for f in css_extra)}
 </head>
 <body class="ws-body{(" " + body_cls) if body_cls else ""}">
 {SPRITE}{W_SPRITE}
@@ -109,7 +111,7 @@ def document(page, lang, ver_acct, main, current, bell=True, desc="", body_cls="
 <div class="ws-acct"><button class="ws-me" type="button" id="ws-me" aria-haspopup="true" aria-expanded="false" aria-controls="ws-menu" aria-label="{esc(w["menu"]["label"])}"><span class="av" data-av aria-hidden="true"></span>{_w("chev", "wi ch")}</button>
 <div class="ws-pop ws-menu" id="ws-menu" hidden>
 <p class="who"><bdi dir="ltr" data-who></bdi></p>
-<a class="mi" href="{acct_url(lang, ou, page)}">{_ic("layers", "wi")}<span>{esc(ol)}</span></a>
+<a class="mi" href="{acct_url(lang, ou, page)}">{_ic("layers", "wi")}<span>{esc(ol)}</span></a>{builder_link}
 <a class="mi" href="{account}">{_w("user")}<span>{esc(w["menu"]["account"])}</span></a>
 <a class="mi" data-panel href="{esc(PANEL_URL)}" hidden>{_w("gear")}<span>{esc(w["menu"]["panel"])}</span></a>
 <p class="gl">{_w("globe")}<span>{esc(w["menu"]["language"])}</span></p><div class="grp" role="group" aria-label="{esc(w["menu"]["language"])}">{k["langs"]}</div>
@@ -121,8 +123,7 @@ def document(page, lang, ver_acct, main, current, bell=True, desc="", body_cls="
 {main}
 <nav class="ws-bar{" two" if bar_html else ""}" aria-label="{esc(w["menu"]["label"])}">{bar_html or k["bar"]}</nav>
 <script type="application/json" id="sabyor-i18n">{k["i18n"]}</script>
-<script src="{A}js/portal-auth.js?v={ver_acct}" defer></script>
-<script src="{A}js/portal-sites.js?v={ver_acct}" defer></script>
+{chr(10).join(f'<script src="{A}js/{f}?v={ver_acct}" defer></script>' for f in scripts)}
 </body></html>
 '''
 

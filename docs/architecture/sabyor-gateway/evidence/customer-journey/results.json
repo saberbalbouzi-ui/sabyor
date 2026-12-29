@@ -1,0 +1,328 @@
+{
+ "rid": "a5d7e0",
+ "host": "e2e-a5d7e0.sabyor.com",
+ "ai": "local-deterministic",
+ "timings": {
+  "start": "2026-12-29T09:29:58.176Z",
+  "signup_http": 500,
+  "signup_has_session": false,
+  "ai_create_ms": 4,
+  "publish_ui_ms": 4866,
+  "propagation_v1_ms": {
+   "first": 1724,
+   "stable": 3924
+  },
+  "propagation_v2_ms": {
+   "first": 17700,
+   "stable": 19642
+  },
+  "propagation_rollback_ms": {
+   "first": 17016,
+   "stable": 18927
+  },
+  "suspend_ms": {
+   "first": 17772,
+   "stable": 19421
+  },
+  "reactivate_ms": {
+   "first": 18600,
+   "stable": 20764
+  },
+  "duplicate_id_probe": 409,
+  "fingerprint_first_read": "3338fd1fd4e786b53b8dbcc67a350639",
+  "end": "2026-12-29T09:32:05.662Z"
+ },
+ "results": [
+  {
+   "name": "المفاتيح متاحة في الذاكرة (لا تُطبع)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "بصمة saas_sites قبل الاختبار = الأساس",
+   "ok": true,
+   "extra": "3338fd1fd4e786b53b8dbcc67a350639"
+  },
+  {
+   "name": "JWKS حقيقي لمشروع SABYOR (ES256)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "قبل الربط: المضيف الجديد 404 مجهول",
+   "ok": true,
+   "extra": "HTTP 404"
+  },
+  {
+   "name": "محاولة تسجيل عام (signup) بمفتاح النشر",
+   "ok": true,
+   "extra": "HTTP 500؛ جلسة فورية: false؛ Error sending confirmation email"
+  },
+  {
+   "name": "إنشاء حساب A (Admin API، بريد مؤكَّد)",
+   "ok": true,
+   "extra": "HTTP 200"
+  },
+  {
+   "name": "إنشاء حساب B (Admin API، بريد مؤكَّد)",
+   "ok": true,
+   "extra": "HTTP 200"
+  },
+  {
+   "name": "دخول A بكلمة المرور (token حقيقي)",
+   "ok": true,
+   "extra": "HTTP 200"
+  },
+  {
+   "name": "دخول B بكلمة المرور (token حقيقي)",
+   "ok": true,
+   "extra": "HTTP 200"
+  },
+  {
+   "name": "بناء الواجهة (SABYOR_CORE_URL)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "Core يعمل: مصادقة JWKS + حافة حقيقية",
+   "ok": true,
+   "extra": "ذكاء: local-deterministic"
+  },
+  {
+   "name": "صف saas_sites مؤقت للموقع",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "قبل النشر: الموزّع يعرض صفحة «قيد الإعداد»",
+   "ok": true,
+   "extra": "len 1050"
+  },
+  {
+   "name": "UI: تسجيل الدخول بحساب A عبر نموذج الدخول (بريد + كلمة مرور حقيقيان)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "UI: صفحة مواقعي فارغة لحساب جديد",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "UI: إنشاء موقع بالذكاء الاصطناعي (وصف نصي)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "UI: تحرير عنوان أول قسم وحفظ تلقائي",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "UI: إضافة قسم نصي ثم إعادة كتابة القسم بالذكاء (regenerate)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "UI: إضافة صفحة جديدة ثم حذفها",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "UI: المعاينة هاتف + حاسوب مع تقرير التحويل",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "UI: إنشاء موقع من قالب (services)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "UI: إنشاء موقع يدوي من الصفر",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "UI: قائمة المواقع تعرض الثلاثة بحالة «مسودة»",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "UI: فتح الموقع A والنشر على العنوان الفرعي عبر الموزّع الحي",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "الموقع المنشور حيّ على https://e2e-a5d7e0.sabyor.com ويحوي تعديل العميل",
+   "ok": true,
+   "extra": "{\"first\":1724,\"stable\":3924}"
+  },
+  {
+   "name": "ترويسات أمان على الموقع المنشور (nosniff/HSTS) و html",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "UI: تعديل النص ثم إعادة النشر",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "إعادة النشر: التعديل يظهر على المضيف الحي",
+   "ok": true,
+   "extra": "{\"first\":17700,\"stable\":19642}"
+  },
+  {
+   "name": "UI: سجل الإصدارات يعرض إصدارين (أحدهما Live)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "UI: التراجع إلى الإصدار السابق",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "التراجع: المضيف الحي يعود لمحتوى الإصدار الأول",
+   "ok": true,
+   "extra": "{\"first\":17016,\"stable\":18927}"
+  },
+  {
+   "name": "تعليق الموقع (saas_sites.status=suspended)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "الموقع المعلَّق لا يعرض محتوى العميل (صفحة المنصة)",
+   "ok": true,
+   "extra": "{\"first\":17772,\"stable\":19421}"
+  },
+  {
+   "name": "إعادة التفعيل (status=active)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "المحتوى يعود بعد إعادة التفعيل",
+   "ok": true,
+   "extra": "{\"first\":18600,\"stable\":20764}"
+  },
+  {
+   "name": "UI: نطاق مخصص — إضافة وتعليمات DNS (TXT وCNAME) وتحقق «غير مكتمل» ثم حذف",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "لا نطاق متبقٍّ بعد الحذف",
+   "ok": true,
+   "extra": "{\"domains\":[{\"host\":\"e2e-a5d7e0.sabyor.com\",\"type\":\"subdomain\",\"status\":\"active\"}]}"
+  },
+  {
+   "name": "UI: سطح المكتب 1280 (قائمة، محرّر، معاينة)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "UI: صفحة مواقعي بلغة AR (dir وعنوان مترجم)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "UI: صفحة مواقعي بلغة FR (dir وعنوان مترجم)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "بلا رمز ⇒ 401",
+   "ok": true,
+   "extra": "HTTP 401"
+  },
+  {
+   "name": "رمز مزوَّر ⇒ 401",
+   "ok": true,
+   "extra": "HTTP 401"
+  },
+  {
+   "name": "B لا يرى مشاريع A في القائمة",
+   "ok": true,
+   "extra": "{\"projects\":[]}"
+  },
+  {
+   "name": "B على 15 مساراً لمشروع A ⇒ 404/403 دائماً",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "بعد محاولات B: مسودة A سليمة (آخر تعديل للعميل E2E-TWO وما اسمه hijack غائب) والموقع الحي لم يتغيّر",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "B ينشئ مشروعاً بمعرّف A: يُرفض (لا استيلاء)",
+   "ok": true,
+   "extra": "HTTP 409 — ملاحظة: الرفض يكشف وجود المعرّف فقط"
+  },
+  {
+   "name": "UI: حساب B يدخل ويرى قائمة فارغة (لا يرى موقع A)",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "معرّف مشروع غير صالح ⇒ 400",
+   "ok": true,
+   "extra": "HTTP 400"
+  },
+  {
+   "name": "أخطاء المتصفح غير المتوقعة (console/pageerror) خلال الرحلة",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "تنظيف: لا كائنات تخزين لـe2e-a5d7e0",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "تنظيف: لا مؤشر/ربط",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "تنظيف: لا صف saas_sites متبقٍّ",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "تنظيف: لا مستخدمو اختبار متبقّون في Auth",
+   "ok": true,
+   "extra": ""
+  },
+  {
+   "name": "تنظيف: بصمة saas_sites بعد التنظيف = الأساس",
+   "ok": true,
+   "extra": "أول قراءة 3338fd1f، بعد الانتظار 3338fd1f"
+  },
+  {
+   "name": "تنظيف: المضيف المؤقت يعود 404 مجهولاً",
+   "ok": true,
+   "extra": "{\"first\":334,\"stable\":2034}"
+  }
+ ],
+ "screenshots": [
+  "m-01-empty.jpg",
+  "m-02-editor-ai.jpg",
+  "m-03-preview-phone.jpg",
+  "m-04-preview-desk-toggle.jpg",
+  "m-05-list-3.jpg",
+  "m-06-publish-v1.jpg",
+  "m-07-versions.jpg",
+  "m-08-domain.jpg",
+  "d-01-list.jpg",
+  "d-02-editor.jpg",
+  "d-03-preview.jpg",
+  "m-09-ar.jpg",
+  "m-09-fr.jpg",
+  "m-10-isolation-b-empty.jpg"
+ ]
+}

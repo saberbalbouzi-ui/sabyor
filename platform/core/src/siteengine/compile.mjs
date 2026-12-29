@@ -40,7 +40,7 @@ function renderPage(doc, page, ctx) {
   const rep = ctx.report;
   const widget = (w, pgslug) => {
     const s = w.set || {}, cls = "w" + (++seq), t = w.type;
-    if (!COMPILED_TYPES.includes(t)) { rep.unsupported[t] = (rep.unsupported[t] || 0) + 1; return ""; }
+    if (!COMPILED_TYPES.includes(t)) { rep.unsupported[t] = (rep.unsupported[t] || 0) + 1; rep.dropped.push({ page: page.slug, type: t, where: "widget" }); return ""; }
     css("." + cls, s);
     const open = `class="${cls}"`;
     if (t === "heading") { const tag = ["h1", "h2", "h3", "h4", "h5", "h6", "div", "p"].includes(s.tag) ? s.tag : "h2"; return `<${tag} ${open}>${esc(String(s.text ?? ""))}</${tag}>`; }
@@ -72,7 +72,7 @@ function renderPage(doc, page, ctx) {
     const cw = clamp(num(isObj(s.cw) ? s.cw.d : s.cw) ?? 1140, 280, 2400); if (sec.cols.length) rules.push({ dev: "d", text: `.${cls}>.in{max-width:${full ? "none" : cw + "px"}}` });
     css("." + cls, s, extra);
     const cols = sec.cols.map((c) => `<div class="col${c.set && c.set.w === 100 ? " wide" : ""}">${(c.widgets || []).map((w) => widget(w, page.slug)).join("")}</div>`).join("");
-    if (Array.isArray(sec.free) && sec.free.length) for (const f of sec.free) rep.unsupported["free:" + f.type] = (rep.unsupported["free:" + f.type] || 0) + 1;
+    if (Array.isArray(sec.free) && sec.free.length) for (const f of sec.free) { rep.unsupported["free:" + f.type] = (rep.unsupported["free:" + f.type] || 0) + 1; rep.dropped.push({ page: page.slug, type: "free:" + f.type, where: "free" }); }
     return `<section class="${cls}"><div class="in">${cols}</div></section>`;
   }).join("\n");
   return { body: secs, rules };
@@ -93,7 +93,7 @@ const BASE_CSS = (th, font) => `*{box-sizing:border-box}html{-webkit-text-size-a
 export function compileSite(input, { baseUrl = "" } = {}) {
   const doc = validateDocument(input), th = doc.site.theme, T = I18N[doc.site.lang], dir = doc.site.dir, font = FONTS[th.font] || FONTS.system;
   const base = String(baseUrl || "").replace(/\/+$/, ""); if (base && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(base)) throw new CoreError("bad_request", "baseUrl غير صالح");
-  const report = { pages: doc.pages.length, files: 0, bytes: 0, unsupported: {}, warnings: [], sanitized: {}, assetRefs: new Set() };
+  const report = { pages: doc.pages.length, files: 0, bytes: 0, unsupported: {}, dropped: [], unsupportedTotal: 0, warnings: [], sanitized: {}, assetRefs: new Set() };
   const files = new Map(), allRules = [];
   const nav = (doc.site.nav.length ? doc.site.nav : doc.pages.filter((p) => p.header !== false).slice(0, 8).map((p) => ({ label: p.slug === "index" ? T.home : p.title.slice(0, 30), href: pathOf(p.slug) })));
   const hdr = `<header class="hdr"><div class="in"><a href="/">${esc(doc.site.name)}</a><nav>${nav.map((n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`).join("")}</nav></div></header>`;
@@ -113,6 +113,6 @@ export function compileSite(input, { baseUrl = "" } = {}) {
   files.set("404.html", enc.encode(`<!doctype html><html lang="${doc.site.lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404 — ${esc(doc.site.name)}</title><link rel="stylesheet" href="/assets/site.css"></head><body><section><div class="in"><div class="col"><h1>404</h1><p>${T.nf}</p><p><a href="/">${T.back}</a></p></div></div></section></body></html>\n`));
   files.set("robots.txt", enc.encode(`User-agent: *\nAllow: /\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ""}`));
   if (base) files.set("sitemap.xml", enc.encode(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${doc.pages.map((p) => `<url><loc>${esc(base + pathOf(p.slug))}</loc></url>`).join("\n")}\n</urlset>\n`));
-  report.files = files.size; report.bytes = [...files.values()].reduce((a, b) => a + b.length, 0); report.assetRefs = [...report.assetRefs];
+  report.unsupportedTotal = report.dropped.length; report.dropped = report.dropped.slice(0, 200); report.files = files.size; report.bytes = [...files.values()].reduce((a, b) => a + b.length, 0); report.assetRefs = [...report.assetRefs];
   return { files, report, doc };
 }

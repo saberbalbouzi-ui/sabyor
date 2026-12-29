@@ -7,6 +7,7 @@ import https from "node:https";
 import dns from "node:dns/promises";
 import net from "node:net";
 import { isBlockedIp } from "../egress.mjs";
+const ipBlocked = isBlockedIp;   // اسم قديم محلي؛ المنطق في egress.mjs
 import { CoreError } from "../errors.mjs";
 import { parseXml, kids, first } from "./xml.mjs";
 import { emptyModel } from "./model.mjs";
@@ -14,26 +15,6 @@ import { tokenize, findElement, hasClass, attrOf, htmlToText, decodeHtmlEntities
 
 export const URL_LIMITS = Object.freeze({ maxPages: 300, maxTotalBytes: 60 * 1024 * 1024, maxPageBytes: 5 * 1024 * 1024, maxMedia: 400, maxMediaBytes: 15 * 1024 * 1024, maxMediaTotal: 150 * 1024 * 1024, concurrency: 4, timeoutMs: 15000, maxRedirects: 5 });
 const BAD_HOST = /(^|\.)(localhost|local|internal|localdomain|home|lan|corp)$/i;
-
-/** يوسّع isBlockedIp للمنصة بأشكال IPv6 التي تحمل IPv4 داخلياً (mapped سداسي، NAT64، 6to4، Teredo، متوافق-IPv4) ونطاقات التوثيق؛ egress.mjs نفسه لا يُعدَّل هنا. */
-function v6Bytes(ip) {
-  let s = String(ip).toLowerCase().split("%")[0], tail = null; const m4 = /(\d+\.\d+\.\d+\.\d+)$/.exec(s); if (m4) { const o = m4[1].split(".").map(Number); s = s.slice(0, -m4[1].length) + ((o[0] << 8) | o[1]).toString(16) + ":" + ((o[2] << 8) | o[3]).toString(16); }
-  const [a, b] = s.split("::"); if (s.split("::").length > 2) return null; const ha = a ? a.split(":") : [], hb = b !== undefined && b ? b.split(":") : []; if (b === undefined && ha.length !== 8) return null; const fill = b === undefined ? [] : Array(8 - ha.length - hb.length).fill("0"); const g = [...ha, ...fill, ...hb]; if (g.length !== 8) return null;
-  const out = []; for (const x of g) { if (!/^[0-9a-f]{1,4}$/.test(x)) return null; const n = parseInt(x, 16); out.push(n >> 8, n & 255); } return out;
-}
-const dotted = (b, i) => `${b[i]}.${b[i + 1]}.${b[i + 2]}.${b[i + 3]}`;
-export function ipBlocked(ip) {
-  if (isBlockedIp(ip)) return true; if (!net.isIPv6(ip)) return false; const b = v6Bytes(ip); if (!b) return true;
-  const z = (from, to) => b.slice(from, to).every((x) => x === 0);
-  if (z(0, 10) && b[10] === 255 && b[11] === 255) return isBlockedIp(dotted(b, 12));          // ::ffff:a.b.c.d (بالشكل السداسي أيضاً)
-  if (z(0, 12)) return true;                                                                    // ::/96 متوافق-IPv4 و::
-  if (b[0] === 0x00 && b[1] === 0x64 && b[2] === 0xff && b[3] === 0x9b && z(4, 12)) return isBlockedIp(dotted(b, 12)); // NAT64 64:ff9b::/96
-  if (b[0] === 0x00 && b[1] === 0x64 && b[2] === 0xff && b[3] === 0x9b) return true;           // 64:ff9b:1::/48 محلي
-  if (b[0] === 0x20 && b[1] === 0x02) return isBlockedIp(dotted(b, 2));                          // 6to4
-  if (b[0] === 0x20 && b[1] === 0x01 && b[2] === 0 && b[3] === 0) return true;                 // Teredo
-  if (b[0] === 0x20 && b[1] === 0x01 && b[2] === 0x0d && b[3] === 0xb8) return true;          // توثيق 2001:db8::/32
-  return false;
-}
 
 /** يتحقق من الرابط ويحلّ الاسم ويعيد {url, address, family} بعد فحص كل العناوين. */
 export async function validateTarget(raw, { resolve = (h) => dns.lookup(h, { all: true, verbatim: true }) } = {}) {

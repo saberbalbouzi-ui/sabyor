@@ -1,6 +1,6 @@
 """إعدادات بوابة Sabyor: المسارات، الثوابت، محمِّل المحتوى (مخزَّن)، وسجلّ الصفحات (pages.json).
 `SABYOR_BASE` يغيّر الروابط المطلقة (canonical/hreflang/OG/JSON-LD) كما كان في build.py القديم."""
-import json, os, pathlib
+import json, os, pathlib, re
 
 HERE = pathlib.Path(__file__).resolve().parent.parent          # scripts/sabyor
 ROOT = HERE.parents[1]
@@ -81,8 +81,19 @@ SIGNUP_OPEN = os.environ.get("SABYOR_SIGNUP_OPEN", "0") == "1"
 TERMS_URL = os.environ.get("SABYOR_TERMS_URL", "")
 PRIVACY_URL = os.environ.get("SABYOR_PRIVACY_URL", "")
 PANEL_URL = os.environ.get("SABYOR_PANEL_URL", "/admin.html")   # لوحة تحكم المنصة (نفس الأصل)؛ تظهر لحساب المدير/الموظف فقط
-ACCOUNT_PAGES = [{"id": i, "path": "account/" + i} for i in ("login", "register", "reset", "verify", "account", "sites", "workspace")]
+ACCOUNT_PAGES = [{"id": i, "path": "account/" + i} for i in ("login", "register", "reset", "verify", "account", "sites", "workspace", "builder")]
+# خدمة مواقع العميل (Platform Core Customer API، مضيف الـAPI). فارغ افتراضياً ⇒ صفحة «مواقعي الإلكترونية» تعرض «غير متاح بعد» ولا تتصل بشيء ولا يُضاف رابط إليها في القشرة.
+# لا مفاتيح هنا: الصفحة ترسل رمز جلسة العميل نفسه؛ والخادم يتحقق منه عبر JWKS. مثال محلي: SABYOR_CORE_URL=http://127.0.0.1:8787
+_core = os.environ.get("SABYOR_CORE_URL", "").strip().rstrip("/")
+CORE_URL = _core if re.match(r"^https?://[^/\s?#]+$", _core) else ""
 _ACC = {}
+_BLD = {}
+def builder_content(lang):
+    """نصوص صفحة «مواقعي الإلكترونية» من content/builder.json (مفصولة كي لا تتضخم باقي صفحات الحساب)."""
+    if not _BLD:
+        _BLD.update(json.load(open(HERE / "content" / "builder.json", encoding="utf-8")))
+    return _BLD[lang]
+
 def account_content(lang):
     """نصوص صفحات الحساب من content/account.json (مفصولة عن content/<lang>.json كي لا تتغير مخرجات الصفحات العامة)."""
     if not _ACC:

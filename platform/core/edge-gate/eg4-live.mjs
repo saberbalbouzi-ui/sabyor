@@ -26,8 +26,9 @@ const rid = randomBytes(3).toString("hex"), SA = `eg4-${rid}`, SB = `eg4b-${rid}
 const enc = new TextEncoder(), results = [], T = {};
 const ck = (name, ok, extra = "") => { results.push(ok); out(`${ok ? "PASS" : "FAIL"} ${name}${extra ? " — " + extra : ""}`); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const get = (host, path = "/", o = {}) => fetch(`https://${host}${path}?` + (o.noq ? "" : "t=" + Date.now() + Math.random().toString(36).slice(2, 6)), { redirect: "manual", ...o, headers: { "accept-language": "ar", ...(o.headers || {}) } });
-const getp = (host, path = "/", o = {}) => fetch(`https://${host}${path}`, { redirect: "manual", ...o, headers: { "accept-language": "ar", ...(o.headers || {}) } });
+const get = (host, path = "/", o = {}) => fetch(`https://${host}${path}?` + (o.noq ? "" : "t=" + Date.now() + Math.random().toString(36).slice(2, 6)), { redirect: "manual", ...o, headers: { "accept-language": "ar", ...(typeof PIN !== "undefined" ? PIN : {}), ...(o.headers || {}) } });
+const PIN = process.env.EDGE_IT_WORKER_VERSION ? { "Cloudflare-Workers-Version-Overrides": `sabyor-router="${process.env.EDGE_IT_WORKER_VERSION}"` } : {};   // اختياري: يثبّت نسخة Worker غير مفعّلة لهذه الطلبات فقط
+const getp = (host, path = "/", o = {}) => fetch(`https://${host}${path}`, { redirect: "manual", ...o, headers: { "accept-language": "ar", ...PIN, ...(o.headers || {}) } });
 const txt = async (r) => { try { return await r.text(); } catch (_) { return ""; } };
 // curl مع --path-as-is لإرسال مسارات خام (fetch يطبّع ".." قبل الإرسال)
 function curlRaw(host, rawPath, extra = []) {

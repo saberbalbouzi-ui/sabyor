@@ -1,0 +1,34 @@
+== مشروع qsbh… موقع مؤقت bk-09e499
+PASS إنشاء الموقع المؤقت
+PASS نشر v1 وv2 — [null,null]
+PASS الموقع يُخدَم عبر الموزّع (v2) — {"first":1339,"stable":4290}
+PASS لقطة المحتوى قبل النسخ (sha/ETag) — js etag="d835ef09f87e02a4b4d450df98da0929"; html etag=null (الموزّع لا يضع ETag على HTML: no-cache)
+PASS المؤشر: version=v2 وprev=v1 — {"version":"vmy8bb1tb-feee217b","prev_version":"vmy8baz1c-b482f6f5","seq":2}
+PASS النسخة الاحتياطية المشفّرة تمّت — 23657B، 31 جدولاً/251 صفاً/12 كائناً، 63022ms
+PASS الملف المشفّر لا يحوي نصاً مقروءاً من المحتوى
+PASS --verify-only يتحقق من sha256 وعدد الصفوف — { "ok": true, "verified": "sha256 لكل الملفات وعدد الصفوف", "backupRef": "qsbhblhzhjbyufnzqhqo", "cr
+== حذف بيانات الموقع المؤقت (محاكاة فقدان)
+PASS بعد الحذف: لا صف ولا ربط ولا مؤشر — {"a":0,"b":0,"c":0}
+PASS بعد الحذف: لا كائنات في التخزين
+PASS الموقع المحذوف ⇒ 404 عبر الموزّع — {"first":502,"stable":2176}
+== استعادة الموقع من النسخة
+PASS dry-run: يعرض الخطة ولا يكتب
+PASS --apply بلا --confirm مرفوض ولا يكتب
+PASS الاستعادة --apply نجحت وتحقق ما بعدها — 6 إجراء، 15814ms، تحققات 6/6
+   إجراءات: saas_sites: أُدرج الصف | core_edge_bind | إصدار vmy8baz1c-b482f6f5: سُجّل ورُفع (6 كائن) وأُكمل | إصدار vmy8bb1tb-feee217b: سُجّل ورُفع (6 كائن) وأُكمل | core_set_live vmy8baz1c-b482f6f5 | core_set_live vmy8bb1tb-feee217b
+PASS الموقع عاد يُخدَم عبر الموزّع — {"first":535,"stable":3731}
+PASS المحتوى مطابق بعد الاستعادة: idx — sha 0032c982c1 etag null
+PASS المحتوى مطابق بعد الاستعادة: about — sha d41a1e9314 etag null
+PASS المحتوى مطابق بعد الاستعادة: js — sha d835ef09f8 etag "d835ef09f87e02a4b4d450df98da0929"
+PASS المؤشر بعد الاستعادة: v2 / prev v1 — {"version":"vmy8bb1tb-feee217b","prev_version":"vmy8baz1c-b482f6f5"}
+PASS saas_sites.source = core:<site>:<v2> — core:bk-09e499:vmy8bb1tb-feee217b
+PASS كل الصفوف السابقة في كل الجداول (173 صفاً، 31 جدولاً) ما زالت بلا تغيير بعد الاستعادة
+== تنظيف
+PASS بعد التنظيف: لا كائنات
+PASS بعد التنظيف: لا صف سابق تغيّر في أي جدول، ولا بقي صف للموقع المؤقت
+PASS بصمة saas_sites الكاملة عادت (إن لم يتدخل غيري) — 3338fd1fd4e786b53b8dbcc67a350639:2 ≟ 3338fd1fd4e786b53b8dbcc67a350639:2 (بصمة:عدد؛ اختلافها يعني نشاطاً متزامناً من غيري لا أثراً للتمرين إن نجح فحص الصفوف أعلاه)
+PASS بعد التنظيف: لا ربط/مؤشر/إصدارات نشطة — {"b":0,"l":0,"v":0}
+PASS المضيف المؤقت ⇒ 404 نهائياً — {"first":331,"stable":2012}
+حُذفت نسخة التمرين المؤقتة من القرص
+-- قياسات: {"saas_sites_fp_before":"3338fd1fd4e786b53b8dbcc67a350639:2","versions":["vmy8baz1c-b482f6f5","vmy8bb1tb-feee217b"],"tables_fingerprinted":31,"rows_hashed_before":173,"backup":{"sizeBytes":23657,"counts":{"tables":31,"rows":251,"objects":12,"objectBytes":2388,"state":0},"ms":63022,"createdAt":"2026-12-29T06:17:10.294Z"},"restore_command_ms":15814,"restore_verify":[{"name":"saas_sites: الصف مطابق (عدا updated_at/source)","ok":true},{"name":"edge_versions vmy8baz1c-b482f6f5: files/bytes/manifest_sha","ok":true,"extra":"published"},{"name":"edge_versions vmy8bb1tb-feee217b: files/bytes/manifest_sha","ok":true,"extra":"published"},{"name":"edge_live: version/prev مطابقان","ok":true,"extra":"vmy8bb1tb-feee217b/vmy8baz1c-b482f6f5"},{"name":"saas_sites.source = core:<project>:<version>","ok":true,"extra":"core:bk-09e499:vmy8bb1tb-feee217b"},{"name":"كائنات التخزين (12): sha256 مطابق","ok":true}],"rto_total_ms":19546,"propagation_after_restore_ms":{"first":535,"stable":3731},"rows_added_by_others_meanwhile":[],"saas_sites_fp_after":"3338fd1fd4e786b53b8dbcc67a350639:2","edge_versions_purged_rows_remain":2}
+النتيجة: 27 نجح، 0 فشل (مشروع qsbh…، الموقع bk-09e499)

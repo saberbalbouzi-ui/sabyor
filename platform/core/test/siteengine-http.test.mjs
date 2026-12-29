@@ -26,3 +26,18 @@ test("الوصل الحقيقي: إنشاء AI ← تحرير ← معاينة �
     assert.equal((await s.api(A, "PATCH", "/v1/projects/http-site-a/site", { ops: [{ op: "set_meta", page: "index", title: "عنوان جديد" }], baseRev: 999 })).status, 409);
   } finally { await s.close(); rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("المُصرِّف لا يُسقط بصمت: النشر يُرفض 409 مع القائمة، ويمرّ بالإقرار الصريح، والمعاينة تُظهر التحذير", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "se-drop-")); const s = await boot(dir, { accounts: { [U.A]: { plan: "pro" } } });
+  try {
+    const A = mintToken(U.A);
+    await s.api(A, "POST", "/v1/projects", { name: "drop-a", id: "drop-site-a" });
+    assert.equal((await s.api(A, "POST", "/v1/projects/drop-site-a/site", { source: "manual", name: "x", language: "ar" })).status, 201);
+    const doc = s.J(await s.api(A, "GET", "/v1/projects/drop-site-a/site")), pg = doc.doc.pages[0].slug;
+    const patch = await s.api(A, "PATCH", "/v1/projects/drop-site-a/site", { ops: [{ op: "add_widget", page: pg, section: doc.doc.pages[0].sections[0].id, col: 0, type: "countdown", set: {} }], baseRev: doc.rev });
+    assert.equal(patch.status, 200, patch.body.toString().slice(0, 300));
+    const pv = s.J(await s.api(A, "GET", "/v1/projects/drop-site-a/site/preview")); assert.ok(pv.report.unsupportedTotal >= 1); assert.ok(pv.report.dropped.some((d) => d.type === "countdown"));
+    const no = await s.api(A, "POST", "/v1/projects/drop-site-a/site/publish", { subdomain: "drop-site-a" }); assert.equal(no.status, 409); const nb = s.J(no); assert.match(JSON.stringify(nb), /unsupported_elements/); assert.match(JSON.stringify(nb), /countdown/);
+    const yes = await s.api(A, "POST", "/v1/projects/drop-site-a/site/publish", { subdomain: "drop-site-a", acknowledgeDropped: true }); assert.equal(yes.status, 202, yes.body.toString().slice(0, 300));
+  } finally { await s.close(); rmSync(dir, { recursive: true, force: true }); }
+});

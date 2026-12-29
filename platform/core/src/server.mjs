@@ -4,8 +4,11 @@ import http from "node:http";
 import { URL } from "node:url";
 import { verifyRouterRequest } from "./router-auth.mjs";
 
-export function createServer({ api, gateway, domains, metering = null, apiHosts = ["api.sabyor.com"], maxBody = 61 * 1024 * 1024, now = () => Date.now(), routerAuth = null }) {
+export function createServer({ api, gateway, domains, metering = null, apiHosts = ["api.sabyor.com"], corsOrigins = [], maxBody = 61 * 1024 * 1024, now = () => Date.now(), routerAuth = null, metrics = null }) {
   const apiSet = new Set(apiHosts.map((h) => h.toLowerCase())), acc = new Map(); let flushSeq = 0;
+  /* CORS لمضيف الـAPI فقط: قائمة بيضاء صريحة من الأصول (لا "*"، لا اعتماد/كوكيز). الافتراضي لا أصول ⇒ لا رؤوس CORS إطلاقاً. */
+  const corsSet = new Set((corsOrigins || []).map((o) => String(o).trim()).filter((o) => o && o !== "*" && /^https?:\/\/[^/\s]+$/i.test(o)).map((o) => o.toLowerCase()));
+  const corsFor = (req) => { const o = String(req.headers.origin || "").toLowerCase(); return o && corsSet.has(o) ? { "Access-Control-Allow-Origin": req.headers.origin, "Vary": "Origin" } : { "Vary": "Origin" }; };
   const hostOf = (req) => String(req.headers.host || "").toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
   const readBody = (req) => new Promise((ok, bad) => { const ch = []; let n = 0; req.on("data", (d) => { n += d.length; if (n > maxBody) { bad(Object.assign(new Error("too_large"), { code: "payload_too_large" })); req.destroy(); } else ch.push(d); }); req.on("end", () => ok(Buffer.concat(ch))); req.on("error", bad); });
   const track = (project, bytes) => { const a = acc.get(project) || { requests: 0, bytes: 0 }; a.requests++; a.bytes += bytes; acc.set(project, a); };
@@ -14,7 +17,15 @@ export function createServer({ api, gateway, domains, metering = null, apiHosts 
     try {
       const u = new URL(req.url, "http://x"), host = hostOf(req), path = (() => { try { return decodeURIComponent(u.pathname); } catch { return null; } })();
       if (path == null || !String(req.url).startsWith("/")) { res.writeHead(400, sec).end("bad path"); return; }
+      if (metrics && (path === "/_metrics" || path === "/_metrics.json") && ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress || "") && !req.headers["x-forwarded-for"] && !req.headers["cf-connecting-ip"]) {   // مقاييس التشغيل: loopback فقط (لا تُكشف عبر النفق/الإنترنت)
+        const json = path.endsWith(".json"), b = Buffer.from(json ? JSON.stringify(metrics.json()) : metrics.prometheus()); res.writeHead(200, { ...sec, "Content-Type": json ? "application/json" : "text/plain; version=0.0.4", "Cache-Control": "no-store", "Content-Length": b.length }).end(b); return;
+      }
       if (apiSet.has(host) && !routerAuth?.routerOnly) {                       // وضع routerOnly: هذا المستمع لا يخدم Customer API أبداً (يُكشَف عبر النفق للموزّع فقط)
+        const cors = corsFor(req); sec["Vary"] = "Origin"; if (cors["Access-Control-Allow-Origin"]) sec["Access-Control-Allow-Origin"] = cors["Access-Control-Allow-Origin"];
+        if (req.method === "OPTIONS") {                                      // preflight: يُقبل فقط من أصل مسموح؛ غيره 403 بلا رؤوس CORS
+          if (!cors["Access-Control-Allow-Origin"]) { res.writeHead(403, sec).end(); return; }
+          res.writeHead(204, { ...sec, "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type", "Access-Control-Max-Age": "600", "Content-Length": 0 }).end(); return;
+        }
         const body = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method) ? await readBody(req) : Buffer.alloc(0);
         const out = await api.handle({ method: req.method, path, query: Object.fromEntries(u.searchParams), headers: req.headers, body });
         const b = Buffer.from(JSON.stringify(out.json)); res.writeHead(out.status, { ...sec, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Content-Length": b.length }); res.end(b); return;

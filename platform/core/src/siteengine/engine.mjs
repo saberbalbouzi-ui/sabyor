@@ -73,8 +73,9 @@ export function createSiteEngine({ state, storage, jobs, llm = localProvider(), 
     async preview(owner, project, { baseUrl = "" } = {}) { const r = await load(project, owner); const c = compileSite(r.doc, { baseUrl }); return { rev: r.rev, files: [...c.files].map(([path, u]) => ({ path, bytes: u.length })), report: c.report }; },
     async previewFile(owner, project, path) { const r = await load(project, owner); const c = compileSite(r.doc); const p = String(path || "index.html").replace(/^\/+/, "") || "index.html"; const f = c.files.get(p) || c.files.get(p.replace(/\/?$/, "/index.html")); need(f, "not_found", "ملف المعاينة غير موجود"); return { path: p, contentType: p.endsWith(".css") ? "text/css" : p.endsWith(".xml") ? "application/xml" : p.endsWith(".txt") ? "text/plain" : "text/html", body: new TextDecoder().decode(f) }; },
     /** نشر/إعادة نشر: يستعمل رفع ZIP نفسه وطابور المهام نفسه. */
-    async publish(owner, project, { env = "production", subdomain = null, customDomain = null, plan = "free", baseUrl = "" } = {}) {
+    async publish(owner, project, { env = "production", subdomain = null, customDomain = null, plan = "free", baseUrl = "", acknowledgeDropped = false } = {}) {
       return withLock(project, async () => { const r = await load(project, owner), c = compileSite(r.doc, { baseUrl });
+        need(!c.report.unsupportedTotal || acknowledgeDropped === true, "unsupported_elements", "يحوي الموقع عناصر لا يدعمها المُصرِّف الثابت وستُحذف من الموقع المنشور؛ راجع القائمة ثم أعد النشر مع الإقرار acknowledgeDropped=true أو عدّل المحتوى", { unsupported: c.report.unsupported, total: c.report.unsupportedTotal, dropped: c.report.dropped.slice(0, 50) });
         need(!(c.report.assetRefs.length && !mediaReady), "media_unavailable", "الموقع يحوي صوراً من Media Engine وهو غير مهيّأ", { refs: c.report.assetRefs.length });
         const zip = buildZip(c.files), imp = importProject(zip); need(imp.ok, "site_rejected", "رُفضت الحزمة المولَّدة في فحص الاستيراد", { report: (imp.errors || []).slice(0, 5) });
         const p = await state.get("projects", project); need(p && p.owner === owner, "not_found", "غير موجود");

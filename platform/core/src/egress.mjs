@@ -11,11 +11,31 @@ import { CoreError } from "./errors.mjs";
 export const DEFAULT_ALLOW = Object.freeze(["registry.npmjs.org"]);
 const inCidr4 = (ip, base, bits) => { const n = (a) => a.split(".").reduce((x, y) => (x * 256 + (+y)) >>> 0, 0), m = bits === 0 ? 0 : (~0 << (32 - bits)) >>> 0; return (n(ip) & m) === (n(base) & m); };
 /** هل العنوان داخلي/محجوز (يُرفض الاتصال به من الصندوق)؟ */
-export function isBlockedIp(ip) {
+const blockedBase = (ip) => {
   if (net.isIPv4(ip)) return [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12], ["192.0.0.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["224.0.0.0", 4], ["240.0.0.0", 4]].some(([b, n]) => inCidr4(ip, b, n));
-  if (net.isIPv6(ip)) { const l = ip.toLowerCase(); if (l === "::1" || l === "::" || /^f[cd]/.test(l) || /^fe[89ab]/.test(l) || /^ff/.test(l)) return true; const m = l.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/); return m ? isBlockedIp(m[1]) : false; }
+  if (net.isIPv6(ip)) { const l = ip.toLowerCase(); if (l === "::1" || l === "::" || /^f[cd]/.test(l) || /^fe[89ab]/.test(l) || /^ff/.test(l)) return true; const m = l.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/); return m ? blockedBase(m[1]) : false; }
   return true;
+};
+/** هل العنوان داخلي/محجوز؟ يشمل IPv6 الحامل لـIPv4 داخلي: mapped السداسي، NAT64 (64:ff9b::/96)، 6to4، Teredo، متوافق-IPv4، ونطاق التوثيق. مصدر وحيد لكل المستهلكين (وكيل الخروج، القارئ، استيراد WordPress). */
+function v6Bytes(ip) {
+  let s = String(ip).toLowerCase().split("%")[0], tail = null; const m4 = /(\d+\.\d+\.\d+\.\d+)$/.exec(s); if (m4) { const o = m4[1].split(".").map(Number); s = s.slice(0, -m4[1].length) + ((o[0] << 8) | o[1]).toString(16) + ":" + ((o[2] << 8) | o[3]).toString(16); }
+  const [a, b] = s.split("::"); if (s.split("::").length > 2) return null; const ha = a ? a.split(":") : [], hb = b !== undefined && b ? b.split(":") : []; if (b === undefined && ha.length !== 8) return null; const fill = b === undefined ? [] : Array(8 - ha.length - hb.length).fill("0"); const g = [...ha, ...fill, ...hb]; if (g.length !== 8) return null;
+  const out = []; for (const x of g) { if (!/^[0-9a-f]{1,4}$/.test(x)) return null; const n = parseInt(x, 16); out.push(n >> 8, n & 255); } return out;
 }
+const dotted = (b, i) => `${b[i]}.${b[i + 1]}.${b[i + 2]}.${b[i + 3]}`;
+export function isBlockedIp(ip) {
+  if (blockedBase(ip)) return true; if (!net.isIPv6(ip)) return false; const b = v6Bytes(ip); if (!b) return true;
+  const z = (from, to) => b.slice(from, to).every((x) => x === 0);
+  if (z(0, 10) && b[10] === 255 && b[11] === 255) return blockedBase(dotted(b, 12));          // ::ffff:a.b.c.d (بالشكل السداسي أيضاً)
+  if (z(0, 12)) return true;                                                                    // ::/96 متوافق-IPv4 و::
+  if (b[0] === 0x00 && b[1] === 0x64 && b[2] === 0xff && b[3] === 0x9b && z(4, 12)) return blockedBase(dotted(b, 12)); // NAT64 64:ff9b::/96
+  if (b[0] === 0x00 && b[1] === 0x64 && b[2] === 0xff && b[3] === 0x9b) return true;           // 64:ff9b:1::/48 محلي
+  if (b[0] === 0x20 && b[1] === 0x02) return blockedBase(dotted(b, 2));                          // 6to4
+  if (b[0] === 0x20 && b[1] === 0x01 && b[2] === 0 && b[3] === 0) return true;                 // Teredo
+  if (b[0] === 0x20 && b[1] === 0x01 && b[2] === 0x0d && b[3] === 0xb8) return true;          // توثيق 2001:db8::/32
+  return false;
+}
+
 const hostAllowed = (h, allow) => allow.some((a) => h === a || h.endsWith("." + a));
 const ip = (args) => { const r = spawnSync("ip", args, { encoding: "utf8", timeout: 8000 }); if (r.status !== 0) throw new CoreError("egress_setup_failed", "تعذّر إعداد شبكة العزل: " + String(r.stderr || r.error?.code || "").trim().slice(0, 140)); return r.stdout; };
 

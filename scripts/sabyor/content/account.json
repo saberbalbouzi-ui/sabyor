@@ -7,7 +7,8 @@
    "verify": "Confirming your email",
    "account": "My account",
    "workspace": "My workspace",
-   "sites": "My sites"
+   "sites": "My sites",
+   "builder": "My websites"
   },
   "desc": "Your Sabyor client area.",
   "ui": {
@@ -441,7 +442,8 @@
    "verify": "Confirmation de l'e-mail",
    "account": "Mon compte",
    "workspace": "Mon espace de travail",
-   "sites": "Mes sites"
+   "sites": "Mes sites",
+   "builder": "Mes sites web"
   },
   "desc": "Votre espace client Sabyor.",
   "ui": {
@@ -875,7 +877,8 @@
    "verify": "تأكيد بريدك الإلكتروني",
    "account": "حسابي",
    "workspace": "مساحة عملي",
-   "sites": "مواقعي"
+   "sites": "مواقعي",
+   "builder": "مواقعي الإلكترونية"
   },
   "desc": "منطقة العميل في Sabyor.",
   "ui": {

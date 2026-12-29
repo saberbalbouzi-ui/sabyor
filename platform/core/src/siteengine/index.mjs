@@ -8,3 +8,4 @@ export { localProvider, aiProxyProvider } from "./llm.mjs";
 export { readSite, assertPublicUrl, READER_NOTICE } from "./reader.mjs";
 export { TEMPLATE_IDS, templateDocument, adoptFreeformTemplate } from "./templates.mjs";
 export { buildZip } from "./zipwrite.mjs";
+export { supabaseAiProvider } from "./llm-supabase.mjs";

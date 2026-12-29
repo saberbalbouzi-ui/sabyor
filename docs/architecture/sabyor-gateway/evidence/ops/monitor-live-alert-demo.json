@@ -1,0 +1,72 @@
+{
+  "at": "2026-12-29T05:54:56.595Z",
+  "tookMs": 1412,
+  "status": "warning",
+  "alerts": [
+    {
+      "rule": "workers_daily_usage",
+      "level": "warning",
+      "message": "استهلاك Workers 8298 من 100000 طلب/يوم (8.3%)",
+      "value": 8.3,
+      "threshold": {
+        "warn": 5,
+        "crit": 50,
+        "unit": "%"
+      },
+      "channel": "notify"
+    }
+  ],
+  "snapshot": {
+    "health": [
+      {
+        "name": "sabyor.com (الجذر)",
+        "ok": true,
+        "status": 200,
+        "ms": 274
+      },
+      {
+        "name": "api.alyssumhub.fyi/health",
+        "ok": true,
+        "status": 200,
+        "ms": 484
+      },
+      {
+        "name": "الموزّع حيّ (مضيف مجهول ⇒ 404)",
+        "ok": true,
+        "status": 404,
+        "ms": 654
+      }
+    ],
+    "workers": {
+      "script": "sabyor-router",
+      "requests24h": 8298,
+      "errors24h": 0,
+      "subrequests24h": 7037,
+      "byStatus": {
+        "success": 8298
+      },
+      "limit": 100000
+    },
+    "db": {
+      "bytes": 24622771,
+      "limitBytes": 524288000
+    },
+    "storage": {
+      "bytes": 0,
+      "objects": 0,
+      "quotaBytes": 805306368
+    }
+  },
+  "counts": {
+    "sites": 2,
+    "liveSites": 0
+  },
+  "managedBackups": {
+    "count": 0,
+    "pitr": false
+  },
+  "localBackup": null,
+  "info": [
+    "لا نسخ احتياطية مُدارة من Supabase (الخطة الحالية): الاعتماد على أداة النسخ في platform/tools/ops/backup.mjs"
+  ]
+}

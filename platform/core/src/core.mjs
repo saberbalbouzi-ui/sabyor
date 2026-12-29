@@ -20,8 +20,9 @@ import { createSiteEngine, createSiteRoutes } from "./siteengine/index.mjs";
 import { createWordPressRoutes } from "./wordpress/routes.mjs";
 import { createSafeFetcher } from "./wordpress/url.mjs";
 import { createServer } from "./server.mjs";
+import { createMetrics, withMetrics } from "./ops/metrics.mjs";
 
-export async function createPlatformCore({ state, storage, kms, auth, accounts, resolver, sslProvider, domainSecret, platformDomain = "sabyor.com", cnameTarget = "cname.sabyor.com", apiHosts = ["api.sabyor.com"], routerAuth = null, edge = null,
+export async function createPlatformCore({ state, storage, kms, auth, accounts, resolver, sslProvider, domainSecret, platformDomain = "sabyor.com", cnameTarget = "cname.sabyor.com", apiHosts = ["api.sabyor.com"], corsOrigins = [], routerAuth = null, edge = null,
   database = null, media = null, buildOpts = {}, functionsRunner = localFunctionRunner(), mediaUrl = "https://media.invalid/functions/v1/media-engine", jobOpts = {}, apiLimits = {}, siteOpts = {}, wordpressOpts = {}, now = () => Date.now() }) {
   const keys = await loadKeyring({ state, kms, now });
   const hostingBase = createHosting({ storage, now }), edgePublisher = edge ? createEdgePublisher({ storage, edge: edge.store, pointer: edge.pointer, keep: edge.keep, limits: edge.limits }) : null, hosting = edgePublisher ? withEdge(hostingBase, edgePublisher) : hostingBase, vault = createVault({ state, keyring: keys.keyring, activeKeyId: () => keys.activeKeyId, now }), metering = createMetering({ state, now });
@@ -36,7 +37,8 @@ export async function createPlatformCore({ state, storage, kms, auth, accounts, 
   const siteEngine = createSiteEngine({ state, storage, jobs, now, ...siteOpts }), siteRoutes = createSiteRoutes({ engine: siteEngine, limits: siteOpts.routeLimits });
   const wpRoutes = createWordPressRoutes({ state, storage, jobs, now, fetcher: "fetcher" in wordpressOpts ? wordpressOpts.fetcher : createSafeFetcher(), limits: wordpressOpts.limits });
   const gateway = createGateway({ domains, functions, hosting });
-  const api = createApi({ state, storage, hosting, jobs, siteRoutes, wpRoutes, vault: vault.scoped("customer"), domains, metering, auth, accounts, limits: apiLimits, now });
-  const server = createServer({ api, gateway, domains, metering, apiHosts, now, routerAuth });
-  return { state, storage, keys, hosting, edgePublisher, vault, metering, domains, functions, registry, services, pipeline, jobs, gateway, siteEngine, api, server };
+  const metrics = createMetrics(), rawApi = createApi({ state, storage, hosting, jobs, siteRoutes, wpRoutes, vault: vault.scoped("customer"), domains, metering, auth, accounts, limits: apiLimits, now });
+  const api = withMetrics(rawApi, metrics);
+  const server = createServer({ api, gateway, domains, metering, apiHosts, corsOrigins, now, routerAuth, metrics });
+  return { state, storage, keys, hosting, edgePublisher, vault, metering, domains, functions, registry, services, pipeline, jobs, gateway, siteEngine, api, server, metrics };
 }

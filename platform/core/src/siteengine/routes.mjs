@@ -22,7 +22,7 @@ export function createSiteRoutes({ engine, limits = {} }) {
     if (sub === "regenerate" && method === "POST") { rate?.(owner, "site-gen", L.genPerMin); const b = parse(req); return j(200, await engine.regenerateSection(owner, id, b)); }
     if (sub === "undo" && method === "POST") { const b = parse(req); return j(200, await engine.undo(owner, id, { toRev: Number(b.toRev) })); }
     if (sub === "preview" && method === "GET") { if (rest.length === 1) return j(200, await engine.preview(owner, id, { baseUrl: req.query?.baseUrl || "" })); return j(200, await engine.previewFile(owner, id, rest.slice(1).join("/"))); }
-    if (sub === "publish" && method === "POST") { rate?.(owner, "site-publish", L.publishPerMin); const b = parse(req); const r = await engine.publish(owner, id, { env: b.env || "production", subdomain: b.subdomain || null, customDomain: b.customDomain || null, plan: mplan(acct), baseUrl: b.baseUrl || "" }); return j(202, r); }
+    if (sub === "publish" && method === "POST") { rate?.(owner, "site-publish", L.publishPerMin); const b = parse(req); const r = await engine.publish(owner, id, { env: b.env || "production", subdomain: b.subdomain || null, customDomain: b.customDomain || null, plan: mplan(acct), baseUrl: b.baseUrl || "", acknowledgeDropped: b.acknowledgeDropped === true }); return j(202, r); }
     if (sub === "status" && method === "GET") return j(200, await engine.status(owner, id));
     if (sub === "history" && method === "GET") return j(200, await engine.history(owner, id));
     throw new CoreError("not_found", "غير موجود");
