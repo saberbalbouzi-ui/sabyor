@@ -13,7 +13,7 @@ const j = (status, json) => ({ status, json });
 const need = (cond, code, msg, extra) => { if (!cond) throw new CoreError(code, msg, extra); };
 const body = (req) => { if (!req.body?.length) return {}; try { const o = JSON.parse(Buffer.from(req.body).toString("utf8")); need(o && typeof o === "object" && !Array.isArray(o), "bad_json", "جسم الطلب يجب أن يكون كائناً"); return o; } catch (e) { if (e instanceof CoreError) throw e; throw new CoreError("bad_json", "JSON غير صالح"); } };
 
-export function createApi({ state, storage, hosting, jobs, siteRoutes = null, wpRoutes = null, vault, domains, metering, auth, accounts, limits = {}, now = () => Date.now(), projectLimits = { free: 1, starter: 3, pro: 10, business: 25, enterprise: null } }) {
+export function createApi({ log = null, state, storage, hosting, jobs, siteRoutes = null, wpRoutes = null, vault, domains, metering, auth, accounts, limits = {}, now = () => Date.now(), projectLimits = { free: 1, starter: 3, pro: 10, business: 25, enterprise: null } }) {
   const L = { maxUploadBytes: 60 * 1024 * 1024, uploadsPerMinute: 6, keepUploads: 5, ...limits };
   const hits = new Map();
   const rate = (owner, key, max) => { const t = now(), arr = (hits.get(owner + key) || []).filter((x) => t - x < 60000); if (arr.length >= max) throw new CoreError("rate_limited", "طلبات كثيرة؛ حاول بعد قليل"); arr.push(t); hits.set(owner + key, arr); };
@@ -98,6 +98,7 @@ export function createApi({ state, storage, hosting, jobs, siteRoutes = null, wp
         return await route(req, who);
       } catch (e) {
         const code = e.code || "error", st = STATUS_BY_CODE[code] || (e instanceof CoreError ? 400 : 500);
+        if (st === 500) { try { (log || console.error)(`[core] internal ${req?.method || ""} ${String(req?.url || "").split("?")[0]} — ${String(e?.stack || e).slice(0, 1500)}`); } catch { /* */ } }   // يُسجَّل في سجل الخادم فقط؛ الاستجابة للعميل لا تتغير
         return j(st, { error: { code: st === 500 ? "internal" : code, message: st === 500 ? "خطأ داخلي" : String(e.message).slice(0, 200), ...(e.used != null ? { used: e.used, limit: e.limit } : {}), ...(e.code === "unsupported_elements" ? { details: { unsupported: e.unsupported, total: e.total, dropped: e.dropped } } : {}) } });
       }
     },
