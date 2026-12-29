@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # SABYOR Platform Core على Windows عبر Git Bash (تجربة داخلية). لا يرسل أي سر لأي جهة؛ المفتاح يبقى في ملف على حاسوبك.
-# التشغيل من Git Bash:  bash start-core.sh        (إيقاف Core: bash start-core.sh stop)
+# التشغيل من Git Bash:  bash start-core.sh        (الإيقاف: bash start-core.sh stop)  — يعمل في الخلفية؛ لا تحتاج إبقاء النافذة مفتوحة
 set -euo pipefail
 ROOT="/c/sabyor-core"; NODE_VER="22.12.0"; REF="platform-core"; API_HOST="core.sabyor.com"; PORT=8787
 mkdir -p "$ROOT"; cd "$ROOT"
 WIN() { cygpath -m "$1"; }   # C:/... (يصلح لـnode.exe دون تحويل تلقائي مفاجئ)
 
-stop_core() { if [ -f core.pid ]; then taskkill //F //PID "$(cat core.pid)" >/dev/null 2>&1 || true; rm -f core.pid; fi; return 0; }
+stop_core() { for f in core.pid tunnel.pid; do if [ -f "$f" ]; then taskkill //F //PID "$(cat "$f")" >/dev/null 2>&1 || true; rm -f "$f"; fi; done; return 0; }
 if [ "${1:-}" = "stop" ]; then stop_core; echo "أُوقف Core"; exit 0; fi
 
 # 1) Node محمول مع تحقق SHA256
@@ -64,6 +64,12 @@ CF="$ROOT/cloudflared.exe"
 [ -f "$USERPROFILE/.cloudflared/cert.pem" ] || "$CF" tunnel login
 "$CF" tunnel list 2>/dev/null | grep -q sabyor-core || "$CF" tunnel create sabyor-core
 "$CF" tunnel route dns -f sabyor-core "$API_HOST"
-echo ">> النفق يعمل. اترك هذه النافذة مفتوحة. العنوان: https://$API_HOST  (أخبر Claude: النفق جاهز)"
-trap 'stop_core' EXIT
-"$CF" tunnel run --url "http://127.0.0.1:$PORT" sabyor-core
+# النفق في الخلفية تماماً (نافذة مخفية): لا يتأثر بـCtrl+C ولا بإغلاق هذه النافذة
+PID=$(powershell -NoProfile -Command "(Start-Process -FilePath '$(WIN "$CF")' -ArgumentList 'tunnel','run','--url','http://127.0.0.1:$PORT','sabyor-core' -RedirectStandardError '$(WIN "$ROOT/tunnel.log")' -RedirectStandardOutput '$(WIN "$ROOT/tunnel.out.log")' -WindowStyle Hidden -PassThru).Id" | tr -d '\r')
+echo "$PID" > tunnel.pid
+echo ">> انتظار اتصال النفق..."
+for i in $(seq 1 20); do
+  sleep 3; C=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "https://$API_HOST/v1/projects" || true)
+  [ "$C" = "401" ] && { echo ">> جاهز: https://$API_HOST يردّ 401 (الخدمة حيّة). يمكنك إغلاق هذه النافذة، Core والنفق يعملان في الخلفية. أخبر Claude: جاهز"; exit 0; }
+done
+echo "لم يتصل النفق خلال دقيقة (آخر رمز: $C). آخر سجل:"; tail -n 15 tunnel.log; exit 1
