@@ -16,6 +16,7 @@ def build():
     if PKG.exists(): shutil.rmtree(PKG)
     env = dict(os.environ, SABYOR_BASE=BASE, SABYOR_PANEL_URL=PANEL)
     env["SABYOR_SIGNUP_OPEN"] = os.environ.get("SABYOR_SIGNUP_OPEN", "1")
+    env["SABYOR_CORE_URL"] = os.environ.get("SABYOR_CORE_URL", "https://core.sabyor.com")      # خدمة المواقع (Core): تحتاجها صفحات Web وBuilder وتعمل ما دامت الخدمة مشغَّلة
     r = subprocess.run([sys.executable, str(ROOT / "scripts/sabyor/build.py"), "--out", str(SITE)], env=env, cwd=ROOT, capture_output=True, text=True)
     if r.returncode: print(r.stdout, r.stderr); sys.exit(1)
     print(r.stdout.strip())
