@@ -134,6 +134,7 @@
   }
   function dashHref(id, tab) { return url("website") + "?id=" + encodeURIComponent(id) + (tab ? "#" + tab : ""); }
   function builderHref(id, pg, tab) { return url("builder") + "?site=" + encodeURIComponent(id) + (pg ? "&page=" + encodeURIComponent(pg) : "") + (tab ? "&tab=" + tab : ""); }
+  function editorHref(id, pg) { return url("editor") + "?id=" + encodeURIComponent(id) + "&page=" + encodeURIComponent(pg || "index"); }      // المحرّر الحقيقي (pb)
   function safeColor(c, d) { return /^#[0-9a-f]{3,8}$/i.test(String(c || "")) ? c : d; }
   function when(ts) {
     var d = Number(ts) || Date.parse(ts); if (!d) return "";
@@ -356,7 +357,7 @@
   function renderSite() {
     var items = [navItem(url("webspace"), "chevi", t("d.nav.back"), false)]; items[0].classList.add("back");
     TABS.forEach(function (k) { var a = navItem("#" + k, TAB_ICO[k], t("d.tabs." + k), k === D.tab); a.setAttribute("data-tab", k); items.push(a); });
-    var bl = navItem(builderHref(D.id), "browser", t("d.tabs.builder"), false); bl.classList.add("ext"); bl.setAttribute("data-builder-nav", ""); if (D.doc) items.push(bl);
+    var bl = navItem(editorHref(D.id), "browser", t("d.tabs.builder"), false); bl.classList.add("ext"); bl.setAttribute("data-builder-nav", ""); if (D.doc) items.push(bl);
     var main = el("div", "web-main"); flashBox = el("p", "bld-flash"); flashBox.hidden = true; flashBox.setAttribute("role", "alert");
     main.appendChild(dashHeader()); main.appendChild(flashBox); D.panel = el("div", "web-body"); main.appendChild(D.panel);
     mount(appShell(items, main, null, D.project.project.name)); paintTab();
@@ -370,7 +371,7 @@
     (D.doc ? (D.status && D.status.publishedRev != null ? liveUrl(D.id, D.status) : Promise.resolve("")) : liveFromJobs(D.id)).then(function (u) { if (u) { dm.textContent = ""; dm.appendChild(liveLink(u)); } });
     c.appendChild(info);
     if (D.doc) {
-      var a = el("div", "bld-actions"), ed = link(t("d.openEditor"), builderHref(D.id), "primary", "edit"); ed.setAttribute("data-open-builder", ""); a.appendChild(ed);
+      var a = el("div", "bld-actions"), ed = link(t("d.openEditor"), editorHref(D.id), "primary", "edit"); ed.setAttribute("data-open-builder", ""); a.appendChild(ed);
       a.appendChild(link(t("d.preview"), builderHref(D.id, null, "preview"), "line", "browser")); c.appendChild(a);
     }
     return c;
@@ -426,7 +427,8 @@
       row.appendChild(field("pg-" + pg.slug, t("pg.title"), ti)); var meta = el("p", "bld-help"); meta.appendChild(bdi("/" + (pg.slug === "index" ? "" : pg.slug))); meta.appendChild(doc.createTextNode(" · " + t("pg.sections", { n: (pg.sections || []).length }))); row.appendChild(meta);
       var a = el("div", "bld-actions");
       a.appendChild(button(t("pg.save"), "primary", "check", function () { patch([{ op: "set_meta", page: pg.slug, title: ti.value.trim() || pg.title }]).then(function (v) { if (v) flash(t("pg.saved"), "ok"); }, function (e) { flash(errText(e)); }); }));
-      a.appendChild(link(t("pg.edit"), builderHref(D.id, pg.slug), "line", "browser"));
+      a.appendChild(link(t("pg.edit"), editorHref(D.id, pg.slug), "line", "browser")); a.lastChild.setAttribute("data-edit-page", pg.slug);
+      a.appendChild(link(t("pg.quick"), builderHref(D.id, pg.slug), "line", "edit")); a.lastChild.setAttribute("data-quick-edit", pg.slug);
       if (D.doc.pages.length > 1) a.appendChild(button(t("pg.remove"), "sec", "trash", function () { if (!confirmAsk(t("pg.confirmRemove"))) return; patch([{ op: "remove_page", page: pg.slug }]).then(function (v) { if (v) paintTab(); }, function (e) { flash(errText(e)); }); }));
       row.appendChild(a); c.appendChild(row);
     });

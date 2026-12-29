@@ -107,9 +107,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await tab("overview"); await shot(p, "dash-overview-after-phone");
     ok(!(await overflow(p)), "لوحة الموقع هاتف: لا فيض أفقي");
 
-    /* ───── 6) فتح Builder على الموقع نفسه ───── */
-    const bh = await p.$eval("[data-open-builder]", (a) => a.getAttribute("href")); ok(/builder\/\?site=bakery-demo/.test(bh), "Builder: الرابط يحمل معرّف الموقع", bh);
-    await p.click("[data-open-builder]"); await p.waitForSelector(".bld-tab", { timeout: 15000 }); ok(await p.isVisible(".bld-tab"), "Builder: يفتح محرر الموقع مباشرة");
+    /* ───── 6) «فتح المحرّر» = محرّر الصفحات الحقيقي (يغطّيه pb-editor.cjs)؛ والتحرير السريع (النموذج) يبقى متاحاً لكل صفحة ───── */
+    const bh = await p.$eval("[data-open-builder]", (a) => a.getAttribute("href")); ok(/editor\/\?id=bakery-demo/.test(bh), "المحرّر: الزر يحمل معرّف الموقع", bh);
+    await p.click('.web-nav[data-tab="pages"]'); await p.waitForSelector("[data-quick-edit]"); const qh = await p.$eval("[data-quick-edit]", (a) => a.getAttribute("href")); ok(/builder\/\?site=bakery-demo/.test(qh), "التحرير السريع: رابط النموذج يحمل معرّف الموقع", qh);
+    await p.click("[data-quick-edit]"); await p.waitForSelector(".bld-tab", { timeout: 15000 }); ok(await p.isVisible(".bld-tab"), "التحرير السريع: يفتح محرر النموذج مباشرة");
 
     /* ───── 7) قائمة المواقع + حساب ───── */
     await p.goto(WS("en")); await idle(p); await p.waitForSelector("[data-sites]");

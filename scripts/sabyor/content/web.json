@@ -235,7 +235,8 @@
       "add": "Add a page",
       "slug": "Page address (slug)",
       "addDo": "Add page",
-      "saved": "Saved."
+      "saved": "Saved.",
+      "quick": "Quick edit (form)"
     },
     "md": {
       "heading": "Images used on your site",
@@ -607,7 +608,8 @@
       "add": "Ajouter une page",
       "slug": "Adresse de la page (slug)",
       "addDo": "Ajouter la page",
-      "saved": "Enregistré."
+      "saved": "Enregistré.",
+      "quick": "Édition rapide (formulaire)"
     },
     "md": {
       "heading": "Images utilisées sur votre site",
@@ -979,7 +981,8 @@
       "add": "أضف صفحة",
       "slug": "عنوان الصفحة (slug)",
       "addDo": "أضف الصفحة",
-      "saved": "تم الحفظ."
+      "saved": "تم الحفظ.",
+      "quick": "تحرير سريع (نموذج)"
     },
     "md": {
       "heading": "الصور المستعملة في موقعك",

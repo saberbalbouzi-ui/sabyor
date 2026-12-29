@@ -16,7 +16,7 @@ ORDER = ("en", "fr", "ar")      # ترتيب المبدّل كما في التص
 ASSETS = {"assets/css/account.css": ("css", "account.css"), "assets/css/portal-nav.css": ("css", "portal-nav.css"),
           "assets/js/portal-auth.js": ("js", "portal-auth.js"), "assets/js/portal-account.js": ("js", "portal-account.js"),
           "assets/js/portal-nav.js": ("js", "portal-nav.js"), "assets/js/apps-card.js": ("js", "apps-card.js"),
-          "assets/css/workspace.css": ("css", "workspace.css"), "assets/js/portal-sites.js": ("js", "portal-sites.js"), "assets/css/builder.css": ("css", "builder.css"), "assets/js/portal-builder.js": ("js", "portal-builder.js"), "assets/css/webspace.css": ("css", "webspace.css"), "assets/js/portal-web.js": ("js", "portal-web.js"), "assets/js/portal-theme.js": ("js", "portal-theme.js"),
+          "assets/css/workspace.css": ("css", "workspace.css"), "assets/js/portal-sites.js": ("js", "portal-sites.js"), "assets/css/builder.css": ("css", "builder.css"), "assets/js/portal-builder.js": ("js", "portal-builder.js"), "assets/css/webspace.css": ("css", "webspace.css"), "assets/js/portal-web.js": ("js", "portal-web.js"), "assets/js/pb-host.js": ("js", "pb-host.js"), "assets/js/portal-editor.js": ("js", "portal-editor.js"), "assets/js/portal-theme.js": ("js", "portal-theme.js"),
           "assets/img/acct-hero.webp": ("img", "acct-hero.webp"), "assets/img/acct-waves.svg": ("img", "acct-waves.svg"), "assets/img/hub-platform.svg": ("img", "hub-platform.svg"), "assets/img/plat-store.webp": ("img", "plat-store.webp"),
           "assets/img/ecom-form.webp": ("img", "ecom/form.webp"), "assets/img/ecom-form-fr.webp": ("img", "ecom/form-fr.webp")}
 
@@ -43,10 +43,12 @@ def _assets():
     return dict(ASSETS, **({GEO_ASSET[0]: GEO_ASSET[1]} if SIGNUP_OPEN else {}))
 
 def asset_files():
-    return {out: (HERE / d / f).read_bytes() for out, (d, f) in _assets().items()}
+    from .pbbundle import bundle
+    return {**{out: (HERE / d / f).read_bytes() for out, (d, f) in _assets().items()}, "assets/js/pb.js": bundle()}
 
 def asset_version():
-    h = hashlib.md5(); A = _assets()
+    from .pbbundle import bundle
+    h = hashlib.md5(); A = _assets(); h.update(bundle())
     for out in sorted(A): h.update((HERE / A[out][0] / A[out][1]).read_bytes())
     return h.hexdigest()[:8]
 
@@ -244,6 +246,9 @@ def render_account_page(page, lang, ver_site, ver_acct):
     if page["id"] in ("webspace", "website"):           # SABYOR Web Workspace + لوحة الموقع (core/webspace.py)
         from .webspace import render_web_page
         return render_web_page(page, lang, ver_site, ver_acct)
+    if page["id"] == "editor":                          # محرّر الصفحات (core/editor.py)
+        from .editor import render_editor_page
+        return render_editor_page(page, lang, ver_site, ver_acct)
     if page["id"] == "workspace":                       # «مساحة عملي»: بوابة خدمات Sabyor (core/hub.py)
         from .hub import render_workspace_page
         return render_workspace_page(page, lang, ver_site, ver_acct)
