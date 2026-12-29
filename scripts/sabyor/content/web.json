@@ -1,0 +1,788 @@
+{
+  "en": {
+    "label": "SABYOR Web",
+    "ws": {
+      "title": "Your websites",
+      "sub": "Create, import and manage every website on your account.",
+      "tabs": {
+        "sites": "My websites",
+        "create": "Create website",
+        "import": "Import website",
+        "account": "Account & billing"
+      },
+      "notConfigured": "The website service is not available yet."
+    },
+    "loading": "Loading…",
+    "retry": "Try again",
+    "sites": {
+      "empty": "No websites yet",
+      "emptyText": "Create your first website or import an existing one.",
+      "dash": "Website dashboard",
+      "builder": "Open SABYOR Builder",
+      "pages": "%n pages",
+      "live": "View live site"
+    },
+    "st": {
+      "nosite": "No site yet",
+      "draft": "Draft",
+      "published": "Published",
+      "changed": "Unpublished changes"
+    },
+    "cr": {
+      "heading": "Create a website",
+      "name": "Website name",
+      "address": "Address",
+      "addressHelp": "3–63 letters, digits or dashes. It becomes name.sabyor.com and cannot be changed later.",
+      "lang": "Site language",
+      "method": "How do you want to start?",
+      "m": {
+        "ai": "From a description",
+        "ai_d": "Describe your business and get a draft site.",
+        "template": "From a template",
+        "template_d": "Pick a ready-made structure.",
+        "manual": "From scratch",
+        "manual_d": "Start with an empty page."
+      },
+      "brief": "Describe your business",
+      "briefHelp": "8 to 2000 characters.",
+      "template": "Template",
+      "tpl": {
+        "landing": "Landing page",
+        "store": "Store",
+        "services": "Services",
+        "restaurant": "Restaurant"
+      },
+      "submit": "Create website",
+      "creating": "Creating…"
+    },
+    "im": {
+      "heading": "Import a website",
+      "lead": "Bring an existing WordPress site: upload its export file or give its address. You review the report before anything is published.",
+      "name": "Name of the new website",
+      "address": "Address of the new website",
+      "kind": "Source",
+      "k": {
+        "wxr": "Export file (.xml)",
+        "url": "Website address"
+      },
+      "file": "WordPress export file",
+      "url": "Website address (https://…)",
+      "go": "Analyze",
+      "analyzing": "Analyzing…",
+      "report": "Import report",
+      "s": {
+        "success": "Ready",
+        "partial": "Partly imported",
+        "failed": "Failed"
+      },
+      "n": {
+        "imported": "Imported",
+        "partial": "Partial",
+        "skipped": "Skipped",
+        "failed": "Failed"
+      },
+      "pages": "Pages found: %n",
+      "approve": "Approve and publish",
+      "approving": "Approving…",
+      "open": "Open website dashboard",
+      "ackPartial": "Some items were only partly imported or failed checks. Approve anyway?",
+      "done": "Import approved: the site is being published to your address. Open the website dashboard to follow it.",
+      "note": "Imported content is checked first and nothing is published until you approve. An approved import is served as a static copy of the original site."
+    },
+    "ac": {
+      "heading": "Account & billing",
+      "email": "Signed in as",
+      "plan": "Plan",
+      "sites": "Websites",
+      "settings": "Account settings",
+      "billingTitle": "Invoices and payment",
+      "billingNA": "Invoices and payment methods are not available here yet."
+    },
+    "plan": {
+      "free": "Free",
+      "pro": "Pro"
+    },
+    "d": {
+      "back": "All websites",
+      "missing": "Choose a website from your workspace first.",
+      "noSite": "This project has no website yet.",
+      "tabs": {
+        "overview": "Overview",
+        "pages": "Pages & content",
+        "media": "Media library",
+        "design": "Design & theme",
+        "publish": "Domains & publishing",
+        "seo": "SEO",
+        "forms": "Forms & contact",
+        "users": "Users & permissions",
+        "backups": "Backups & versions",
+        "services": "Services & modules",
+        "builder": "Open SABYOR Builder"
+      }
+    },
+    "ov": {
+      "status": "Status",
+      "address": "Address",
+      "pages": "Pages",
+      "rev": "Revision",
+      "notPublished": "Not published yet",
+      "usage": "Plan usage",
+      "actions": "Quick actions",
+      "goPublish": "Publish"
+    },
+    "pg": {
+      "heading": "Pages",
+      "title": "Page title",
+      "sections": "%n sections",
+      "save": "Save title",
+      "edit": "Edit content in Builder",
+      "remove": "Remove page",
+      "confirmRemove": "Remove this page and its content?",
+      "add": "Add a page",
+      "slug": "Page address (slug)",
+      "addDo": "Add page",
+      "saved": "Saved."
+    },
+    "md": {
+      "heading": "Images used on your site",
+      "empty": "No images on your pages yet.",
+      "alt": "Image description (alt text)",
+      "save": "Save description",
+      "na": "Uploading new files to a media library is not available yet. Add images from the Builder."
+    },
+    "ds": {
+      "heading": "Site identity and colors",
+      "name": "Site name",
+      "primary": "Primary color",
+      "accent": "Accent color",
+      "bg": "Background",
+      "text": "Text color",
+      "dark": "Dark color",
+      "font": "Font",
+      "save": "Save design"
+    },
+    "pu": {
+      "heading": "Publishing",
+      "publish": "Publish",
+      "republish": "Publish changes",
+      "publishing": "Publishing…",
+      "never": "Never published",
+      "pending": "Unpublished changes",
+      "upToDate": "Up to date",
+      "ackTitle": "Some elements are not supported",
+      "ackText": "They will be left out of the published site.",
+      "ackConfirm": "Publish anyway",
+      "dropped": "%n × %t",
+      "job": {
+        "succeeded": "Published",
+        "running": "Publishing…",
+        "queued": "Queued",
+        "failed": "Publishing failed"
+      }
+    },
+    "dm": {
+      "heading": "Custom domain",
+      "lead": "Connect your own domain. Add the DNS records below at your registrar, then verify.",
+      "host": "Domain (example.com)",
+      "add": "Add domain",
+      "verify": "Verify",
+      "remove": "Remove",
+      "confirmRemove": "Remove this domain?",
+      "none": "No custom domain yet.",
+      "missing": "%n DNS records are still missing.",
+      "txt": "TXT record",
+      "cname": "CNAME record",
+      "name": "Name",
+      "value": "Value",
+      "st": {
+        "active": "Active",
+        "pending_dns": "Waiting for DNS",
+        "ssl_pending": "Issuing certificate"
+      }
+    },
+    "seo": {
+      "heading": "Search appearance per page",
+      "seoTitle": "Search title",
+      "desc": "Description",
+      "save": "Save"
+    },
+    "fm": {
+      "heading": "Contact details",
+      "lead": "Shown by the contact elements of your pages.",
+      "whatsapp": "WhatsApp number",
+      "email": "Email",
+      "phone": "Phone",
+      "save": "Save contact details",
+      "na": "A form-submissions inbox is not available yet."
+    },
+    "us": {
+      "heading": "Who can manage this website",
+      "owner": "Owner",
+      "na": "Inviting other people with their own permissions is not available yet. Only the owner can manage this website."
+    },
+    "bk": {
+      "heading": "Edit history",
+      "restore": "Restore this revision",
+      "confirmRestore": "Restore this revision? Later edits stay in the history.",
+      "empty": "No history yet.",
+      "rev": "Revision %n",
+      "versions": "Published versions",
+      "live": "Live",
+      "rollback": "Go back to this version",
+      "confirmRollback": "Make this version live again?",
+      "rolled": "Version restored.",
+      "noVersions": "Nothing has been published yet."
+    },
+    "sv": {
+      "heading": "Plan usage",
+      "modules": "Modules",
+      "m": {
+        "site": "Site editor",
+        "publish": "Publishing and versions",
+        "domains": "Custom domains",
+        "import": "WordPress import",
+        "data": "Database, functions and secrets"
+      },
+      "on": "Active",
+      "na": "Not in the interface yet",
+      "empty": "No usage recorded yet."
+    },
+    "met": {
+      "build_minutes": "Build minutes"
+    },
+    "unit": {
+      "min": "min"
+    },
+    "err": {
+      "generic": "Something went wrong. Please try again.",
+      "unsupported_elements": "Some elements are not supported.",
+      "import_failed": "This import failed and cannot be approved.",
+      "url_import_disabled": "Importing from an address is not enabled yet. Upload the export file instead.",
+      "payload_too_large": "The file is too large."
+    }
+  },
+  "fr": {
+    "label": "SABYOR Web",
+    "ws": {
+      "title": "Vos sites web",
+      "sub": "Créez, importez et gérez tous les sites de votre compte.",
+      "tabs": {
+        "sites": "Mes sites",
+        "create": "Créer un site",
+        "import": "Importer un site",
+        "account": "Compte et facturation"
+      },
+      "notConfigured": "Le service de sites web n'est pas encore disponible."
+    },
+    "loading": "Chargement…",
+    "retry": "Réessayer",
+    "sites": {
+      "empty": "Aucun site pour l'instant",
+      "emptyText": "Créez votre premier site ou importez un site existant.",
+      "dash": "Tableau de bord du site",
+      "builder": "Ouvrir SABYOR Builder",
+      "pages": "%n pages",
+      "live": "Voir le site en ligne"
+    },
+    "st": {
+      "nosite": "Pas encore de site",
+      "draft": "Brouillon",
+      "published": "Publié",
+      "changed": "Modifications non publiées"
+    },
+    "cr": {
+      "heading": "Créer un site web",
+      "name": "Nom du site",
+      "address": "Adresse",
+      "addressHelp": "3 à 63 lettres, chiffres ou tirets. Il devient nom.sabyor.com et ne peut plus changer.",
+      "lang": "Langue du site",
+      "method": "Comment voulez-vous commencer ?",
+      "m": {
+        "ai": "À partir d'une description",
+        "ai_d": "Décrivez votre activité et obtenez un brouillon de site.",
+        "template": "À partir d'un modèle",
+        "template_d": "Choisissez une structure prête à l'emploi.",
+        "manual": "De zéro",
+        "manual_d": "Partez d'une page vide."
+      },
+      "brief": "Décrivez votre activité",
+      "briefHelp": "De 8 à 2000 caractères.",
+      "template": "Modèle",
+      "tpl": {
+        "landing": "Page d'atterrissage",
+        "store": "Boutique",
+        "services": "Services",
+        "restaurant": "Restaurant"
+      },
+      "submit": "Créer le site",
+      "creating": "Création…"
+    },
+    "im": {
+      "heading": "Importer un site",
+      "lead": "Importez un site WordPress existant : téléversez son fichier d'export ou indiquez son adresse. Vous relisez le rapport avant toute publication.",
+      "name": "Nom du nouveau site",
+      "address": "Adresse du nouveau site",
+      "kind": "Source",
+      "k": {
+        "wxr": "Fichier d'export (.xml)",
+        "url": "Adresse du site"
+      },
+      "file": "Fichier d'export WordPress",
+      "url": "Adresse du site (https://…)",
+      "go": "Analyser",
+      "analyzing": "Analyse…",
+      "report": "Rapport d'import",
+      "s": {
+        "success": "Prêt",
+        "partial": "Importé en partie",
+        "failed": "Échec"
+      },
+      "n": {
+        "imported": "Importés",
+        "partial": "Partiels",
+        "skipped": "Ignorés",
+        "failed": "Échecs"
+      },
+      "pages": "Pages trouvées : %n",
+      "approve": "Approuver et publier",
+      "approving": "Approbation…",
+      "open": "Ouvrir le tableau de bord du site",
+      "ackPartial": "Certains éléments sont partiels ou ont échoué aux contrôles. Approuver quand même ?",
+      "done": "Import approuvé : le site est en cours de publication à votre adresse. Ouvrez le tableau de bord du site pour le suivre.",
+      "note": "Le contenu importé est vérifié d'abord et rien n'est publié avant votre approbation. Un import approuvé est servi comme copie statique du site d'origine."
+    },
+    "ac": {
+      "heading": "Compte et facturation",
+      "email": "Connecté en tant que",
+      "plan": "Forfait",
+      "sites": "Sites",
+      "settings": "Paramètres du compte",
+      "billingTitle": "Factures et paiement",
+      "billingNA": "Les factures et moyens de paiement ne sont pas encore disponibles ici."
+    },
+    "plan": {
+      "free": "Gratuit",
+      "pro": "Pro"
+    },
+    "d": {
+      "back": "Tous les sites",
+      "missing": "Choisissez d'abord un site dans votre espace.",
+      "noSite": "Ce projet n'a pas encore de site.",
+      "tabs": {
+        "overview": "Vue d'ensemble",
+        "pages": "Pages et contenu",
+        "media": "Médiathèque",
+        "design": "Design et thème",
+        "publish": "Domaines et publication",
+        "seo": "SEO",
+        "forms": "Formulaires et contact",
+        "users": "Utilisateurs et droits",
+        "backups": "Sauvegardes et versions",
+        "services": "Services et modules",
+        "builder": "Ouvrir SABYOR Builder"
+      }
+    },
+    "ov": {
+      "status": "État",
+      "address": "Adresse",
+      "pages": "Pages",
+      "rev": "Révision",
+      "notPublished": "Pas encore publié",
+      "usage": "Utilisation du forfait",
+      "actions": "Actions rapides",
+      "goPublish": "Publier"
+    },
+    "pg": {
+      "heading": "Pages",
+      "title": "Titre de la page",
+      "sections": "%n sections",
+      "save": "Enregistrer le titre",
+      "edit": "Modifier dans Builder",
+      "remove": "Supprimer la page",
+      "confirmRemove": "Supprimer cette page et son contenu ?",
+      "add": "Ajouter une page",
+      "slug": "Adresse de la page (slug)",
+      "addDo": "Ajouter la page",
+      "saved": "Enregistré."
+    },
+    "md": {
+      "heading": "Images utilisées sur votre site",
+      "empty": "Aucune image sur vos pages pour l'instant.",
+      "alt": "Description de l'image (texte alternatif)",
+      "save": "Enregistrer la description",
+      "na": "Le téléversement vers une médiathèque n'est pas encore disponible. Ajoutez les images depuis Builder."
+    },
+    "ds": {
+      "heading": "Identité et couleurs du site",
+      "name": "Nom du site",
+      "primary": "Couleur principale",
+      "accent": "Couleur d'accent",
+      "bg": "Arrière-plan",
+      "text": "Couleur du texte",
+      "dark": "Couleur sombre",
+      "font": "Police",
+      "save": "Enregistrer le design"
+    },
+    "pu": {
+      "heading": "Publication",
+      "publish": "Publier",
+      "republish": "Publier les modifications",
+      "publishing": "Publication…",
+      "never": "Jamais publié",
+      "pending": "Modifications non publiées",
+      "upToDate": "À jour",
+      "ackTitle": "Certains éléments ne sont pas pris en charge",
+      "ackText": "Ils seront omis du site publié.",
+      "ackConfirm": "Publier quand même",
+      "dropped": "%n × %t",
+      "job": {
+        "succeeded": "Publié",
+        "running": "Publication…",
+        "queued": "En file d'attente",
+        "failed": "Échec de la publication"
+      }
+    },
+    "dm": {
+      "heading": "Domaine personnalisé",
+      "lead": "Reliez votre propre domaine. Ajoutez les enregistrements DNS ci-dessous chez votre registrar, puis vérifiez.",
+      "host": "Domaine (exemple.com)",
+      "add": "Ajouter le domaine",
+      "verify": "Vérifier",
+      "remove": "Retirer",
+      "confirmRemove": "Retirer ce domaine ?",
+      "none": "Aucun domaine personnalisé.",
+      "missing": "%n enregistrements DNS manquent encore.",
+      "txt": "Enregistrement TXT",
+      "cname": "Enregistrement CNAME",
+      "name": "Nom",
+      "value": "Valeur",
+      "st": {
+        "active": "Actif",
+        "pending_dns": "En attente du DNS",
+        "ssl_pending": "Émission du certificat"
+      }
+    },
+    "seo": {
+      "heading": "Apparence dans les moteurs de recherche, par page",
+      "seoTitle": "Titre pour les moteurs de recherche",
+      "desc": "Description",
+      "save": "Enregistrer"
+    },
+    "fm": {
+      "heading": "Coordonnées",
+      "lead": "Affichées par les éléments de contact de vos pages.",
+      "whatsapp": "Numéro WhatsApp",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "save": "Enregistrer les coordonnées",
+      "na": "Une boîte de réception des formulaires n'est pas encore disponible."
+    },
+    "us": {
+      "heading": "Qui peut gérer ce site",
+      "owner": "Propriétaire",
+      "na": "Inviter d'autres personnes avec leurs propres droits n'est pas encore disponible. Seul le propriétaire peut gérer ce site."
+    },
+    "bk": {
+      "heading": "Historique des modifications",
+      "restore": "Restaurer cette révision",
+      "confirmRestore": "Restaurer cette révision ? Les modifications suivantes restent dans l'historique.",
+      "empty": "Pas encore d'historique.",
+      "rev": "Révision %n",
+      "versions": "Versions publiées",
+      "live": "En ligne",
+      "rollback": "Revenir à cette version",
+      "confirmRollback": "Remettre cette version en ligne ?",
+      "rolled": "Version restaurée.",
+      "noVersions": "Rien n'a encore été publié."
+    },
+    "sv": {
+      "heading": "Utilisation du forfait",
+      "modules": "Modules",
+      "m": {
+        "site": "Éditeur de site",
+        "publish": "Publication et versions",
+        "domains": "Domaines personnalisés",
+        "import": "Import WordPress",
+        "data": "Base de données, fonctions et secrets"
+      },
+      "on": "Actif",
+      "na": "Pas encore dans l'interface",
+      "empty": "Aucune utilisation enregistrée."
+    },
+    "met": {
+      "build_minutes": "Minutes de build"
+    },
+    "unit": {
+      "min": "min"
+    },
+    "err": {
+      "generic": "Une erreur est survenue. Veuillez réessayer.",
+      "unsupported_elements": "Certains éléments ne sont pas pris en charge.",
+      "import_failed": "Cet import a échoué et ne peut pas être approuvé.",
+      "url_import_disabled": "L'import depuis une adresse n'est pas encore activé. Téléversez plutôt le fichier d'export.",
+      "payload_too_large": "Le fichier est trop volumineux."
+    }
+  },
+  "ar": {
+    "label": "SABYOR Web",
+    "ws": {
+      "title": "مواقعك الإلكترونية",
+      "sub": "أنشئ مواقعك واستورد الجاهزة منها وأدِرها كلها من هنا.",
+      "tabs": {
+        "sites": "مواقعي",
+        "create": "إنشاء موقع",
+        "import": "استيراد موقع",
+        "account": "الحساب والفوترة"
+      },
+      "notConfigured": "خدمة المواقع غير متاحة بعد."
+    },
+    "loading": "جارٍ التحميل…",
+    "retry": "إعادة المحاولة",
+    "sites": {
+      "empty": "لا مواقع بعد",
+      "emptyText": "أنشئ موقعك الأول أو استورد موقعاً قائماً.",
+      "dash": "لوحة الموقع",
+      "builder": "افتح SABYOR Builder",
+      "pages": "%n صفحات",
+      "live": "افتح الموقع المنشور"
+    },
+    "st": {
+      "nosite": "بلا موقع بعد",
+      "draft": "مسودة",
+      "published": "منشور",
+      "changed": "تعديلات غير منشورة"
+    },
+    "cr": {
+      "heading": "إنشاء موقع",
+      "name": "اسم الموقع",
+      "address": "العنوان",
+      "addressHelp": "من 3 إلى 63 حرفاً لاتينياً أو رقماً أو شرطة. يصبح nom.sabyor.com ولا يتغيّر لاحقاً.",
+      "lang": "لغة الموقع",
+      "method": "كيف تريد أن تبدأ؟",
+      "m": {
+        "ai": "من وصف نشاطك",
+        "ai_d": "اكتب وصف نشاطك لتحصل على مسودة موقع.",
+        "template": "من قالب جاهز",
+        "template_d": "اختر هيكلاً جاهزاً.",
+        "manual": "من الصفر",
+        "manual_d": "ابدأ بصفحة فارغة."
+      },
+      "brief": "وصف النشاط",
+      "briefHelp": "من 8 إلى 2000 حرف.",
+      "template": "القالب",
+      "tpl": {
+        "landing": "صفحة هبوط",
+        "store": "متجر",
+        "services": "خدمات",
+        "restaurant": "مطعم"
+      },
+      "submit": "أنشئ الموقع",
+      "creating": "جارٍ الإنشاء…"
+    },
+    "im": {
+      "heading": "استيراد موقع",
+      "lead": "أحضر موقع WordPress قائماً: ارفع ملف التصدير أو أدخل عنوانه. تراجع التقرير قبل أن يُنشر أي شيء.",
+      "name": "اسم الموقع الجديد",
+      "address": "عنوان الموقع الجديد",
+      "kind": "المصدر",
+      "k": {
+        "wxr": "ملف تصدير (.xml)",
+        "url": "عنوان الموقع"
+      },
+      "file": "ملف تصدير ووردبريس",
+      "url": "عنوان الموقع (https://…)",
+      "go": "حلّل",
+      "analyzing": "جارٍ التحليل…",
+      "report": "تقرير الاستيراد",
+      "s": {
+        "success": "جاهز",
+        "partial": "استيراد جزئي",
+        "failed": "فشل"
+      },
+      "n": {
+        "imported": "مستوردة",
+        "partial": "جزئية",
+        "skipped": "متجاوَزة",
+        "failed": "فاشلة"
+      },
+      "pages": "الصفحات المكتشفة: %n",
+      "approve": "اعتمد وانشر",
+      "approving": "جارٍ الاعتماد…",
+      "open": "افتح لوحة الموقع",
+      "ackPartial": "بعض العناصر مستوردة جزئياً أو لم تجتز الفحوص. هل تعتمد رغم ذلك؟",
+      "done": "اعتُمد الاستيراد: يجري نشر الموقع على عنوانك. افتح لوحة الموقع لمتابعته.",
+      "note": "يُفحص المحتوى المستورد أولاً ولا يُنشر شيء قبل اعتمادك. الموقع المستورد المعتمد يُخدَّم نسخةً ثابتة من الموقع الأصلي."
+    },
+    "ac": {
+      "heading": "الحساب والفوترة",
+      "email": "الحساب",
+      "plan": "الباقة",
+      "sites": "المواقع",
+      "settings": "إعدادات الحساب",
+      "billingTitle": "الفواتير والدفع",
+      "billingNA": "الفواتير وطرق الدفع غير متاحة هنا بعد."
+    },
+    "plan": {
+      "free": "مجانية",
+      "pro": "احترافية"
+    },
+    "d": {
+      "back": "كل المواقع",
+      "missing": "اختر موقعاً من مساحتك أولاً.",
+      "noSite": "هذا المشروع بلا موقع بعد.",
+      "tabs": {
+        "overview": "نظرة عامة",
+        "pages": "الصفحات والمحتوى",
+        "media": "مكتبة الوسائط",
+        "design": "التصميم والمظهر",
+        "publish": "النطاقات والنشر",
+        "seo": "تحسين الظهور",
+        "forms": "النماذج والتواصل",
+        "users": "المستخدمون والصلاحيات",
+        "backups": "النسخ والإصدارات",
+        "services": "الخدمات والوحدات",
+        "builder": "افتح SABYOR Builder"
+      }
+    },
+    "ov": {
+      "status": "الحالة",
+      "address": "العنوان",
+      "pages": "الصفحات",
+      "rev": "المراجعة",
+      "notPublished": "لم يُنشر بعد",
+      "usage": "استهلاك الباقة",
+      "actions": "إجراءات سريعة",
+      "goPublish": "انشر"
+    },
+    "pg": {
+      "heading": "الصفحات",
+      "title": "عنوان الصفحة",
+      "sections": "%n أقسام",
+      "save": "احفظ العنوان",
+      "edit": "حرّر المحتوى في Builder",
+      "remove": "احذف الصفحة",
+      "confirmRemove": "حذف هذه الصفحة ومحتواها؟",
+      "add": "أضف صفحة",
+      "slug": "عنوان الصفحة (slug)",
+      "addDo": "أضف الصفحة",
+      "saved": "تم الحفظ."
+    },
+    "md": {
+      "heading": "الصور المستعملة في موقعك",
+      "empty": "لا صور في صفحاتك بعد.",
+      "alt": "وصف الصورة (النص البديل)",
+      "save": "احفظ الوصف",
+      "na": "رفع ملفات جديدة إلى مكتبة وسائط غير متاح بعد. أضف الصور من Builder."
+    },
+    "ds": {
+      "heading": "هوية الموقع وألوانه",
+      "name": "اسم الموقع",
+      "primary": "اللون الأساسي",
+      "accent": "لون التمييز",
+      "bg": "الخلفية",
+      "text": "لون النص",
+      "dark": "اللون الداكن",
+      "font": "الخط",
+      "save": "احفظ التصميم"
+    },
+    "pu": {
+      "heading": "النشر",
+      "publish": "انشر",
+      "republish": "انشر التعديلات",
+      "publishing": "جارٍ النشر…",
+      "never": "لم يُنشر بعد",
+      "pending": "تعديلات غير منشورة",
+      "upToDate": "محدَّث",
+      "ackTitle": "بعض العناصر غير مدعومة",
+      "ackText": "ستُستبعد من الموقع المنشور.",
+      "ackConfirm": "انشر رغم ذلك",
+      "dropped": "%n × %t",
+      "job": {
+        "succeeded": "تم النشر",
+        "running": "جارٍ النشر…",
+        "queued": "في الانتظار",
+        "failed": "فشل النشر"
+      }
+    },
+    "dm": {
+      "heading": "نطاقك الخاص",
+      "lead": "اربط نطاقك الخاص. أضف سجلات DNS التالية عند مزوّد النطاق ثم تحقق.",
+      "host": "النطاق (example.com)",
+      "add": "أضف النطاق",
+      "verify": "تحقق",
+      "remove": "أزل",
+      "confirmRemove": "إزالة هذا النطاق؟",
+      "none": "لا نطاق خاصاً بعد.",
+      "missing": "ما زالت %n سجلات DNS ناقصة.",
+      "txt": "سجل TXT",
+      "cname": "سجل CNAME",
+      "name": "الاسم",
+      "value": "القيمة",
+      "st": {
+        "active": "نشط",
+        "pending_dns": "بانتظار DNS",
+        "ssl_pending": "جارٍ إصدار الشهادة"
+      }
+    },
+    "seo": {
+      "heading": "ظهور كل صفحة في محركات البحث",
+      "seoTitle": "عنوان البحث",
+      "desc": "الوصف",
+      "save": "احفظ"
+    },
+    "fm": {
+      "heading": "بيانات التواصل",
+      "lead": "تظهر في عناصر التواصل في صفحاتك.",
+      "whatsapp": "رقم واتساب",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "save": "احفظ بيانات التواصل",
+      "na": "صندوق استقبال رسائل النماذج غير متاح بعد."
+    },
+    "us": {
+      "heading": "من يستطيع إدارة هذا الموقع",
+      "owner": "المالك",
+      "na": "دعوة آخرين بصلاحيات خاصة غير متاحة بعد. المالك وحده يستطيع إدارة هذا الموقع."
+    },
+    "bk": {
+      "heading": "سجل التعديلات",
+      "restore": "استرجع هذه المراجعة",
+      "confirmRestore": "استرجاع هذه المراجعة؟ تبقى التعديلات اللاحقة في السجل.",
+      "empty": "لا سجل بعد.",
+      "rev": "المراجعة %n",
+      "versions": "الإصدارات المنشورة",
+      "live": "المنشور الآن",
+      "rollback": "ارجع إلى هذا الإصدار",
+      "confirmRollback": "إعادة هذا الإصدار منشوراً؟",
+      "rolled": "أُعيد الإصدار.",
+      "noVersions": "لم يُنشر شيء بعد."
+    },
+    "sv": {
+      "heading": "استهلاك الباقة",
+      "modules": "الوحدات",
+      "m": {
+        "site": "محرر الموقع",
+        "publish": "النشر والإصدارات",
+        "domains": "النطاقات الخاصة",
+        "import": "استيراد ووردبريس",
+        "data": "قاعدة البيانات والدوال والأسرار"
+      },
+      "on": "فعّالة",
+      "na": "غير متاحة في الواجهة بعد",
+      "empty": "لا استهلاك مسجّلاً بعد."
+    },
+    "met": {
+      "build_minutes": "دقائق البناء"
+    },
+    "unit": {
+      "min": "دقيقة"
+    },
+    "err": {
+      "generic": "حدث خطأ. حاول مرة أخرى.",
+      "unsupported_elements": "بعض العناصر غير مدعومة.",
+      "import_failed": "فشل هذا الاستيراد ولا يمكن اعتماده.",
+      "url_import_disabled": "الاستيراد من عنوان غير مفعّل بعد. ارفع ملف التصدير بدلاً منه.",
+      "payload_too_large": "الملف كبير جداً."
+    }
+  }
+}

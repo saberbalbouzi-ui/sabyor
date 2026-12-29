@@ -84,6 +84,7 @@ def document(page, lang, ver_acct, main, current, bell=True, desc="", body_cls="
     ou, ol = k["other"]; account = k["account"]
     font = "cairo-arabic-wght-normal.woff2" if lang == "ar" else "cairo-latin-wght-normal.woff2"
     builder_link = (f'<a class="mi" href="{acct_url(lang, "builder", page)}">{_w("browser")}<span>{esc(a["title"]["builder"])}</span></a>' if CORE_URL and k["P"] != "builder" else "")
+    web_link = (f'<a class="mi" href="{acct_url(lang, "webspace", page)}">{_w("grid")}<span>{esc(a["title"]["webspace"])}</span></a>' if CORE_URL and k["P"] not in ("webspace", "website") else "")
     bell_html = (f'<a class="ws-bell" href="{account}#support" data-bell aria-label="{esc(w["bell"]["label"])}" title="{esc(w["bell"]["label"])}">{_w("bell")}<i class="dot" data-bell-dot hidden></i></a>' if bell else "")
     return f'''<!doctype html>
 <html lang="{lang}" dir="{c["dir"]}" data-theme="auto">
@@ -111,7 +112,7 @@ def document(page, lang, ver_acct, main, current, bell=True, desc="", body_cls="
 <div class="ws-acct"><button class="ws-me" type="button" id="ws-me" aria-haspopup="true" aria-expanded="false" aria-controls="ws-menu" aria-label="{esc(w["menu"]["label"])}"><span class="av" data-av aria-hidden="true"></span>{_w("chev", "wi ch")}</button>
 <div class="ws-pop ws-menu" id="ws-menu" hidden>
 <p class="who"><bdi dir="ltr" data-who></bdi></p>
-<a class="mi" href="{acct_url(lang, ou, page)}">{_ic("layers", "wi")}<span>{esc(ol)}</span></a>{builder_link}
+<a class="mi" href="{acct_url(lang, ou, page)}">{_ic("layers", "wi")}<span>{esc(ol)}</span></a>{web_link}{builder_link}
 <a class="mi" href="{account}">{_w("user")}<span>{esc(w["menu"]["account"])}</span></a>
 <a class="mi" data-panel href="{esc(PANEL_URL)}" hidden>{_w("gear")}<span>{esc(w["menu"]["panel"])}</span></a>
 <p class="gl">{_w("globe")}<span>{esc(w["menu"]["language"])}</span></p><div class="grp" role="group" aria-label="{esc(w["menu"]["language"])}">{k["langs"]}</div>

@@ -8,7 +8,9 @@
    "account": "My account",
    "workspace": "My workspace",
    "sites": "My sites",
-   "builder": "My websites"
+   "builder": "My websites",
+   "webspace": "SABYOR Web",
+   "website": "Website dashboard"
   },
   "desc": "Your Sabyor client area.",
   "ui": {
@@ -443,7 +445,9 @@
    "account": "Mon compte",
    "workspace": "Mon espace de travail",
    "sites": "Mes sites",
-   "builder": "Mes sites web"
+   "builder": "Mes sites web",
+   "webspace": "SABYOR Web",
+   "website": "Tableau de bord du site"
   },
   "desc": "Votre espace client Sabyor.",
   "ui": {
@@ -878,7 +882,9 @@
    "account": "حسابي",
    "workspace": "مساحة عملي",
    "sites": "مواقعي",
-   "builder": "مواقعي الإلكترونية"
+   "builder": "مواقعي الإلكترونية",
+   "webspace": "SABYOR Web",
+   "website": "لوحة الموقع"
   },
   "desc": "منطقة العميل في Sabyor.",
   "ui": {

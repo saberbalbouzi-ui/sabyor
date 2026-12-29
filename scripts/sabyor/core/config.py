@@ -81,7 +81,7 @@ SIGNUP_OPEN = os.environ.get("SABYOR_SIGNUP_OPEN", "0") == "1"
 TERMS_URL = os.environ.get("SABYOR_TERMS_URL", "")
 PRIVACY_URL = os.environ.get("SABYOR_PRIVACY_URL", "")
 PANEL_URL = os.environ.get("SABYOR_PANEL_URL", "/admin.html")   # لوحة تحكم المنصة (نفس الأصل)؛ تظهر لحساب المدير/الموظف فقط
-ACCOUNT_PAGES = [{"id": i, "path": "account/" + i} for i in ("login", "register", "reset", "verify", "account", "sites", "workspace", "builder")]
+ACCOUNT_PAGES = [{"id": i, "path": "account/" + i} for i in ("login", "register", "reset", "verify", "account", "sites", "workspace", "builder", "webspace", "website")]
 # خدمة مواقع العميل (Platform Core Customer API، مضيف الـAPI). فارغ افتراضياً ⇒ صفحة «مواقعي الإلكترونية» تعرض «غير متاح بعد» ولا تتصل بشيء ولا يُضاف رابط إليها في القشرة.
 # لا مفاتيح هنا: الصفحة ترسل رمز جلسة العميل نفسه؛ والخادم يتحقق منه عبر JWKS. مثال محلي: SABYOR_CORE_URL=http://127.0.0.1:8787
 _core = os.environ.get("SABYOR_CORE_URL", "").strip().rstrip("/")
@@ -93,6 +93,13 @@ def builder_content(lang):
     if not _BLD:
         _BLD.update(json.load(open(HERE / "content" / "builder.json", encoding="utf-8")))
     return _BLD[lang]
+
+_WEB = {}
+def web_content(lang):
+    """نصوص SABYOR Web Workspace ولوحة الموقع من content/web.json (مفصولة عن بقية صفحات الحساب)."""
+    if not _WEB:
+        _WEB.update(json.load(open(HERE / "content" / "web.json", encoding="utf-8")))
+    return _WEB[lang]
 
 def account_content(lang):
     """نصوص صفحات الحساب من content/account.json (مفصولة عن content/<lang>.json كي لا تتغير مخرجات الصفحات العامة)."""

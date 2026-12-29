@@ -185,10 +185,12 @@
 
   /* ───── المحرّر ───── */
   var E = null;   // { id, rev, doc, status, notes, page, tab, q, saveEl, panel, tabs }
+  var wantPage = "";
   function showEditor(id, tab) {
     loading();
     call("GET", P(id, "/site")).then(function (v) {
       E = { id: id, rev: v.rev, doc: v.doc, status: v.status || null, notes: v.notes || [], page: "index", tab: tab || "content", q: Promise.resolve(), saveEl: null, panel: null, tabs: null, source: v.source };
+      if (wantPage && pageOf(wantPage)) E.page = wantPage; wantPage = "";
       if (!pageOf(E.page)) E.page = E.doc.pages[0].slug;
       renderEditor();
     }, function (e) { failScreen(e, function () { showEditor(id, tab); }); });
@@ -497,7 +499,12 @@
   /* ───── الإقلاع ───── */
   function start() {
     if (!CORE) { mount(state("", "browser", t("label"), t("notConfigured"))); return; }
-    A.session().then(function (s) { if (!s) { A.goLogin(); return; } showList(); });
+    A.session().then(function (s) {
+      if (!s) { A.goLogin(); return; }
+      var m = /[?&]site=([a-z0-9-]{3,63})(?:&|#|$)/.exec(location.search || ""), pg = /[?&]page=([a-z0-9-]{1,63})(?:&|#|$)/.exec(location.search || "");   // رابط من لوحة الموقع (account/website/)
+      if (m) { wantPage = pg ? pg[1] : ""; showEditor(m[1]); return; }
+      showList();
+    });
   }
   start();
 })();

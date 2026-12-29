@@ -16,7 +16,7 @@ ORDER = ("en", "fr", "ar")      # ترتيب المبدّل كما في التص
 ASSETS = {"assets/css/account.css": ("css", "account.css"), "assets/css/portal-nav.css": ("css", "portal-nav.css"),
           "assets/js/portal-auth.js": ("js", "portal-auth.js"), "assets/js/portal-account.js": ("js", "portal-account.js"),
           "assets/js/portal-nav.js": ("js", "portal-nav.js"), "assets/js/apps-card.js": ("js", "apps-card.js"),
-          "assets/css/workspace.css": ("css", "workspace.css"), "assets/js/portal-sites.js": ("js", "portal-sites.js"), "assets/css/builder.css": ("css", "builder.css"), "assets/js/portal-builder.js": ("js", "portal-builder.js"), "assets/js/portal-theme.js": ("js", "portal-theme.js"),
+          "assets/css/workspace.css": ("css", "workspace.css"), "assets/js/portal-sites.js": ("js", "portal-sites.js"), "assets/css/builder.css": ("css", "builder.css"), "assets/js/portal-builder.js": ("js", "portal-builder.js"), "assets/css/webspace.css": ("css", "webspace.css"), "assets/js/portal-web.js": ("js", "portal-web.js"), "assets/js/portal-theme.js": ("js", "portal-theme.js"),
           "assets/img/acct-hero.webp": ("img", "acct-hero.webp"), "assets/img/acct-waves.svg": ("img", "acct-waves.svg"), "assets/img/hub-platform.svg": ("img", "hub-platform.svg"), "assets/img/plat-store.webp": ("img", "plat-store.webp"),
           "assets/img/ecom-form.webp": ("img", "ecom/form.webp"), "assets/img/ecom-form-fr.webp": ("img", "ecom/form-fr.webp")}
 
@@ -241,6 +241,9 @@ def render_account_page(page, lang, ver_site, ver_acct):
     if page["id"] == "builder":                         # «مواقعي الإلكترونية»: إنشاء المواقع وتحريرها ونشرها عبر Customer API (core/builder.py)
         from .builder import render_builder_page
         return render_builder_page(page, lang, ver_site, ver_acct)
+    if page["id"] in ("webspace", "website"):           # SABYOR Web Workspace + لوحة الموقع (core/webspace.py)
+        from .webspace import render_web_page
+        return render_web_page(page, lang, ver_site, ver_acct)
     if page["id"] == "workspace":                       # «مساحة عملي»: بوابة خدمات Sabyor (core/hub.py)
         from .hub import render_workspace_page
         return render_workspace_page(page, lang, ver_site, ver_acct)
