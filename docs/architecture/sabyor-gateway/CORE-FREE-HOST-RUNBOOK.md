@@ -25,6 +25,6 @@
 حزمة النشر لم تُشغَّل على جهاز حقيقي (فحصت `bash -n` وتركيب الملفات فقط). أول تشغيل على الجهاز هو اختبارها الفعلي.
 
 ## بديل: حاسوب Windows (قرار 2026-12-29)
-`platform/core/deploy/windows/start-core.ps1` — ينزّل Node (SHA256) والشيفرة وcloudflared، يطلب المفتاح بإدخال مخفي، يشغّل Core ويفحصه ذاتياً (401)، ثم ينشئ نفقاً باسم `sabyor-core` إلى `core.sabyor.com`.
+`platform/core/deploy/windows/start-core.sh` (Git Bash) أو `start-core.ps1` (PowerShell) — ينزّل Node (SHA256) والشيفرة وcloudflared، يطلب المفتاح بإدخال مخفي، يشغّل Core ويفحصه ذاتياً (401)، ثم ينشئ نفقاً باسم `sabyor-core` إلى `core.sabyor.com`.
 **قيود:** لم يُجرَّب على Windows (جرّبتُ Core على Linux فقط)؛ عزل البناء (`unshare`) غير متاح على Windows، والمسار المستعمل في التجربة (محرّر المواقع والنشر إلى الحافة) لا يعتمد عليه؛ المحرّر يتوقف إذا أُطفئ الحاسوب أو أُغلقت نافذة النفق؛ المواقع المنشورة تبقى تعمل من الحافة.
 **ملاحظة موزّع:** `*.sabyor.com/*` يلتقط `core.sabyor.com` فيرد 404؛ يُضاف مسار `core.sabyor.com/*` بلا Worker (تجاوز) — خطوة صغيرة بعد جاهزية النفق، يُنفّذها Claude عبر API بإذنك.
