@@ -1,0 +1,29 @@
+(node:2423) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS أساس: المضيف التجريبي يرد 404 من موزّع أليسوم (لا موقع) — HTTP 404
+PASS أساس: api.alyssumhub.fyi/health = 200
+PASS إنشاء مسار Worker لمضيف واحد
+PASS صف saas_sites بنطاق مخصص
+PASS قبل النشر: صفحة «قيد الإعداد» عبر النطاق المخصص (الموزّع يخدمه) — {"first":617,"stable":8286}
+PASS شهادة SSL صالحة تغطي المضيف — subject=CN = *.alyssumhub.fyi | issuer=O = Anthropic, CN = Egress Gateway SDS Issuing CA (production) | notBefore=Dec 26 18:38:31 2026 GMT | notAfter=Jan 25 18:39:31 2027 GMT | X509v3 Subject Alternative Name:  |     DNS:sabyor-test.alyssumhub.fyi | 
+PASS نشر v1 — ""
+PASS v1 يُخدَم عبر النطاق المخصص — {"first":8232,"stable":11850}
+PASS مسار نظيف /about
+PASS ترويسات أمان
+PASS v2 (تعديل وإعادة نشر) — {"first":1573,"stable":5251}
+PASS تراجع إلى v1 — {"first":15112,"stable":18099}
+PASS التعليق: لا يُعرض محتوى العميل — {"first":16609,"stable":19121}
+PASS إعادة التفعيل — {"first":17797,"stable":20734}
+PASS api.alyssumhub.fyi/health ما زال 200
+PASS مضيف آخر في المنطقة لا يخدم محتوى الاختبار (ما زال لموزّع أليسوم) — HTTP 404
+PASS المسارات الأخرى لم تتغير (فقط الجديد مضاف)
+== تنظيف
+PASS حذف مسار Worker
+PASS لا كائنات تخزين متبقية
+PASS لا مؤشر/ربط — null
+PASS مسارات المنطقة عادت كما كانت
+PASS المضيف يعود 404 كما قبل — {"first":743,"stable":2405}
+PASS api.alyssumhub.fyi/health = 200 بعد التنظيف
+-- قياسات: {"cert":"subject=CN = *.alyssumhub.fyi | issuer=O = Anthropic, CN = Egress Gateway SDS Issuing CA (production) | notBefore=Dec 26 18:38:31 2026 GMT | notAfter=Jan 25 18:39:31 2027 GMT | X509v3 Subject Alternative Name:  |     DNS:sabyor-test.alyssumhub.fyi | ","v1":{"first":8232,"stable":11850},"v2":{"first":1573,"stable":5251},"rollback":{"first":15112,"stable":18099}}
+النتيجة: 23 نجح، 0 فشل
+exit=0
