@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: '20' }
+        with: { node-version: '22' }
       - name: المخرجات الحية مطابقة للمصدر
         run: python3 scripts/sabyor/build.py --check
       - name: بناء الحزمة (عنوان Core الافتراضي مضمَّن)
