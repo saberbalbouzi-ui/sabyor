@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict";
-import worker, { lookup, langOf, relPath, siteIdOf } from "../index.js";
+import worker, { lookup, langOf, relPath, siteIdOf, etagMatches } from "../index.js";
 const env = { SUPABASE_URL: "https://x.supabase.co", SUPABASE_KEY: "pk", PLATFORM_DOMAIN: "sabyor.com" };
 let routes = {}, calls = [], origin = 0, storage = [], files = {}, storage_fail = 0; const realFetch = globalThis.fetch;
 globalThis.fetch = async (u, o) => {
@@ -71,3 +71,9 @@ test("نطاق خاص مربوط بموقع منشور يخدم محتواه، �
 test("relPath وsiteIdOf: وحدات", () => { assert.equal(relPath("/"), "index.html"); assert.equal(relPath("/a/b.css"), "a/b.css"); assert.equal(relPath("/a%20b/c.png"), "a b/c.png"); assert.equal(relPath("/%zz"), null); assert.equal(relPath("/../x.css"), null);
   assert.equal(siteIdOf({ status: "active", source: "sb:" + A }), A); assert.equal(siteIdOf({ status: "active", source: "sb:" + A.toUpperCase() }), null); assert.equal(siteIdOf({ status: "suspended", source: "sb:" + A }), null); assert.equal(siteIdOf(null), null); });
 test.after(() => { globalThis.fetch = realFetch; });
+test("etagMatches: قوي وضعيف وقائمة و* (RFC 9110) بلا إيجابيات كاذبة", () => {
+  const e = '"abc123"';
+  for (const v of ['"abc123"', 'W/"abc123"', ' W/"abc123" ', '"zzz", W/"abc123"', '*']) assert.equal(etagMatches(v, e), true, v);
+  for (const v of [null, "", '"abc124"', 'W/"abc12"', '"abc123x"', 'abc123', 'W/']) assert.equal(etagMatches(v, e), false, String(v));
+  assert.equal(etagMatches('W/"abc123"', 'W/"abc123"'), true);
+});

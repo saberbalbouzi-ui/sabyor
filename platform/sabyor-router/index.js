@@ -120,6 +120,8 @@ export function edgePath(raw) {
 }
 // الحاوية sites خاصة: القراءة بمفتاح anon فقط (لا مفتاح خدمة هنا أبداً)؛ سياسة RLS في القاعدة تسمح فقط بإصدارات published. JWT قديم يحتاج Authorization؛ المفتاح الجديد (sb_publishable_…) يكفيه apikey.
 const edgeHeaders = env => { const k = String(env.SUPABASE_KEY || ""); return /^eyJ/.test(k) ? { apikey: k, authorization: "Bearer " + k } : { apikey: k }; };
+// مقارنة ضعيفة لـIf-None-Match (RFC 9110 §13.1.2): حافة Cloudflare تُضعف ETag القوي إلى W/"…" عند الضغط، فيعود المتصفح بالصيغة الضعيفة؛ المقارنة الصارمة كانت تمنع 304 دائماً. تقبل القائمة و*.
+export const etagMatches = (inm, etag) => { if (!inm) return false; const norm = t => String(t).trim().replace(/^W\//, ""); const mine = norm(etag); return String(inm).split(",").some(t => { const v = norm(t); return v === "*" || v === mine; }); };
 const edgeHashed = p => /[.-][A-Za-z0-9_-]{8,}\.(js|css|mjs|woff2?|png|jpe?g|webp|avif|svg|map)$/.test(p) || (/\/assets\//.test(p) && /\.(js|css|woff2?)$/.test(p));
 async function serveEdge(req, e, url, env, lang, official) {
   const hdr = { "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin", "strict-transport-security": "max-age=31536000" };
@@ -143,7 +145,7 @@ async function serveEdge(req, e, url, env, lang, official) {
   if (!hit) { if (m.files.has("404.html")) { hit = "404.html"; status = 404; } else return page(lang, "nf", 404, official); }
   const f = m.files.get(hit), etag = `"${String(f.sha256).slice(0, 32)}"`;
   const cache = /html?$/.test(hit) ? "no-cache" : edgeHashed(hit) ? "public, max-age=31536000, immutable" : "public, max-age=3600";
-  if (status === 200 && req.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: { ...hdr, "content-type": f.type, etag, "cache-control": cache } });
+  if (status === 200 && etagMatches(req.headers.get("if-none-match"), etag)) return new Response(null, { status: 304, headers: { ...hdr, "content-type": f.type, etag, "cache-control": cache } });
   let up; try { up = await fetch(base + enc(hit), { headers: H }); } catch (_) { return fail(); }
   if (up.status !== 200) { try { await up.arrayBuffer(); } catch (_) { /* */ } return fail(); }
   return new Response(req.method === "HEAD" ? null : up.body, { status, headers: { ...hdr, "content-type": f.type, etag, "cache-control": status === 404 ? "no-store" : cache, "content-length": String(f.size) } });

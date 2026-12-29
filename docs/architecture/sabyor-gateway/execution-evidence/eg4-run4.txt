@@ -1,0 +1,113 @@
+(node:30141) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+== S0 شروط مسبقة
+PASS core_edge_usage يعمل — {"bytes":0,"quota":805306368,"versions":0}
+PASS مضيف مجهول عبر الموزّع ⇒ 404 — HTTP 404
+PASS www يمرّ إلى الأصل (301) دون تغيير — HTTP 301
+PASS الجذر sabyor.com سليم (200) — HTTP 200
+PASS api.alyssumhub.fyi/health سليم (200) — HTTP 200
+== S1 إعداد موقعين وحالة ما قبل النشر
+PASS إنشاء موقع eg4-2400b9
+PASS إنشاء موقع eg4b-2400b9
+PASS قبل النشر: صفحة «قيد الإعداد» (200، no-store، noindex) — HTTP 200
+== S2 نشر v1 وخدمة عبر الموزّع الحقيقي
+PASS نشر v1 للموقعين — [null,null]
+PASS source = core:<site>:<v1> لكل موقع
+PASS انتشار أول نشر عبر الموزّع — {"first":1581,"stable":6539}
+PASS الموقع B يُخدَم — {"first":2014,"stable":7121}
+PASS GET / ⇒ 200 وجسم A-ONE ونوع html — HTTP 200 text/html; charset=utf-8
+PASS ترويسات HTML: no-cache وnosniff وHSTS — cc=no-cache
+NOTE ETag على HTML عبر الحافة: غائب (إعداد المنطقة email_obfuscation يعيد كتابة HTML فيحذف ETag/Content-Length؛ ليس خللاً في الموزّع)
+PASS If-None-Match (ETag قوي، svg) ⇒ 304 بلا جسم — HTTP 304 etag=W/"ffc9f5e4fdeea83920c171e2bd175771"
+PASS If-None-Match (ETag ضعيف من الحافة، css) ⇒ 304 — HTTP 304 etag=W/"2f5d4f1af5eef0d976c74981b376446a"
+PASS أصل مُجزَّأ ⇒ JS وimmutable سنة — 200 text/javascript; charset=utf-8 public, max-age=31536000, immutable
+PASS MIME /style.css — 200 text/css; charset=utf-8
+PASS MIME /logo.svg — 200 image/svg+xml
+PASS MIME /data.json — 200 application/json; charset=utf-8
+PASS MIME /robots.txt — 200 text/plain; charset=utf-8
+PASS الرابط النظيف /about ⇒ about.html — HTTP 200
+PASS مسار غير موجود ⇒ 404 (صفحة Sabyor، no-store) — HTTP 404
+PASS HEAD html ⇒ 200 بلا جسم ونوع html — len=null
+PASS HEAD svg ⇒ 200 بلا جسم ونوع svg وETag — len=null
+NOTE HEAD: content-length غائب (الحافة تُسقطه من استجابات HEAD؛ مسموح في HTTP، وGET يحمله=null)
+PASS POST ⇒ 405 وallow: GET, HEAD — HTTP 405
+PASS PUT ⇒ 405 — HTTP 405
+PASS DELETE ⇒ 405 — HTTP 405
+PASS PATCH ⇒ 405 — HTTP 405
+PASS ملف مخفي /.env لم يُنشر ولا يُخدَم — HTTP 404
+PASS بيان النشر /.deploy.json محجوب — HTTP 404
+PASS /dashboard محجوزة للمنصة (لا تُخدَم من محتوى الموقع) — HTTP 200
+== S3 تبديل v2 وتراجع v1 وقياس الانتشار
+PASS نشر v2
+PASS انتشار v2 عبر الموزّع — {"first":10509,"stable":15394}
+PASS ETag القديم (v1) لا يعطي 304 بعد التحديث إلى v2 (200 وجسم v2) — HTTP 200
+PASS تراجع إلى v1 عبر الموزّع — {"first":13285,"stable":18453}
+PASS بعد التراجع إلى v1 ETag القديم صالح ⇒ 304 — HTTP 304
+PASS تقدّم إلى v2 — {"first":15426,"stable":20295}
+PASS الموقع B لم يتأثر بتبديل A
+PASS أصل v2 مختلف المحتوى عن v1
+== S4 دورة الحياة: تعليق ← إعادة تفعيل ← أرشفة ← إغلاق
+PASS تعليق (suspended)
+PASS الموقع المعلَّق لا يعرض محتواه (صفحة المنصة) — {"first":13026,"stable":16806}
+PASS إعادة تفعيل (active)
+PASS المحتوى يعود بعد إعادة التفعيل — {"first":16059,"stable":20750}
+PASS أرشفة (deleting + archived_at)
+PASS الأرشيف ⇒ 410 بلا محتوى — {"first":14956,"stable":18710}
+PASS استعادة من الأرشيف
+PASS المحتوى يعود بعد الاستعادة — {"first":16302,"stable":21326}
+PASS إغلاق (deleted)
+PASS المغلق (deleted) ⇒ 404/410 بلا محتوى — {"first":14424,"stable":18159}
+PASS عودة إلى active
+PASS المحتوى يعود — {"first":4312,"stable":9617}
+PASS B سليم طوال دورة حياة A
+== S5 عزل وأمان
+PASS مسار خبيث /../ لا يسرّب ولا 5xx — HTTP 400
+PASS مسار خبيث /%2e%2e/ لا يسرّب ولا 5xx — HTTP 400
+PASS مسار خبيث /%2e%2e/%2e%2e/etc/passwd لا يسرّب ولا 5xx — HTTP 400
+PASS مسار خبيث // لا يسرّب ولا 5xx — HTTP 400
+PASS مسار خبيث /a/../index.html لا يسرّب ولا 5xx — HTTP 200
+PASS مسار خبيث /..%2feg4b-2400b9/ لا يسرّب ولا 5xx — HTTP 400
+PASS مسار خبيث /%5c..%5c لا يسرّب ولا 5xx — HTTP 400
+PASS مسار خبيث /index.html%00.png لا يسرّب ولا 5xx — HTTP 400
+PASS مسار خبيث /%2f%2f لا يسرّب ولا 5xx — HTTP 400
+PASS مسار خبيث /v/vmy7z2lb1-72024bf8/index.html لا يسرّب ولا 5xx — HTTP 404
+PASS مسار خبيث /eg4b-2400b9/v/vmy7z2lb1-72024bf8/index.html لا يسرّب ولا 5xx — HTTP 404
+PASS مسار خبيث /.git/config لا يسرّب ولا 5xx — HTTP 404
+PASS مسار خبيث /.env لا يسرّب ولا 5xx — HTTP 404
+PASS مسار خبيث /..;/ لا يسرّب ولا 5xx — HTTP 404
+PASS مسار خبيث /%252e%252e/ لا يسرّب ولا 5xx — HTTP 404
+PASS ترويسة x-forwarded-host لا تغيّر الموقع
+PASS ترويسة x-original-host لا تغيّر الموقع
+PASS ترويسة x-host لا تغيّر الموقع
+PASS ترويسة x-forwarded-server لا تغيّر الموقع
+PASS ترويسة forwarded لا تغيّر الموقع
+PASS Host مزوَّر (B) مع SNI لـA: لا اختلاط (إمّا B الصحيح أو رفض) — HTTP 200
+PASS المسار العلني المباشر للحاوية الخاصة مرفوض — HTTP 400
+PASS بلا مفتاح: لا قراءة مباشرة من Storage — HTTP 400
+PASS anon يقرأ المنشور (التصميم) بمفتاح المشروع — HTTP 200
+PASS anon لا يقرأ إصداراً غير مسجَّل — HTTP 400
+PASS anon لا يستدعي core_set_live — HTTP 401
+PASS tenancy_route العلنية تعيد النوع والحالة والمصدر فقط (بلا أسرار/عميل) — ["kind","state","source","status"]
+PASS anon لا يقرأ جدول saas_sites مباشرة — HTTP 401 rows=-
+PASS مسار 5000 حرف لا يكسر الموزّع — len=964
+PASS لا ترويسات تسرّب (server-timing/x-powered-by/مفاتيح)
+== S6 أداء واستقرار
+PASS حمل HTML 300×15: 0 أخطاء و0 غير-200 — {"n":300,"conc":15,"sec":6.164,"p50":207,"p95":583,"p99":821,"max":1234,"err":0,"nonok":0}
+PASS حمل أصل 300×15: 0 أخطاء — {"n":300,"conc":15,"sec":8.024,"p50":380,"p95":517,"p99":644,"max":696,"err":0,"nonok":0}
+PASS دفعة 600×40 على B: 0 أخطاء — {"n":600,"conc":40,"sec":4.471,"p50":189,"p95":705,"p99":1205,"max":1673,"err":0,"nonok":0}
+PASS ثبات 75 ثانية (25 جولة، كل جولة موقعان): لا اختلاط ولا تذبذب — bad=0
+== S7 unbind
+PASS unbind A: source عاد لـlegacy (null) — {"source":null,"status":"active"}
+PASS بعد unbind: صفحة «قيد الإعداد» لا المحتوى — {"first":5783,"stable":9528}
+PASS B لم يتأثر بفك A
+== تنظيف
+PASS بعد التنظيف: لا كائنات لـeg4-2400b9
+PASS بعد التنظيف: لا مؤشر/ربط لـeg4-2400b9
+PASS بعد التنظيف: صف eg4-2400b9 محذوف
+PASS بعد التنظيف: لا كائنات لـeg4b-2400b9
+PASS بعد التنظيف: لا مؤشر/ربط لـeg4b-2400b9
+PASS بعد التنظيف: صف eg4b-2400b9 محذوف
+PASS بعد الحذف: المضيف A ⇒ 404 مجهول — {"first":6502,"stable":8002}
+-- قياسات: {"start":"2026-12-29T00:32:52.092Z","propagation_first_publish_ms":{"first":1581,"stable":6539},"json_etag_weak":true,"propagation_switch_v2_ms":{"first":10509,"stable":15394},"propagation_rollback_ms":{"first":13285,"stable":18453},"suspend_ms":{"first":13026,"stable":16806},"reactivate_ms":{"first":16059,"stable":20750},"load_html_300x15":{"n":300,"conc":15,"sec":6.164,"p50":207,"p95":583,"p99":821,"max":1234,"err":0,"nonok":0},"load_asset_300x15":{"n":300,"conc":15,"sec":8.024,"p50":380,"p95":517,"p99":644,"max":696,"err":0,"nonok":0},"load_burst_600x40":{"n":600,"conc":40,"sec":4.471,"p50":189,"p95":705,"p99":1205,"max":1673,"err":0,"nonok":0},"stability_rounds":25,"unbind_ms":{"first":5783,"stable":9528},"end":"2026-12-29T00:38:31.100Z"}
+النتيجة: 97 نجح، 0 فشل (مشروع qsbh…، المواقع eg4-2400b9 وَeg4b-2400b9)
+exit=0
