@@ -85,7 +85,7 @@ ACCOUNT_PAGES = [{"id": i, "path": "account/" + i} for i in ("login", "register"
 # خدمة مواقع العميل (Platform Core Customer API، مضيف الـAPI). فارغ افتراضياً ⇒ صفحة «مواقعي الإلكترونية» تعرض «غير متاح بعد» ولا تتصل بشيء ولا يُضاف رابط إليها في القشرة.
 # لا مفاتيح هنا: الصفحة ترسل رمز جلسة العميل نفسه؛ والخادم يتحقق منه عبر JWKS. مثال محلي: SABYOR_CORE_URL=http://127.0.0.1:8787
 _core = os.environ.get("SABYOR_CORE_URL", "").strip().rstrip("/")
-CORE_URL = _core if re.match(r"^https?://[^/\s?#]+$", _core) else ""
+CORE_URL = _core if re.match(r"^https?://[^/\s?#]+(/[A-Za-z0-9._~/-]*)?$", _core) else ""      # يقبل مساراً (دالة Supabase: /functions/v1/web) دون استعلام أو شظية
 _ACC = {}
 _BLD = {}
 def builder_content(lang):
