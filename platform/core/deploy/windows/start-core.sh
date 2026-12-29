@@ -6,7 +6,7 @@ ROOT="/c/sabyor-core"; NODE_VER="22.12.0"; REF="platform-core"; API_HOST="core.s
 mkdir -p "$ROOT"; cd "$ROOT"
 WIN() { cygpath -m "$1"; }   # C:/... (يصلح لـnode.exe دون تحويل تلقائي مفاجئ)
 
-stop_core() { [ -f core.pid ] && { taskkill //F //PID "$(cat core.pid)" >/dev/null 2>&1 || true; rm -f core.pid; }; }
+stop_core() { if [ -f core.pid ]; then taskkill //F //PID "$(cat core.pid)" >/dev/null 2>&1 || true; rm -f core.pid; fi; return 0; }
 if [ "${1:-}" = "stop" ]; then stop_core; echo "أُوقف Core"; exit 0; fi
 
 # 1) Node محمول مع تحقق SHA256
