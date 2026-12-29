@@ -1,0 +1,27 @@
+[Unit]
+Description=SABYOR Platform Core
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=sabyor
+Group=sabyor
+WorkingDirectory=/opt/sabyor-core
+EnvironmentFile=/etc/sabyor-core/core.env
+Environment=CORE_DATA_DIR=/var/lib/sabyor-core HOST=127.0.0.1 PORT=8787
+ExecStart=/opt/node/bin/node /opt/sabyor-core/platform/core/bin/serve.mjs
+Restart=on-failure
+RestartSec=3
+# تقوية
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/sabyor-core
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LimitNOFILE=65536
+MemoryMax=70%
+
+[Install]
+WantedBy=multi-user.target
