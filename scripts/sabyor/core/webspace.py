@@ -4,7 +4,7 @@
  - Workspace العام منفصل عن لوحة الموقع الواحد: صفحتان بمعرّفين مختلفين وبيانات مختلفة؛ والربط بينهما بـ?id=.
  - السياسة الأمنية (CSP) هي نفسها لصفحة «مواقعي الإلكترونية»: الاتصال بخدمة الحساب وخدمة المواقع فقط؛ بلا سكربت مضمَّن.
  - عنوان خدمة المواقع من SABYOR_CORE_URL (فارغ ⇒ الصفحة تعرض «غير متاحة بعد» ولا تتصل بشيء)."""
-from .config import CORE_URL, builder_content, web_content, rel_to
+from .config import CORE_URL, CORE_CAPS, builder_content, web_content, rel_to
 from .components import esc
 from .sites import document, _w, _chrome
 from .account import acct_url, NOSCRIPT
@@ -24,4 +24,4 @@ def render_web_page(page, lang, ver_site, ver_acct):
            f'<a class="bi hot" href="{acct_url(lang, "workspace", page)}">{_w("home")}<span>{esc(k["w"]["menu"]["workspace"])}</span></a>')
     return document(page, lang, ver_acct, main, page["id"], True, sub, "bld-page web-page", bar, csp=_csp(),
                     scripts=("portal-auth.js", "portal-sites.js", "portal-web.js"), css_extra=("builder.css", "webspace.css"),
-                    i18n_extra={"builder": b, "web": w}, metas_extra={"sabyor-core": CORE_URL})
+                    i18n_extra={"builder": b, "web": w}, metas_extra={"sabyor-core": CORE_URL, "sabyor-core-caps": CORE_CAPS})

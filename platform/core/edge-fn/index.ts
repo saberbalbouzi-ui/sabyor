@@ -11,12 +11,13 @@ import { CoreError } from "./src/errors.mjs";
 import { supabaseStorage, memoryStorage } from "./src/storage.mjs";
 import { createEdgePublisher, supabasePointer } from "./src/edge.mjs";
 import { mimeOf, SITE_RE } from "./src/hosting.mjs";
+import { createWordPressRoutes } from "./src/wordpress/routes.mjs";
 import { STATUS_BY_CODE } from "./src/status.mjs";
 
 const SB = Deno.env.get("SUPABASE_URL"), KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), ANON = Deno.env.get("SUPABASE_ANON_KEY");
 const PLATFORM_DOMAIN = Deno.env.get("PLATFORM_DOMAIN") || "sabyor.com";
-const WEB_STATUS = { no_site_available: 409, site_unavailable: 409, rev_conflict: 409 };
-const COL = "sitedocs", PUBLISH_PER_HOUR = 20, MAX_BODY = 8 * 1024 * 1024;
+const WEB_STATUS = { no_site_available: 409, site_unavailable: 409, rev_conflict: 409, path_not_supported: 422, url_import_disabled: 501 };
+const COL = "sitedocs", PUBLISH_PER_HOUR = 20, MAX_BODY = 8 * 1024 * 1024, MAX_WP_BODY = 20 * 1024 * 1024;
 const enc = new TextEncoder(), sha = (u8) => createHash("sha256").update(u8).digest("hex");
 const need = (c, code, m, extra) => { if (!c) throw new CoreError(code, m, extra); };
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type, apikey, x-client-info", "access-control-allow-methods": "GET, POST, PATCH, PUT, DELETE, OPTIONS", "access-control-max-age": "600" };
@@ -40,21 +41,26 @@ async function whoIs(req) {
 }
 
 /* ───── مخزن الحالة: web_projects.rec مع تزامن متفائل (ver) عبر كل الأيزولات ───── */
+const WPNS = "wpimports", WPB = "web-imports";
 const state = {
   async get(col, id) {
+    if (col === WPNS) { const rows = await rest("GET", `web_wp_imports?id=eq.${encodeURIComponent(id)}&select=rec`); return rows?.[0]?.rec || null; }
     need(col === COL, "internal", "مجموعة غير مدعومة");
     const rows = await rest("GET", `web_projects?id=eq.${encodeURIComponent(id)}&select=rec,ver`); const row = rows?.[0]; if (!row || !row.rec) return null;
     Object.defineProperty(row.rec, "__ver", { value: row.ver, enumerable: false, writable: true }); return row.rec;
   },
   async put(col, id, r) {
+    if (col === WPNS) { await rest("POST", "web_wp_imports?on_conflict=id", { id, project: r.project, owner: r.owner, rec: r }, "resolution=merge-duplicates,return=minimal"); return; }
     need(col === COL, "internal", "مجموعة غير مدعومة"); let ver = r.__ver;
     if (ver === undefined) { const rows = await rest("GET", `web_projects?id=eq.${encodeURIComponent(id)}&select=ver`); need(rows?.[0], "not_found", "غير موجود"); ver = rows[0].ver; }
     const rows = await rest("PATCH", `web_projects?id=eq.${encodeURIComponent(id)}&ver=eq.${ver}`, { rec: r, ver: ver + 1, updated_at: new Date().toISOString() }, "return=representation");
     need(rows?.length === 1, "rev_conflict", "عُدّل الموقع من جلسة أخرى أثناء الحفظ؛ أعد التحميل", { current: null, base: null });
     Object.defineProperty(r, "__ver", { value: ver + 1, enumerable: false, writable: true });
   },
-  async delete(col, id) { need(col === COL, "internal", "مجموعة غير مدعومة"); await rest("PATCH", `web_projects?id=eq.${encodeURIComponent(id)}`, { rec: null, ver: 0 }); },
+  async list(col, prefix) { need(col === WPNS, "internal", "مجموعة غير مدعومة"); const project = String(prefix).replace(/:$/, ""); const rows = await rest("GET", `web_wp_imports?project=eq.${encodeURIComponent(project)}&select=rec&order=created_at.desc&limit=50`); return rows.map((x) => ({ value: x.rec })); },
+  async delete(col, id) { if (col === WPNS) { await rest("DELETE", `web_wp_imports?id=eq.${encodeURIComponent(id)}`); return; } need(col === COL, "internal", "مجموعة غير مدعومة"); await rest("PATCH", `web_projects?id=eq.${encodeURIComponent(id)}`, { rec: null, ver: 0 }); },
 };
+const importStore = () => supabaseStorage({ url: SB, key: KEY, bucket: WPB, guarded: false });
 const mediaStore = () => supabaseStorage({ url: SB, key: KEY, bucket: "web-media", guarded: false });
 const edgeStore = () => supabaseStorage({ url: SB, key: KEY, bucket: "sites" });
 
@@ -70,6 +76,8 @@ async function publishFiles({ project, rev, files }) {
   need((r?.publishes || []).filter((p) => p.at > hour).length < PUBLISH_PER_HOUR, "rate_limited", "تجاوزتَ حدّ النشر في الساعة؛ حاول لاحقاً");
   const keep = [...files].filter(([p]) => !p.split("/").some((s) => s.startsWith("."))).sort(([a], [b]) => (a < b ? -1 : 1));
   need(keep.some(([p]) => p === "index.html"), "no_index", "لا index.html في المخرجات");
+  /* تخزين Supabase يرفض مفاتيح غير ASCII (InvalidKey، مُقاس) ⇒ رفض صريح بدل storage_error عام: روابط عربية/مشكّلة تحتاج مسار تخزين مُرمَّز (قرار مؤجَّل) */
+  const nonAscii = keep.map(([p]) => p).filter((p) => /[^\x20-\x7e]/.test(p)); need(!nonAscii.length, "path_not_supported", "روابط الموقع تحوي أحرفاً غير لاتينية (مثل العربية) ولا يدعمها التخزين الحالي؛ غيّر الرابط الدائم للصفحات إلى لاتيني ثم أعد التصدير", { paths: nonAscii.slice(0, 10), total: nonAscii.length });
   const listing = keep.map(([p, u]) => ({ path: p, size: u.length, sha256: sha(u), type: mimeOf(p) }));
   const treeHash = sha(enc.encode(listing.map((l) => l.path + ":" + l.sha256).join("\n")));
   const pointer = supabasePointer({ url: SB, key: KEY }), cur = await pointer.get(project);
@@ -85,6 +93,7 @@ async function publishFiles({ project, rev, files }) {
 
 const engine = createSiteEngine({ state, storage: mediaStore(), jobs: null, publishFiles, mediaReady: false });
 const siteRoutes = createSiteRoutes({ engine, limits: { genPerMin: 20, publishPerMin: 20, mediaPerMin: 120 } });
+const wpRoutes = createWordPressRoutes({ state, storage: importStore(), jobs: null, fetcher: null, publishFiles, limits: { maxUploadBytes: 20 * 1024 * 1024 } });   // استيراد الرابط معطَّل على Edge (يحتاج حماية SSRF بتثبيت DNS)
 const buckets = new Map();
 const rate = (owner, key, per) => { const k = owner + ":" + key, t = Math.floor(Date.now() / 60000), b = buckets.get(k); if (!b || b.t !== t) buckets.set(k, { t, n: 1 }); else { b.n++; need(b.n <= per, "rate_limited", "طلبات كثيرة؛ انتظر قليلاً"); } if (buckets.size > 5000) buckets.clear(); };
 
@@ -117,7 +126,7 @@ async function handle(req) {
   if (seg[0] === "health" || (seg[0] === "v1" && seg[1] === "health")) return out(200, { ok: true, service: "sabyor-web" });
   if (seg[0] !== "v1" || seg[1] !== "projects") return out(404, { error: { code: "not_found", message: "غير موجود" } });
   const who = await whoIs(req); if (!who) return out(401, { error: { code: "unauthorized", message: "تسجيل الدخول مطلوب" } });
-  const body = ["POST", "PATCH", "PUT"].includes(method) ? new Uint8Array(await req.arrayBuffer()) : new Uint8Array(0); need(body.length <= MAX_BODY, "payload_too_large", "الطلب أكبر من الحد");
+  const body = ["POST", "PATCH", "PUT"].includes(method) ? new Uint8Array(await req.arrayBuffer()) : new Uint8Array(0); need(body.length <= (seg[3] === "wordpress" ? MAX_WP_BODY : MAX_BODY), "payload_too_large", "الطلب أكبر من الحد");
   const q = Object.fromEntries(url.searchParams);
   if (seg.length === 2) {
     if (method === "GET") { const rows = await rest("GET", `web_projects?owner=eq.${who.sub}&select=id,name,site_id,created_at&order=created_at.desc&limit=100`); return out(200, { projects: rows.map(asProject) }); }
@@ -126,10 +135,16 @@ async function handle(req) {
   const pr = await projectOf(who.sub, seg[2]), id = pr.id, sub = seg[3];
   if (seg.length === 3 && method === "GET") return out(200, asProject(pr));
   if (sub === "site") { const r = await siteRoutes({ req: { method, body, query: q }, who, p: pr, seg, acct: null, mplan: () => "free", rate }); return out(r.status, r.json); }
+  if (sub === "wordpress") { const r = await wpRoutes({ req: { method, body, query: q }, who, p: pr, seg, acct: null, mplan: () => "free", rate }); return out(r.status, r.json); }
   if (sub === "versions" && method === "GET") { const cur = await supabasePointer({ url: SB, key: KEY }).get(id); const pub = createEdgePublisher({ storage: memoryStorage(), edge: edgeStore(), pointer: supabasePointer({ url: SB, key: KEY }) }); const vs = await pub.versions(id); return out(200, { versions: vs.slice().reverse().map((v) => ({ version: v, live: cur?.version === v, previous: cur?.previous === v })) }); }
   if (sub === "rollback" && method === "POST") { rate(who.sub, "rollback", 10); const b = body.length ? JSON.parse(new TextDecoder().decode(body)) : {}; const pub = createEdgePublisher({ storage: memoryStorage(), edge: edgeStore(), pointer: supabasePointer({ url: SB, key: KEY }) }); return out(200, await pub.rollback(id, { to: b.version || null, actor: "web" })); }
-  if (sub === "jobs" && seg.length === 4 && method === "GET") { const r = await state.get(COL, id); const ps = (r?.publishes || []).slice().reverse(); return out(200, { jobs: ps.map((x) => ({ id: x.jobId, status: "succeeded", rev: x.rev, at: x.at })) }); }
-  if (sub === "jobs" && seg.length === 5 && method === "GET") { const r = await state.get(COL, id); const x = (r?.publishes || []).find((y) => y.jobId === seg[4]); need(x, "job_unknown", "مهمة غير معروفة"); return out(200, { job: { id: x.jobId, status: "succeeded", result: { url: x.url, version: x.version } } }); }
+  if (sub === "jobs" && (seg.length === 4 || seg.length === 5) && method === "GET") {
+    const r = await state.get(COL, id), host = await siteHost(id), toJob = (x) => ({ id: x.jobId, status: "succeeded", createdAt: x.at, rev: x.rev, result: { url: x.url || (host ? `https://${host}/` : null), version: x.version } });
+    const imps = (await state.list(WPNS, id + ":")).filter((x) => x.value.owner === who.sub && x.value.status === "approved" && x.value.jobId).map((x) => toJob({ jobId: x.value.jobId, at: x.value.approvedAt, version: x.value.version, url: x.value.url }));
+    const all = [...(r?.publishes || []).map(toJob), ...imps].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (seg.length === 4) return out(200, { jobs: all });
+    const x = all.find((y) => y.id === seg[4]); need(x, "job_unknown", "مهمة غير معروفة"); return out(200, { job: x });
+  }
   if (sub === "domains" && method === "GET") { const h = await siteHost(id); return out(200, { domains: h ? [{ host: h, type: "platform", status: "active" }] : [] }); }
   if (sub === "domains") return out(501, { error: { code: "not_supported", message: "ربط نطاق مخصص غير متاح في هذا الإصدار" } });
   if (sub === "health" && method === "GET") return out(200, { ok: true });
@@ -142,6 +157,6 @@ Deno.serve(async (req) => {
     if (e instanceof SyntaxError) return out(400, { error: { code: "bad_json", message: "JSON غير صالح" } });
     const code = e.code || "error", st = STATUS_BY_CODE[code] || WEB_STATUS[code] || (e instanceof CoreError ? 400 : 500);
     if (st === 500) console.error("[web] internal", String(e?.stack || e).slice(0, 1200));
-    return out(st, { error: { code: st === 500 ? "internal" : code, message: st === 500 ? "خطأ داخلي" : String(e.message).slice(0, 200), ...(e.used != null ? { used: e.used, limit: e.limit } : {}), ...(e.code === "unsupported_elements" ? { details: { unsupported: e.unsupported, total: e.total, dropped: e.dropped } } : {}), ...(e.code === "rev_conflict" ? { current: e.current, base: e.base } : {}) } });
+    return out(st, { error: { code: st === 500 ? "internal" : code, message: st === 500 ? "خطأ داخلي" : String(e.message).slice(0, 200), ...(e.used != null ? { used: e.used, limit: e.limit } : {}), ...(e.code === "unsupported_elements" ? { details: { unsupported: e.unsupported, total: e.total, dropped: e.dropped } } : {}), ...(e.code === "rev_conflict" ? { current: e.current, base: e.base } : {}), ...(e.code === "path_not_supported" ? { details: { paths: e.paths, total: e.total } } : {}) } });
   }
 });

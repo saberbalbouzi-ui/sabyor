@@ -86,6 +86,8 @@ ACCOUNT_PAGES = [{"id": i, "path": "account/" + i} for i in ("login", "register"
 # لا مفاتيح هنا: الصفحة ترسل رمز جلسة العميل نفسه؛ والخادم يتحقق منه عبر JWKS. مثال محلي: SABYOR_CORE_URL=http://127.0.0.1:8787
 _core = os.environ.get("SABYOR_CORE_URL", "").strip().rstrip("/")
 CORE_URL = _core if re.match(r"^https?://[^/\s?#]+(/[A-Za-z0-9._~/-]*)?$", _core) else ""      # يقبل مساراً (دالة Supabase: /functions/v1/web) دون استعلام أو شظية
+# قدرات الاستيراد التي تدعمها خدمة المواقع (تُعطَّل بلاطات غيرها في الواجهة): دالة Supabase تدعم wxr/sql/backup فقط؛ Core الكامل يدعم أيضاً url وzip. مثال محلي: SABYOR_CORE_CAPS=url,wxr,backup,sql,zip
+CORE_CAPS = ",".join(c for c in re.split(r"[\s,]+", os.environ.get("SABYOR_CORE_CAPS", "wxr,sql,backup").lower()) if c in ("url", "wxr", "backup", "sql", "zip"))
 _ACC = {}
 _BLD = {}
 def builder_content(lang):

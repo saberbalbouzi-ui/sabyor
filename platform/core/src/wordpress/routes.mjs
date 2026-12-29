@@ -18,7 +18,7 @@ const TYPES = { html: "text/html; charset=utf-8", css: "text/css; charset=utf-8"
 const extOf = (p) => p.slice(p.lastIndexOf(".") + 1).toLowerCase(), isText = (p) => ["html", "css", "xml", "txt"].includes(extOf(p));
 const canon = (s) => { const v = String(s || "").trim(); if (!v) return ""; need(/^https?:\/\/[^\s/]+(\/[^\s]*)?$/i.test(v) && v.length <= 300, "bad_request", "canonicalBase يجب أن يكون رابطاً كاملاً"); return v.replace(/\/+$/, ""); };
 
-export function createWordPressRoutes({ state, storage, jobs, fetcher = null, limits = {}, now = () => Date.now() }) {
+export function createWordPressRoutes({ state, storage, jobs, fetcher = null, limits = {}, now = () => Date.now(), publishFiles = null }) {   // publishFiles: نشر مباشر إلى الحافة بلا طابور بناء (دالة Supabase Edge)
   const L = { maxUploadBytes: 60 * 1024 * 1024, uploadsPerMinute: 4, urlPerMinute: 2, keepImports: 5, previewFileMax: 6 * 1024 * 1024, inlineImageMax: 1024 * 1024, inlineTotalMax: 8 * 1024 * 1024, ...limits };
   const cache = new Map();
   const ns = "wpimports", rec = (project, iid) => state.get(ns, `${project}:${iid}`), saveRec = (r) => state.put(ns, `${r.project}:${r.id}`, r);
@@ -71,6 +71,11 @@ export function createWordPressRoutes({ state, storage, jobs, fetcher = null, li
         need(r.summary.status !== "failed", "import_failed", "استيراد فاشل");
         need(r.summary.status === "success" || b.acknowledgePartial === true, "partial_needs_ack", "الاستيراد جزئي أو فيه فحوص فاشلة: راجع التقرير وأعد الطلب مع acknowledgePartial=true", { status: r.summary.status, verifyOk: r.summary.verifyOk });
         const o = await storage.get(zipKey(id, r.id)); need(o, "not_found", "الاستيراد منتهٍ"); const imp = importProject(o.bytes); need(imp.ok, "site_rejected", "رُفضت الحزمة المولَّدة في فحص الاستيراد", { report: (imp.errors || []).slice(0, 5) });
+        if (publishFiles) {   // مسار الحافة: الموقع المولَّد ثابت أصلاً ⇒ يُنشر مباشرة (بعد فحص الاستيراد أعلاه) دون إنشاء مهمة بناء
+          const ex = new Set(imp.manifest?.publishExclude || []), files = new Map([...readZip(o.bytes).files].filter(([pth]) => !ex.has(pth)));
+          const pr = await publishFiles({ project: id, owner, files, kind: "wordpress", importId: r.id }), next = { ...r, status: "approved", approvedAt: now(), jobId: pr.jobId, version: pr.version, url: pr.url || null };
+          await saveRec(next); return j(202, { job: { id: pr.jobId, status: "succeeded", result: { url: pr.url || null, version: pr.version } }, import: pub(next), excluded: [...ex] });
+        }
         const proj = await state.get("projects", id); need(proj && proj.owner === owner, "not_found", "غير موجود");
         const uploadId = "u" + randomBytes(6).toString("hex"), key = `uploads/${id}/${uploadId}.zip`; await storage.put(key, o.bytes, { contentType: "application/zip" });
         const keep = await storage.list(`uploads/${id}/`); if (keep.length > 5) await storage.delete(keep.slice(0, keep.length - 5));

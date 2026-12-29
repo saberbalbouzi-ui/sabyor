@@ -253,7 +253,9 @@
     function stepOne() {
       clear(host); clear(out); flash(""); host.appendChild(backLink()); host.appendChild(el("h2", "web-h1", t("im.title"))); host.appendChild(help(t("im.sub")));
       var g = el("div", "web-srcs");
-      IMPORT_SRC.forEach(function (s) {
+      var caps = String(A.meta("sabyor-core-caps") || "url,wxr,backup,sql,zip").split(",");   // ما تدعمه خدمة المواقع فعلاً؛ غيره يظهر «قريباً» لا زراً معطوباً
+      IMPORT_SRC.forEach(function (s0) {
+        var s = [s0[0], s0[1], s0[2] && caps.indexOf(s0[0]) >= 0 ? 1 : 0];
         var c = el(s[2] ? "button" : "div", "web-src" + (s[2] ? "" : " off")); c.setAttribute("data-src", s[0]);
         if (s[2]) c.type = "button"; else c.setAttribute("aria-disabled", "true");
         var r = el("div", "ring"); r.appendChild(ico(s[1])); c.appendChild(r); c.appendChild(el("b", "", t("im.src." + s[0]))); c.appendChild(el("span", "", t("im.src." + s[0] + "_d")));
