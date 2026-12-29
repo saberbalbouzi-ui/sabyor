@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /* اختبار SABYOR Web Workspace ولوحة الموقع (account/webspace/ وaccount/website/) في متصفح حقيقي على **Platform Core الحقيقي محلياً** (web-core.mjs: المحرّك والطابور والتخزين والنطاقات
    كلها حقيقية؛ المحاكى فقط خدمة الحساب mock-auth-server.js ومصادقة Core التي تقبل رموزها). لا اتصال بأي خدمة حية. الذي لا يُثبته: GoTrue/Supabase الحقيقيان، النشر عبر Cloudflare، DNS حقيقي.
-   التشغيل:  NODE_PATH=/opt/node-tools/node_modules node scripts/sabyor/test-web.js [مجلد_لقطات]
+   التشغيل:  NODE_PATH=/opt/node-tools/node_modules node platform/core/e2e/web-workspace.cjs [مجلد_لقطات]  (يدوي؛ ليس ضمن CI: يحتاج Chromium)
    يغطّي: Workspace (قائمة فارغة/مواقع/إنشاء/استيراد WordPress/حساب) ← لوحة الموقع بأقسامها الإحدى عشر (تعديل حقيقي ثم قراءة من الخادم) ← فتح Builder على الموقع نفسه ← نشر ورابط حي ← نطاق ← نسخ وتراجع ←
    عزل حساب ثانٍ ← اللغات الثلاث وRTL ← هاتف وحاسوب بلا فيض أفقي ولا أخطاء وحدة التحكم. */
 "use strict";
 const { chromium } = require("playwright");
 const cp = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
-const { start } = require("./mock-auth-server.js");
+const { start } = require("../../../scripts/sabyor/mock-auth-server.js");
 
-const ROOT = path.resolve(__dirname, "../..");
+const ROOT = path.resolve(__dirname, "../../.."), SAB = path.join(ROOT, "scripts/sabyor");
 const API = 8791, WEB = 8792, CORE = 8787, BASE = "http://127.0.0.1:" + WEB, MOCK = "http://127.0.0.1:" + API, CORE_URL = "http://127.0.0.1:" + CORE;
 const SHOTS = process.argv[2] ? path.resolve(process.argv[2]) : "";
 const OUT = fs.mkdtempSync(path.join(os.tmpdir(), "sabyor-web-")), DATA = fs.mkdtempSync(path.join(os.tmpdir(), "sabyor-web-core-"));
@@ -22,8 +22,8 @@ const PW = "Passw0rd!x", mock = (p) => fetch(MOCK + p).then((r) => r.json());
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
-  cp.execFileSync("python3", [path.join(__dirname, "build.py"), "--out", OUT], { cwd: ROOT, env: Object.assign({}, process.env, { SABYOR_ACCOUNT: "1", SABYOR_SOCIAL: "google,apple", SABYOR_SIGNUP_OPEN: "1", SABYOR_API_URL: MOCK, SABYOR_CORE_URL: CORE_URL }), stdio: "pipe" });
-  for (const d of ["assets/fonts", "assets/img", "assets/brand"]) { try { fs.cpSync(path.join(ROOT, require("./cfg").out_dir, d), path.join(OUT, d), { recursive: true }); } catch (e) { /* قد لا يوجد */ } }
+  cp.execFileSync("python3", [path.join(SAB, "build.py"), "--out", OUT], { cwd: ROOT, env: Object.assign({}, process.env, { SABYOR_ACCOUNT: "1", SABYOR_SOCIAL: "google,apple", SABYOR_SIGNUP_OPEN: "1", SABYOR_API_URL: MOCK, SABYOR_CORE_URL: CORE_URL }), stdio: "pipe" });
+  for (const d of ["assets/fonts", "assets/img", "assets/brand"]) { try { fs.cpSync(path.join(ROOT, require("../../../scripts/sabyor/cfg").out_dir, d), path.join(OUT, d), { recursive: true }); } catch (e) { /* قد لا يوجد */ } }
   fs.writeFileSync(path.join(OUT, "admin.html"), "<!doctype html><title>panel</title><p>panel stub</p>");
   const srv = await start({ apiPort: API, webPort: WEB, root: OUT });
   const core = cp.spawn("node", [path.join(__dirname, "web-core.mjs"), String(CORE), BASE, DATA], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
@@ -31,7 +31,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await new Promise((res, rej) => { const to = setTimeout(() => rej(new Error("Core لم يبدأ: " + coreErr)), 20000); core.stdout.on("data", (d) => { if (/READY/.test(String(d))) { clearTimeout(to); res(); } }); });
   const wxrFile = path.join(DATA, "blog.xml"), zipFile = path.join(DATA, "site.zip");
   cp.execFileSync("python3", ["-c", "import zipfile,sys;z=zipfile.ZipFile(sys.argv[1],'w');z.writestr('index.html','<!doctype html><html lang=en><head><meta charset=utf-8><title>Static</title></head><body><h1>Static site</h1></body></html>');z.close()", zipFile]);
-  fs.writeFileSync(wxrFile, (await import(path.join(ROOT, "platform/core/test/wordpress-fixtures.mjs"))).englishBlogWxr());
+  fs.writeFileSync(wxrFile, (await import(path.join(__dirname, "../test/wordpress-fixtures.mjs"))).englishBlogWxr());
   const br = await chromium.launch({ args: ["--no-sandbox"] });
   const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }, DESK = { viewport: { width: 1366, height: 900 }, deviceScaleFactor: 1 };
   const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + ".png"), fullPage: true }); } };

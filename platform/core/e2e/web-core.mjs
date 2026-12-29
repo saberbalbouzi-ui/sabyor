@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* مساعد اختبار test-web.js: يشغّل Platform Core الحقيقي محلياً (طابور البناء، التخزين على قرص مؤقت، المحرّك، النطاقات) مع مصادقة **محاكاة** تقبل رموز mock-auth-server.js وحدها
+/* مساعد اختبار web-workspace.cjs: يشغّل Platform Core الحقيقي محلياً (طابور البناء، التخزين على قرص مؤقت، المحرّك، النطاقات) مع مصادقة **محاكاة** تقبل رموز mock-auth-server.js وحدها
    (mock.<uuid>.<hex> ⇒ sub=<uuid>). لا اتصال بأي خدمة حية. التشغيل: node web-core.mjs <منفذ> <أصل-CORS> <مجلد-بيانات> */
 import { readFileSync } from "node:fs";
-import { startCore } from "../../platform/core/bin/serve.mjs";
+import { startCore } from "../bin/serve.mjs";
 const [port, cors, dir] = [process.argv[2] || "8787", process.argv[3] || "http://127.0.0.1:8792", process.argv[4] || "/tmp/sabyor-web-core"];
 const auth = { verify(tok) { const m = /^mock\.([0-9a-f-]{36})\.[0-9a-f]+$/.exec(String(tok || "")); return m ? { sub: m[1], email: null, role: "authenticated" } : null; } };
 /* الباقة: free افتراضياً؛ من يُكتب معرّفه في <مجلد-البيانات>/pro.json (مصفوفة) يُعامَل باقة pro — يتيح للاختبار إثبات حدّ الباقة الحقيقي ثم تجاوزه */
