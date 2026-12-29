@@ -9,7 +9,7 @@
 
 ## ما تفعله أنت (مرة واحدة، ≈20 دقيقة)
 1. أنشئ حساب Oracle Cloud ← Compute ← Instance: صورة Ubuntu 24.04، Shape `VM.Standard.A1.Flex` (4 OCPU/24 GB)، قرص 100 GB، أضف مفتاح SSH العام الخاص بك. افتح المنفذ 22 فقط في Security List.
-2. على الجهاز كجذر: `CORE_REPO_URL=https://github.com/saberbalbouzi-ui/sabyor.git CORE_REF=platform-core bash install-core.sh` (المستودع خاص: استعمل Deploy Key للقراءة فقط، أو انسخ المجلد يدوياً).
+2. على الجهاز كجذر: `CORE_REPO_URL=https://github.com/saberbalbouzi-ui/sabyor.git CORE_REF=platform-core bash install-core.sh` (المستودع علني: لا حاجة لمفاتيح للقراءة).
 3. حرّر `/etc/sabyor-core/core.env`: ضع `EDGE_KEY` (مفتاح **الخدمة** لمشروع SABYOR فقط؛ يُنسَخ يدوياً، لا يُرسَل في دردشة ولا Git)، وولّد `CORE_KMS_PASSPHRASE` و`CORE_DOMAIN_SECRET` (`openssl rand -base64 36`). **احفظ نسخة من `CORE_KMS_PASSPHRASE` خارج الجهاز** (بدونها لا تُفكّ الأسرار المخزّنة).
 4. `systemctl start sabyor-core` ثم تحقق: `curl -s 127.0.0.1:8787/_metrics.json`.
 5. **كشف الـAPI عبر Cloudflare Tunnel (مجاني):** ثبّت `cloudflared` على الجهاز ← نفق باسم `sabyor-core` ← مضيف عام `core.sabyor.com` يشير إلى `http://127.0.0.1:8787`. (رمز Cloudflare المتاح لي لم يُختبر على صلاحية Tunnel/DNS؛ إن لم يكفِ تُنشئ النفق من لوحتك وتعطيني اسم المضيف فقط.) تبقى كل المنافذ الواردة مغلقة (الجدار الناري يسمح بـSSH فقط).
@@ -23,3 +23,8 @@
 
 ## ما لم يُجرَّب
 حزمة النشر لم تُشغَّل على جهاز حقيقي (فحصت `bash -n` وتركيب الملفات فقط). أول تشغيل على الجهاز هو اختبارها الفعلي.
+
+## بديل: حاسوب Windows (قرار 2026-12-29)
+`platform/core/deploy/windows/start-core.ps1` — ينزّل Node (SHA256) والشيفرة وcloudflared، يطلب المفتاح بإدخال مخفي، يشغّل Core ويفحصه ذاتياً (401)، ثم ينشئ نفقاً باسم `sabyor-core` إلى `core.sabyor.com`.
+**قيود:** لم يُجرَّب على Windows (جرّبتُ Core على Linux فقط)؛ عزل البناء (`unshare`) غير متاح على Windows، والمسار المستعمل في التجربة (محرّر المواقع والنشر إلى الحافة) لا يعتمد عليه؛ المحرّر يتوقف إذا أُطفئ الحاسوب أو أُغلقت نافذة النفق؛ المواقع المنشورة تبقى تعمل من الحافة.
+**ملاحظة موزّع:** `*.sabyor.com/*` يلتقط `core.sabyor.com` فيرد 404؛ يُضاف مسار `core.sabyor.com/*` بلا Worker (تجاوز) — خطوة صغيرة بعد جاهزية النفق، يُنفّذها Claude عبر API بإذنك.
