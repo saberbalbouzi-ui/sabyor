@@ -1,0 +1,29 @@
+(Use `node --trace-warnings ...` to show where the warning was created)
+قبل: { routes: 3, api: 200, host: 404 }
+  ✓ أساس: api=200 والمضيف 404 (موزّع أليسوم)
+  ✓ إنشاء مشروع عبر دالة web
+  ✓ موقع من قالب
+  ✓ نشر الإصدار الأول
+    رابط المنصة: https://wt-hub.sabyor.com/
+  ✓ رابط المنصة الافتراضي wt-hub.sabyor.com
+  ✓ الموقع يُخدم على نطاق المنصة
+  ✓ مسار Worker لمضيف واحد
+  ✓ الموقع يُخدم عبر hub.alyssumhub.fyi بمحتواه (HUB-MARK-ONE)
+    زمن الاستقرار ms: 6728
+  ✓ نفس المحتوى حرفياً على النطاقين
+  ✓ ترويسات الأمان على النطاق الخارجي
+  ✓ مسار غير موجود ⇒ 404
+  ✓ تعديل الموقع
+  ✓ نشر الإصدار الثاني
+  ✓ الإصدار الثاني على النطاق الخارجي
+    زمن الاستقرار ms: 5378
+  ✓ تراجع
+  ✓ التراجع ظاهر على النطاق الخارجي
+  ✓ api.alyssumhub.fyi/health ما زال 200
+  ✓ مضيف آخر في المنطقة لا يخدم الموقع
+
+النتيجة: 18 نجح / 0 فشل
+== تنظيف المسار
+  حذف المسار: true
+  المسارات بعد: */*→alyssum-tenant-router | api.alyssumhub.fyi/*→alyssum-platform-api | shipping.alyssumhub.fyi/*→alyssum-shipping-gateway
+  api بعد: 200  المضيف بعد: 200
