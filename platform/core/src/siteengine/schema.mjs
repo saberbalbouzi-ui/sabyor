@@ -3,6 +3,7 @@
    فيمكن فتحها في المحرّر نفسه. هذا الملف هو بوابة التحقق: كل مدخل (نموذج ذكاء/قالب/عملية/استيراد) يمرّ من validateDocument قبل أن يُحفظ. */
 import { CoreError } from "../errors.mjs";
 import { safeUrl } from "../wordpress/html.mjs";
+import { sanitizePbPage } from "./pb.mjs";
 
 export const LIMITS = Object.freeze({ pages: 30, sections: 60, cols: 12, widgets: 40, text: 120000, title: 200, items: 40, docBytes: 2 * 1024 * 1024, ops: 50, depth: 24 });
 /** الأنواع التي يُصرِّفها المُصرِّف الثابت هنا (من أنواع المطوّر الفعلية). غيرها يُقبَل في المستند (مفتوح في المحرّر) ويُسجَّل «غير مدعوم في النشر الثابت». */
@@ -44,7 +45,7 @@ export function validateDocument(doc) {
     pg.v = 1; pg.title = String(pg.title || "").trim().slice(0, LIMITS.title) || site.name; pg.slug = String(pg.slug ?? "").toLowerCase().trim();
     if (pg.slug === "") pg.slug = "index"; if (!SLUG.test(pg.slug) || pg.slug.length > 60) bad("slug غير صالح", { page: pi, slug: pg.slug });
     if (slugs.has(pg.slug)) bad("slug مكرر", { slug: pg.slug }); slugs.add(pg.slug);
-    pg.desc = String(pg.desc || "").slice(0, 320); pg.seoTitle = String(pg.seoTitle || "").slice(0, 120); pg.bg = cleanColor(pg.bg) || "#ffffff"; pg.ff = cleanFont(pg.ff); pg.css = cleanCss(pg.css); if (pg.tplCss !== undefined) pg.tplCss = cleanCss(pg.tplCss); if (pg.pb !== undefined) pg.pb = pg.pb === true; pg.header = pg.header !== false; pg.footer = pg.footer !== false;
+    pg.desc = String(pg.desc || "").slice(0, 320); pg.seoTitle = String(pg.seoTitle || "").slice(0, 120); pg.bg = cleanColor(pg.bg) || "#ffffff"; pg.ff = cleanFont(pg.ff); pg.css = cleanCss(pg.css); if (pg.tplCss !== undefined) pg.tplCss = cleanCss(pg.tplCss); if (pg.pb !== undefined) pg.pb = pg.pb === true; if (pg.pb === true) { const c = sanitizePbPage(pg); Object.assign(pg, c.page); } pg.header = pg.header !== false; pg.footer = pg.footer !== false;
     if (!Array.isArray(pg.sections)) bad("sections مفقودة", { page: pi }); if (pg.sections.length > LIMITS.sections) bad("أقسام أكثر من الحد", { page: pi, limit: LIMITS.sections });
     const ids = new Set();
     pg.sections.forEach((s, si) => {

@@ -51,3 +51,31 @@ test("PB7) ff وcss تبقيان بعد تنقية، وما يخرج من وسم
   const pg = { ...widgetPage(["heading"]), ff: "Cairo, 'Tajawal'", css: ".x{color:red}@import url(//e/x.css);</style><script>1</script>" }, d = validateDocument({ ...newDocument({ name: "م" }), pages: [pg] }); assert.equal(d.pages[0].ff, "Cairo, 'Tajawal'"); assert.ok(d.pages[0].css.includes(".x{color:red}")); assert.ok(!/@import|<\/?style|<script/i.test(d.pages[0].css));
   assert.equal(validateDocument({ ...newDocument({ name: "م" }), pages: [{ ...pg, ff: "a;b{c}" }] }).pages[0].ff, "");
 });
+
+/* ── صور المحرّر + النشر الحقيقي لصفحة المحرّر (المنظومة كاملة: JWT + تخزين + طابور + pipeline + hosting) ── */
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { boot, mintToken, U } from "./helpers/stack.mjs";
+import { createSiteEngine } from "../src/siteengine/engine.mjs";
+const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137]);
+test("PB8) الصور: رفع بالتعرّف على البايتات، بصمة محتوى، رفض SVG/الضخم/الزائد، عزل المالك، وإلحاقها بالمعاينة", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "pbm-")), TA = mintToken(U.A), TB = mintToken(U.B), s = await boot(dir, { accounts: { [U.A]: { plan: "pro", status: "active" }, [U.B]: { plan: "pro", status: "active" } } });
+  try {
+    const eng = createSiteEngine({ state: s.state, storage: s.storage, jobs: s.jobs }); const mk = await s.api(TA, "POST", "/v1/projects", { name: "pbm", id: "pbm1" }); assert.equal(mk.status, 201); await eng.create(U.A, "pbm1", { source: "manual", name: "م" });
+    const up = await eng.mediaPut(U.A, "pbm1", PNG), again = await eng.mediaPut(U.A, "pbm1", PNG); assert.match(up.path, /^assets\/img\/pages\/m[0-9a-f]{16}\.png$/); assert.equal(up.path, again.path); assert.equal((await eng.mediaList(U.A, "pbm1")).files.length, 1);
+    await assert.rejects(() => eng.mediaPut(U.A, "pbm1", new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><script>1</script></svg>')), /غير مدعومة/); await assert.rejects(() => eng.mediaPut(U.A, "pbm1", new Uint8Array(6 * 1024 * 1024).fill(1)), /أكبر/);
+    await assert.rejects(() => eng.mediaGet(U.B, "pbm1", up.name), /لا موقع/); assert.equal((await eng.mediaGet(U.A, "pbm1", up.name)).type, "image/png"); await assert.rejects(() => eng.mediaGet(U.A, "pbm1", "../x"), /غير موجود/);
+    const pg = widgetPage(["image"]); pg.sections[0].cols[0].widgets[0].set.src = up.path; await eng.patch(U.A, "pbm1", [{ op: "replace_page", page: "index", with: pg }]);
+    const pv = await eng.preview(U.A, "pbm1"); assert.ok(pv.files.some((f) => f.path === up.path), "الصورة لم تُلحَق بالحزمة"); assert.equal(pv.report.mediaFiles, 1);
+    const pf = await eng.previewFile(U.A, "pbm1", "index.html"); assert.ok(pf.body.includes("pb-page") && pf.body.includes(up.path)); const img = await eng.previewFile(U.A, "pbm1", up.path); assert.equal(img.contentType, "image/png"); assert.ok(img.base64.startsWith("iVBOR"));
+  } finally { await s.close?.(); rmSync(dir, { recursive: true, force: true }); }
+});
+test("PB9) النشر الحقيقي لصفحة المحرّر: ملف الخط والصورة والصفحة تُخدَم، وعناصر المتجر تمنع النشر دون إقرار", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "pbp-")), TA = mintToken(U.A), s = await boot(dir, { accounts: { [U.A]: { plan: "pro", status: "active" } } });
+  try {
+    const eng = createSiteEngine({ state: s.state, storage: s.storage, jobs: s.jobs }); await s.api(TA, "POST", "/v1/projects", { name: "pbp", id: "pbp1" }); await eng.create(U.A, "pbp1", { source: "manual", name: "م" });
+    const up = await eng.mediaPut(U.A, "pbp1", PNG), pg = widgetPage(["heading", "image", "pprice"]); pg.sections[1].cols[0].widgets[0].set.src = up.path; await eng.patch(U.A, "pbp1", [{ op: "replace_page", page: "index", with: pg }]);
+    await assert.rejects(() => eng.publish(U.A, "pbp1", { subdomain: "pbp-test" }), /عناصر لا يدعمها/); const r = await eng.publish(U.A, "pbp1", { subdomain: "pbp-test", acknowledgeDropped: true }); assert.ok(r.job?.id); assert.ok(r.report.unsupported["store:pprice"]);
+    assert.ok(r.report.pbPages === 1 && r.report.mediaFiles === 1);
+  } finally { await s.close?.(); rmSync(dir, { recursive: true, force: true }); }
+});

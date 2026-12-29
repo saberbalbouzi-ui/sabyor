@@ -1,7 +1,7 @@
 /* محرك إنشاء المواقع الموحّد: ثلاثة مسارات (ai | template | manual) ← مستند واحد (SiteDocument) ← عمليات تحرير ← تصريف ثابت ← معاينة ← نشر عبر المسار الحقيقي نفسه
    (ZIP → importProject → تخزين الرفع → jobs.enqueue → pipeline.run → hosting/edge). لا مسار نشر جانبي: النتيجة تمرّ من الفحوص الأمنية/الحدود ذاتها وتظهر في /versions و/rollback.
    الحالة في state (collection "sitedocs") مفتاحها معرّف المشروع؛ كل قراءة/كتابة تتحقق من المالك (عزل المشاريع). التزامن: قفل داخل العملية + baseRev (تعارض 409). */
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { CoreError } from "../errors.mjs";
 import { importProject } from "../importer.mjs";
 import { SITE_RE } from "../hosting.mjs";
@@ -14,6 +14,17 @@ import { localProvider } from "./llm.mjs";
 import { TEMPLATE_IDS, templateDocument } from "./templates.mjs";
 
 const COL = "sitedocs", KEEP_SNAPSHOTS = 10, KEEP_HISTORY = 100, KEEP_UPLOADS = 5;
+/** صور المحرّر: png/jpeg/webp/gif فقط (بالتعرّف على البايتات لا بالامتداد)؛ SVG ممنوع (قد يحمل سكربتاً). */
+export const MEDIA_MAX_BYTES = 5 * 1024 * 1024, MEDIA_MAX_FILES = 150, MEDIA_PREFIX = "assets/img/pages/";
+const MEDIA_NAME = /^m[0-9a-f]{16}\.(?:png|jpg|webp|gif)$/, MEDIA_REF = /assets\/img\/pages\/(m[0-9a-f]{16}\.(?:png|jpg|webp|gif))/g;
+const MEDIA_MIME = { png: "image/png", jpg: "image/jpeg", webp: "image/webp", gif: "image/gif" };
+export function sniffImage(b) {
+  if (b.length > 12 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "png";
+  if (b.length > 4 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpg";
+  if (b.length > 12 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return "webp";
+  if (b.length > 6 && b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38) return "gif";
+  return null;
+}
 const need = (c, code, msg, extra) => { if (!c) throw new CoreError(code, msg, extra); };
 
 export function createSiteEngine({ state, storage, jobs, llm = localProvider(), reader = null, images = null, mediaReady = false, now = () => Date.now(), rng = Math.random }) {
@@ -32,7 +43,24 @@ export function createSiteEngine({ state, storage, jobs, llm = localProvider(), 
   }
   const refOf = async (url) => { if (!url) return null; need(reader, "reader_not_configured", "قارئ المواقع غير مهيّأ"); return reader.read(url); };
 
+  /** صور المشروع المرجعية في المستند تُضاف إلى حزمة النشر/المعاينة من التخزين (المُصرِّف نقي ولا يقرأ التخزين). */
+  async function attachMedia(project, doc, c) {
+    const names = [...new Set([...JSON.stringify(doc).matchAll(MEDIA_REF)].map((m) => m[1]))];
+    for (const n of names) { const f = await storage.get(`sitemedia/${project}/${n}`); if (f?.bytes) { c.files.set(MEDIA_PREFIX + n, new Uint8Array(f.bytes)); c.report.mediaFiles = (c.report.mediaFiles || 0) + 1; } else (c.report.warnings ||= []).push("صورة مرجعية غير موجودة: " + n); }
+    return c;
+  }
+
   const api = {
+    /** رفع صورة من المحرّر: يُرجع المسار الذي يكتبه المحرّر في الصفحة (assets/img/pages/<اسم>)؛ الاسم من بصمة المحتوى فلا تكرار. */
+    async mediaPut(owner, project, bytes) {
+      await load(project, owner); need(bytes?.length, "bad_request", "لا ملف"); need(bytes.length <= MEDIA_MAX_BYTES, "payload_too_large", "الصورة أكبر من الحد", { limit: MEDIA_MAX_BYTES });
+      const ext = sniffImage(bytes); need(ext, "unsupported_media", "صيغة الصورة غير مدعومة (png وjpeg وwebp وgif فقط)");
+      const name = "m" + createHash("sha256").update(bytes).digest("hex").slice(0, 16) + "." + ext, key = `sitemedia/${project}/${name}`, have = await storage.list(`sitemedia/${project}/`);
+      if (!have.includes(key)) { need(have.length < MEDIA_MAX_FILES, "media_limit", "بلغت حد الصور للموقع", { limit: MEDIA_MAX_FILES }); await storage.put(key, bytes, { contentType: MEDIA_MIME[ext] }); }
+      return { name, path: MEDIA_PREFIX + name, bytes: bytes.length, type: MEDIA_MIME[ext] };
+    },
+    async mediaGet(owner, project, name) { await load(project, owner); need(MEDIA_NAME.test(String(name)), "not_found", "غير موجود"); const f = await storage.get(`sitemedia/${project}/${name}`); need(f?.bytes, "not_found", "غير موجود"); return { name, type: MEDIA_MIME[name.split(".").pop()], base64: Buffer.from(f.bytes).toString("base64") }; },
+    async mediaList(owner, project) { await load(project, owner); const keys = await storage.list(`sitemedia/${project}/`); return { files: keys.map((k) => k.split("/").pop()).filter((n) => MEDIA_NAME.test(n)).map((n) => ({ name: n, path: MEDIA_PREFIX + n })), limit: MEDIA_MAX_FILES }; },
     /** إنشاء الموقع للمشروع: source = ai | template | manual. المشروع يُفترض أنه تحقّق من ملكيته في الطبقة الأعلى (routes). */
     async create(owner, project, o = {}) {
       return withLock(project, async () => {
@@ -70,11 +98,11 @@ export function createSiteEngine({ state, storage, jobs, llm = localProvider(), 
         r.doc = validateDocument(clone(snap)); r.rev += 1; stamp(r, "undo", `استرجاع إلى ${toRev}`, owner); await save(r); return view(r); });
     },
     /** معاينة بلا نشر: نفس المُصرِّف. */
-    async preview(owner, project, { baseUrl = "" } = {}) { const r = await load(project, owner); const c = compileSite(r.doc, { baseUrl }); return { rev: r.rev, files: [...c.files].map(([path, u]) => ({ path, bytes: u.length })), report: c.report }; },
-    async previewFile(owner, project, path) { const r = await load(project, owner); const c = compileSite(r.doc); const p = String(path || "index.html").replace(/^\/+/, "") || "index.html"; const f = c.files.get(p) || c.files.get(p.replace(/\/?$/, "/index.html")); need(f, "not_found", "ملف المعاينة غير موجود"); return { path: p, contentType: p.endsWith(".css") ? "text/css" : p.endsWith(".xml") ? "application/xml" : p.endsWith(".txt") ? "text/plain" : "text/html", body: new TextDecoder().decode(f) }; },
+    async preview(owner, project, { baseUrl = "" } = {}) { const r = await load(project, owner); const c = await attachMedia(project, r.doc, compileSite(r.doc, { baseUrl })); return { rev: r.rev, files: [...c.files].map(([path, u]) => ({ path, bytes: u.length })), report: c.report }; },
+    async previewFile(owner, project, path) { const r = await load(project, owner); const c = await attachMedia(project, r.doc, compileSite(r.doc)); const p = String(path || "index.html").replace(/^\/+/, "") || "index.html"; const f = c.files.get(p) || c.files.get(p.replace(/\/?$/, "/index.html")); need(f, "not_found", "ملف المعاينة غير موجود"); const bin = /\.(png|jpg|webp|gif|woff2)$/.exec(p); if (bin) return { path: p, contentType: bin[1] === "woff2" ? "font/woff2" : MEDIA_MIME[bin[1]], base64: Buffer.from(f).toString("base64") }; return { path: p, contentType: p.endsWith(".css") ? "text/css" : p.endsWith(".xml") ? "application/xml" : p.endsWith(".txt") ? "text/plain" : "text/html", body: new TextDecoder().decode(f) }; },
     /** نشر/إعادة نشر: يستعمل رفع ZIP نفسه وطابور المهام نفسه. */
     async publish(owner, project, { env = "production", subdomain = null, customDomain = null, plan = "free", baseUrl = "", acknowledgeDropped = false } = {}) {
-      return withLock(project, async () => { const r = await load(project, owner), c = compileSite(r.doc, { baseUrl });
+      return withLock(project, async () => { const r = await load(project, owner), c = await attachMedia(project, r.doc, compileSite(r.doc, { baseUrl }));
         need(!c.report.unsupportedTotal || acknowledgeDropped === true, "unsupported_elements", "يحوي الموقع عناصر لا يدعمها المُصرِّف الثابت وستُحذف من الموقع المنشور؛ راجع القائمة ثم أعد النشر مع الإقرار acknowledgeDropped=true أو عدّل المحتوى", { unsupported: c.report.unsupported, total: c.report.unsupportedTotal, dropped: c.report.dropped.slice(0, 50) });
         need(!(c.report.assetRefs.length && !mediaReady), "media_unavailable", "الموقع يحوي صوراً من Media Engine وهو غير مهيّأ", { refs: c.report.assetRefs.length });
         const zip = buildZip(c.files), imp = importProject(zip); need(imp.ok, "site_rejected", "رُفضت الحزمة المولَّدة في فحص الاستيراد", { report: (imp.errors || []).slice(0, 5) });
