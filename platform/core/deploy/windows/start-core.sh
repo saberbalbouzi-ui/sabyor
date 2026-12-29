@@ -12,7 +12,7 @@ if [ "${1:-}" = "stop" ]; then stop_core; echo "أُوقف Core"; exit 0; fi
 # 1) Node محمول مع تحقق SHA256
 if [ ! -x "$ROOT/node/node.exe" ]; then
   ZIP="node-v$NODE_VER-win-x64.zip"; BASE="https://nodejs.org/dist/v$NODE_VER"
-  echo ">> تنزيل Node $NODE_VER"; curl -fsSLO "$BASE/$ZIP"; curl -fsSLO "$BASE/SHASUMS256.txt"
+  echo ">> تنزيل Node $NODE_VER"; curl -fSL --progress-bar -O "$BASE/$ZIP"; curl -fsSLO "$BASE/SHASUMS256.txt"
   grep " $ZIP\$" SHASUMS256.txt | sha256sum -c - >/dev/null || { echo "SHA256 غير مطابق لملف Node"; exit 1; }
   rm -rf node "node-v$NODE_VER-win-x64"
   powershell -NoProfile -Command "Expand-Archive -Force '$(WIN "$ROOT/$ZIP")' '$(WIN "$ROOT")'"
@@ -20,14 +20,14 @@ if [ ! -x "$ROOT/node/node.exe" ]; then
 fi
 NODE="$ROOT/node/node.exe"; "$NODE" -v
 
-# 2) الشيفرة (المستودع علني؛ البيانات في data/ لا تُمس)
-echo ">> تنزيل الشيفرة ($REF)"
+# 2) الشيفرة: نسخة جزئية (platform/core + platform/tenancy فقط ≈3MB) بدل أرشيف المستودع كله (≈100MB)
+echo ">> تنزيل الشيفرة ($REF) — ثوانٍ قليلة"
 stop_core
-curl -fsSL -o app.zip "https://github.com/saberbalbouzi-ui/sabyor/archive/refs/heads/$REF.zip"
-rm -rf app _x; mkdir _x
-powershell -NoProfile -Command "Expand-Archive -Force '$(WIN "$ROOT/app.zip")' '$(WIN "$ROOT/_x")'"
-mv _x/* app; rmdir _x; rm -f app.zip
+rm -rf app
+git clone -q --depth 1 --filter=blob:none --sparse --branch "$REF" https://github.com/saberbalbouzi-ui/sabyor.git app
+git -C app sparse-checkout set platform/core platform/tenancy
 [ -f app/platform/core/bin/serve.mjs ] || { echo "الشيفرة غير مكتملة"; exit 1; }
+echo ">> الشيفرة جاهزة"
 
 # 3) ملف الإعداد (يُنشأ مرة واحدة؛ المفتاح بإدخال مخفي)
 if [ ! -f core.env ]; then
@@ -60,7 +60,7 @@ echo ">> Core يعمل محلياً (الفحص الذاتي 401 كما هو م�
 
 # 5) cloudflared + النفق (يفتح المتصفح مرة لتسجيل الدخول واختيار نطاق sabyor.com)
 CF="$ROOT/cloudflared.exe"
-[ -f "$CF" ] || curl -fsSL -o "$CF" "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe"
+[ -f "$CF" ] || curl -fSL --progress-bar -o "$CF" "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe"
 [ -f "$USERPROFILE/.cloudflared/cert.pem" ] || "$CF" tunnel login
 "$CF" tunnel list 2>/dev/null | grep -q sabyor-core || "$CF" tunnel create sabyor-core
 "$CF" tunnel route dns -f sabyor-core "$API_HOST"
