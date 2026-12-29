@@ -1,0 +1,147 @@
+{
+  "about": "نسخة حرفية من منشئ الصفحات (scripts/pagebuilder*.js) من مستودع المتجر. لا تُعدَّل يدوياً؛ التحديث بنسخة جديدة ثم تحديث هذا السجل. الترتيب هو ترتيب البناء الأصلي.",
+  "source_repo": "saberbalbouzi-ui/alyssumdz",
+  "source_commit": "e62f50fb72f184ccfd1ae7eeedd8c3e73c66e32b",
+  "order": [
+    "pagebuilder",
+    "pagebuilder-editor",
+    "pagebuilder-palette",
+    "pagebuilder-fx",
+    "pagebuilder-gen",
+    "pagebuilder-smart",
+    "pagebuilder-puzzle",
+    "pagebuilder-mask",
+    "pagebuilder-bgremove",
+    "pagebuilder-studio",
+    "pagebuilder-retouch",
+    "pagebuilder-ai",
+    "pagebuilder-more",
+    "pagebuilder-vgen",
+    "pagebuilder-vad",
+    "pagebuilder-stickers",
+    "pagebuilder-assets",
+    "pagebuilder-layers",
+    "pagebuilder-spec",
+    "pagebuilder-convert",
+    "pagebuilder-clone-fx",
+    "pagebuilder-clone",
+    "pagebuilder-clean"
+  ],
+  "files": [
+    {
+      "file": "pagebuilder.js",
+      "sha256": "eb4d664fb26391649eb8c699d44b66ef695ba62be56b7a23ff47c6b758147ae3",
+      "bytes": 386084
+    },
+    {
+      "file": "pagebuilder-editor.js",
+      "sha256": "80fb28a22b5c5e99ef23ed775acdda9a125006f08af38ce6157aa9ee5211e095",
+      "bytes": 782324
+    },
+    {
+      "file": "pagebuilder-palette.js",
+      "sha256": "0c56753b9cb01ae6418a419651d5686b132e0d374467b6877cc9219268c904d4",
+      "bytes": 24961
+    },
+    {
+      "file": "pagebuilder-fx.js",
+      "sha256": "656c9959e71b32694899758ce894a1926037aae80cc334df0fdc48f1c52025fe",
+      "bytes": 12577
+    },
+    {
+      "file": "pagebuilder-gen.js",
+      "sha256": "a7490a23dd1fea57649feaa37d7b4e1d4477ffe8002928b73af8f13c6f747148",
+      "bytes": 121921
+    },
+    {
+      "file": "pagebuilder-smart.js",
+      "sha256": "4dde4699d3cb5a876d886a933e6bb234d80146df8117085234a9d7a3b37f9195",
+      "bytes": 75746
+    },
+    {
+      "file": "pagebuilder-puzzle.js",
+      "sha256": "bbeeda274a5a9ec4f42c526dd308fa92632bc04361ae14c5aefd765315894027",
+      "bytes": 40400
+    },
+    {
+      "file": "pagebuilder-mask.js",
+      "sha256": "ccb9e18cd782d5af99a5704ec21dc5e362a960d9c66b116c5daede9c0aa390e0",
+      "bytes": 28328
+    },
+    {
+      "file": "pagebuilder-bgremove.js",
+      "sha256": "20e627e3dca8e4b6a04f1fdc33265e1e8beb8b93270d480a68e9ec3afc4518de",
+      "bytes": 76561
+    },
+    {
+      "file": "pagebuilder-studio.js",
+      "sha256": "8739d453f0278f0de02376b9a192374354ab2ab0d40913aaa6faf7492cef8b7c",
+      "bytes": 59886
+    },
+    {
+      "file": "pagebuilder-retouch.js",
+      "sha256": "bead326985ddcb41b2873349350b3d42ffe895c493d9b84f8a6b034ee6c26049",
+      "bytes": 29563
+    },
+    {
+      "file": "pagebuilder-ai.js",
+      "sha256": "e91c7dfae8cc04d713cf4a838848fa67946d20ebd930f2ce581d1098162ac733",
+      "bytes": 104161
+    },
+    {
+      "file": "pagebuilder-more.js",
+      "sha256": "0200697356a391ab2f5843665523d0347ccd4f343305c9bfea0fcd574e803bd5",
+      "bytes": 64883
+    },
+    {
+      "file": "pagebuilder-vgen.js",
+      "sha256": "95ceddaffaae7dbd8242cf63d11afabfc918d7f54941716c950f165ac2363a6b",
+      "bytes": 14114
+    },
+    {
+      "file": "pagebuilder-vad.js",
+      "sha256": "d706df6cb8cf0a1f276b34ae9006c6176156bcf92d6049b5808fcbdcc9e13908",
+      "bytes": 26260
+    },
+    {
+      "file": "pagebuilder-stickers.js",
+      "sha256": "475f9a16a2344695186acf7356399cbdf09855df647fcd4995b176829016c63b",
+      "bytes": 6685
+    },
+    {
+      "file": "pagebuilder-assets.js",
+      "sha256": "0b2210af1068de19571b50bab4e3508731aeb435bfbccd4319bfd4b671cc93c9",
+      "bytes": 27172
+    },
+    {
+      "file": "pagebuilder-layers.js",
+      "sha256": "5d64b91cc5a9ac865f30a6a974d546f44caf14bf5c762683031f22b11de4228c",
+      "bytes": 9306
+    },
+    {
+      "file": "pagebuilder-spec.js",
+      "sha256": "3f02adb6d2d5d0431c60cf28336f4234e37d39ac998734e01e43e4159af88f90",
+      "bytes": 88075
+    },
+    {
+      "file": "pagebuilder-convert.js",
+      "sha256": "cc139099c116f44308315d1b9ab64a8da34ce4681384072d3e313ad19b4a2938",
+      "bytes": 97931
+    },
+    {
+      "file": "pagebuilder-clone-fx.js",
+      "sha256": "b296e1e193575aac153dffdf8832ae198676d3e1ac9abc6e40ec5912bcad5c0f",
+      "bytes": 35350
+    },
+    {
+      "file": "pagebuilder-clone.js",
+      "sha256": "c669a1a9b59777a676ce033214a5a97f7f18147fadb416a6d806eb997777e84b",
+      "bytes": 156227
+    },
+    {
+      "file": "pagebuilder-clean.js",
+      "sha256": "4b09fabc6c5ef10abb4e0c0b09a3b5799e177bc3894b249781631ded8da76c40",
+      "bytes": 14348
+    }
+  ]
+}

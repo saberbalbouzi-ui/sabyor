@@ -5,6 +5,9 @@
 import { CoreError } from "../errors.mjs";
 import { escapeHtml as esc, sanitize } from "../wordpress/html.mjs";
 import { cleanColor, cleanHref, COMPILED_TYPES, validateDocument } from "./schema.mjs";
+import { renderPbPage } from "./pb.mjs";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const enc = new TextEncoder(), MAX_PAGE = 1024 * 1024, DEV = ["d", "t", "m"];
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
@@ -89,6 +92,24 @@ const I18N = { ar: { wa: "واتساب", call: "اتصال", mail: "بريد", c
 
 const BASE_CSS = (th, font) => `*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:${th.bg};color:${th.text};font-family:${font};line-height:1.7}img{max-width:100%;height:auto;display:block}a{color:${th.primary}}.in{margin:0 auto;display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}.col{flex:1 1 280px;min-width:0}.col.wide{flex-basis:100%}section{padding:48px 20px}.hdr{background:${th.dark};color:#fff}.hdr .in{align-items:center;justify-content:space-between;padding:14px 20px;max-width:1140px;gap:12px}.hdr a{color:#fff;text-decoration:none;font-weight:700}.hdr nav{display:flex;gap:16px;flex-wrap:wrap}.ftr{background:${th.dark};color:#ddd;text-align:center;padding:24px 20px;font-size:14px}.btnrow{margin:8px 0}.btnrow a{padding:14px 32px;border-radius:12px;font-weight:800}.ico{font-size:40px}.num{font-size:44px;font-weight:800;color:${th.accent}}details{border:1px solid #0002;border-radius:10px;padding:10px 14px;margin:8px 0}summary{cursor:pointer;font-weight:700}.cls{display:flex;gap:10px;flex-wrap:wrap}.cl{padding:10px 18px;border-radius:10px;background:${th.primary};color:#fff;text-decoration:none}`;
 
+
+/* ───── صفحات المحرّر (pb:true): تُصرَّف بشيفرة المحرّر نفسها (pb.mjs) فيطابق المنشور ما يصدّره المحرّر. ───── */
+const FONT_FILE = new Uint8Array(readFileSync(fileURLToPath(new URL("../../vendor/pb-assets/cairo-arabic.woff2", import.meta.url))));
+/** عناصر المتجر: تُحفظ في المحرّر وتُصرَّف، لكنها تحتاج بيانات منتجات/سلة غير موجودة في موقع Sabyor العام، فلا تعمل بعد النشر. تُسجَّل ولا تُخفى. */
+export const PB_STORE_ONLY = Object.freeze(["products", "orderorig", "pprice", "poffers", "pgallery", "pgal", "pcard", "addcart", "stock", "coupon", "shopcats", "herow", "sfoot", "sbar", "shdr", "tbadges"]);
+/** سكربتات صفحة المتجر الأصلي التي يضيفها مصدّر المحرّر (بكسلات/حماية نسخ/أيقونات عائمة/بيانات منتجات): لا مكان لها في موقع عميل Sabyor. */
+const STORE_SCRIPT = /<script\s+src="[^"]*assets\/js\/(?:site-i18n|anti-copy|lp-pixels|data|config|chrome|modern-icons|social-icons|float-icons)\.js[^"]*"[^>]*><\/script>|<script>\(function\(\)\{var b="[^"]*",L=function\(f,cb\)\{[\s\S]*?FloatIcons\.init[\s\S]*?<\/script>|<script>var REL="[^"]*";<\/script>|<link rel="icon" href="[^"]*assets\/img\/favicon\.png">/g;
+function pbPageHtml(doc, pg, rep, navLinks) {
+  const walkTypes = (n, f) => { if (Array.isArray(n)) n.forEach((x) => walkTypes(x, f)); else if (n && typeof n === "object") { if (typeof n.type === "string" && n.set) f(n.type); for (const k of ["cols", "widgets", "free"]) if (n[k]) walkTypes(n[k], f); } };
+  const seen = {}; walkTypes(pg.sections, (t) => { if (PB_STORE_ONLY.includes(t)) seen[t] = (seen[t] || 0) + 1; });
+  for (const [t, n] of Object.entries(seen)) { rep.unsupported["store:" + t] = (rep.unsupported["store:" + t] || 0) + n; rep.dropped.push({ page: pg.slug, type: "store:" + t, where: "pb" }); }
+  const wa = doc.site.contact?.whatsapp || "";
+  const tally = {}; let html = renderPbPage(pg, { base: "/", path: pathOf(pg.slug).replace(/^\//, ""), site: { name: doc.site.name, domain: "", wa }, tally }); if (tally.removed) { rep.sanitized["pb:active_code"] = (rep.sanitized["pb:active_code"] || 0) + tally.removed; rep.warnings.push("حُذف كود نشِط (سكربت/معالج حدث/javascript:) من صفحة «" + pg.slug + "»: " + tally.removed + " موضع"); }
+  html = html.replace(STORE_SCRIPT, "");
+  if (pg.header !== false && navLinks.length > 1) html = html.replace(/(<header class="pb-hdr"><div>[\s\S]*?<\/a>)/, `$1<nav class="pb-nav" style="display:flex;gap:14px;flex-wrap:wrap;margin-inline-start:auto">${navLinks.map((n) => `<a href="${esc(n.href)}" style="color:inherit;text-decoration:none;font-weight:700">${esc(n.label)}</a>`).join("")}</nav>`);
+  rep.pbPages = (rep.pbPages || 0) + 1; return html;
+}
+
 /** يُصرِّف المستند كاملاً. opts: {baseUrl:"https://x.sabyor.com"}. يرمي bad_document إن لم يصحّ المستند. */
 export function compileSite(input, { baseUrl = "" } = {}) {
   const doc = validateDocument(input), th = doc.site.theme, T = I18N[doc.site.lang], dir = doc.site.dir, font = FONTS[th.font] || FONTS.system;
@@ -100,6 +121,7 @@ export function compileSite(input, { baseUrl = "" } = {}) {
   const ftr = `<footer class="ftr">© ${esc(doc.site.name)} — ${T.rights}</footer>`;
   const used = new Set();
   doc.pages.forEach((pg, pi) => {
+    if (pg.pb) { const html = pbPageHtml(doc, pg, report, nav); if (html.length > MAX_PAGE) throw new CoreError("page_too_large", "ناتج الصفحة أكبر من الحد", { page: pg.slug, bytes: html.length }); const f = fileOf(pg.slug); if (used.has(f)) throw new CoreError("bad_document", "تعارض مسارات", { path: f }); used.add(f); files.set(f, enc.encode(html)); allRules.push({ d: [], t: [], m: [] }); return; }
     const ctx = { report, theme: th, t: T }; const r = renderPage(doc, pg, ctx);
     const scope = `.p${pi} `; const sc = (txt) => txt.replace(/(^|\})([.][A-Za-z0-9]+)/g, (m, a, b) => a + scope + b);
     const own = { d: [], t: [], m: [] }; for (const x of r.rules) own[x.dev].push(sc(x.text)); allRules.push(own);
@@ -110,6 +132,7 @@ export function compileSite(input, { baseUrl = "" } = {}) {
   });
   const cssText = BASE_CSS(th, font) + "\n" + allRules.map((o) => o.d.join("\n")).join("\n") + `\n@media(max-width:1024px){${allRules.map((o) => o.t.join("")).join("")}}\n@media(max-width:720px){${allRules.map((o) => o.m.join("")).join("")}.in{gap:14px}section{padding:32px 16px}}\n`;
   files.set("assets/site.css", enc.encode(cssText));
+  if (report.pbPages) files.set("assets/fonts/cairo-arabic.woff2", FONT_FILE);
   files.set("404.html", enc.encode(`<!doctype html><html lang="${doc.site.lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404 — ${esc(doc.site.name)}</title><link rel="stylesheet" href="/assets/site.css"></head><body><section><div class="in"><div class="col"><h1>404</h1><p>${T.nf}</p><p><a href="/">${T.back}</a></p></div></div></section></body></html>\n`));
   files.set("robots.txt", enc.encode(`User-agent: *\nAllow: /\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ""}`));
   if (base) files.set("sitemap.xml", enc.encode(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${doc.pages.map((p) => `<url><loc>${esc(base + pathOf(p.slug))}</loc></url>`).join("\n")}\n</urlset>\n`));

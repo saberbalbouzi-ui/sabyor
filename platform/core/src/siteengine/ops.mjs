@@ -23,6 +23,8 @@ export const OPS = Object.freeze({
   remove_widget(d, o) { const l = loc(d, o); l.c.widgets.splice(l.wi, 1); },
   set_widget(d, o) { const l = loc(d, o); Object.assign(l.w.set, pickSet(o.set)); },
   set_text(d, o) { const l = loc(d, o); if (l.w.type === "heading") l.w.set.text = String(o.text); else if (l.w.type === "text") l.w.set.html = `<p>${String(o.text).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`; else fail("set_text يدعم heading وtext فقط", { type: l.w.type }); },
+  /** صفحة كاملة من محرّر الصفحات (الحفظ من المحرّر): تُستبدل بصيغتها الكاملة وتُوسَم pb فتُصرَّف بمُصرِّف المحرّر نفسه. المعرّف والرابط من العملية لا من الجسم. */
+  replace_page(d, o) { const i = d.pages.findIndex((p) => p.slug === o.page); if (i < 0) fail("صفحة غير موجودة", { page: o.page }); if (!o.with || typeof o.with !== "object" || Array.isArray(o.with)) fail("جسم الصفحة مطلوب"); const w = clone(o.with); w.slug = o.page; w.pb = true; d.pages[i] = w; },
   replace_section(d, o) { const pg = page(d, o.page), i = secIdx(pg, o.section); pg.sections[i] = o.with; },
 });
 /** يطبّق قائمة عمليات على نسخة ويُرجع مستنداً جديداً صالحاً. أول عملية فاشلة تُسقط الدفعة كلها (ذرّية). */

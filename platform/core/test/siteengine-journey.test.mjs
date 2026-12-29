@@ -106,7 +106,7 @@ test("S4: الأمان — مخرجات نموذج خبيثة وحقن عملي�
   for (const [op, re] of bads) { if (re) assert.throws(() => applyOps(d, [op]), re, JSON.stringify(op)); else assert.equal(applyOps(d, [op]).site.lang, "ar", "لغة غير مدعومة ⇒ ar"); }
   assert.throws(() => applyOps(d, Array.from({ length: 51 }, () => ({ op: "set_site", name: "x" }))), /عمليات أكثر/);
   assert.throws(() => applyOps(d, [{ op: "set_site", name: "ok" }, { op: "nope" }]), /غير معروفة/); assert.equal(d.site.name, "S", "الدفعة ذرّية: المدخل لم يتغيّر");
-  const big = newDocument({ name: "B" }); big.pages[0].sections[0].cols[0].widgets.push({ id: "w1", type: "text", set: { html: "x".repeat(25000) } }); assert.throws(() => validateDocument(big), /أطول من الحد/);
+  const big = newDocument({ name: "B" }); big.pages[0].sections[0].cols[0].widgets.push({ id: "w1", type: "text", set: { html: "x".repeat(130000) } }); assert.throws(() => validateDocument(big), /أطول من الحد/);
   assert.throws(() => validateDocument({ v: 1, site: { name: "x" }, pages: Array.from({ length: 31 }, (_, i) => ({ slug: "p" + i, sections: [] })) }), /صفحات أكثر/);
   const px = JSON.parse('{"v":1,"site":{"name":"x"},"pages":[{"slug":"index","sections":[{"id":"abc","set":{"__proto__":{"x":1}},"cols":[]}]}]}'); assert.throws(() => validateDocument(px), /مفتاح ممنوع/);
   // HTML المُدخَل في عنصر text/html يمرّ من المنقّي
