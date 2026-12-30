@@ -17,7 +17,7 @@ export function normalizeHost(input) {
   if (h.length > 253 || !/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(h)) throw new CoreError("bad_domain", "اسم نطاق غير صالح");
   return h;
 }
-export function createDomains({ state, resolver, sslProvider, secret, platformDomain = "sabyor.com", cnameTarget = "cname.sabyor.com", now = () => Date.now() }) {
+export function createDomains({ state, resolver, sslProvider, secret, platformDomain = "sabyor.com", cnameTarget = "cname.sabyor.com", requireCname = true, now = () => Date.now() }) {
   if (!secret || secret.length < 16) throw new CoreError("bad_config", "سرّ نطاقات غير كافٍ");
   const token = (project, host) => "sabyor-verify=" + createHmac("sha256", secret).update(`${project}|${host}`).digest("hex").slice(0, 32);
   const isPlatform = (h) => PROTECTED_SUFFIXES.some((s) => h === s || h.endsWith("." + s));
@@ -53,10 +53,11 @@ export function createDomains({ state, resolver, sslProvider, secret, platformDo
       let txts = []; try { txts = (await resolver.resolveTxt(`_sabyor-verify.${host}`)).flat(); } catch { /* غير موجود */ }
       let cnames = []; try { cnames = await resolver.resolveCname(host); } catch { /* غير موجود */ }
       const txtOk = txts.includes(want), cnameOk = cnames.map((c) => c.toLowerCase().replace(/\.$/, "")).includes(cnameTarget);
-      const missing = [...(txtOk ? [] : [{ type: "TXT", name: `_sabyor-verify.${host}`, value: want }]), ...(cnameOk ? [] : [{ type: "CNAME", name: host, target: cnameTarget }])];
+      const missing = [...(txtOk ? [] : [{ type: "TXT", name: `_sabyor-verify.${host}`, value: want }]), ...(cnameOk || !requireCname ? [] : [{ type: "CNAME", name: host, target: cnameTarget }])];   // requireCname=false: الملكية بـTXT وحده؛ الـCNAME يتحقق منه مزوّد الاستضافة (قد يُسطَّح عند مزوّد DNS فلا يظهر كـCNAME)
       if (missing.length) { await put(host, { ...rec, status: "pending_dns", attempts: (rec.attempts || 0) + 1, lastCheck: now() }); return { host, status: "pending_dns", missing }; }
       // الملكية أُثبتت: أي مطالبة أخرى غير مُتحقَّق منها على نفس النطاق لا أثر لها (الحجز بحسب آخر مُتحقّق)
-      await put(host, { ...rec, status: "verified", verifiedAt: now() });
+      await put(host, { ...rec, status: "verified", verifiedAt: now(), cnameSeen: cnameOk });
+      if (!sslProvider) return { host, status: "verified", cnameSeen: cnameOk };   // بلا مزوّد شهادات (لا تفعيل استضافة بعد): الملكية مُثبتة والحالة تبقى verified ولا تُخدَم
       try { const r = await sslProvider.issue(host); await put(host, { ...(await get(host)), status: "ssl_pending", sslRef: r.ref }); return { host, status: "ssl_pending" }; }
       catch (e) { await put(host, { ...(await get(host)), status: "failed", reason: "ssl_issue_failed" }); return { host, status: "failed", reason: "ssl_issue_failed", message: String(e.message).slice(0, 120) }; }
     },
@@ -69,7 +70,7 @@ export function createDomains({ state, resolver, sslProvider, secret, platformDo
       if (s.state === "failed") { await put(host, { ...rec, status: "failed", reason: s.reason || "ssl_failed" }); return { host, status: "failed", reason: s.reason || "ssl_failed" }; }
       return { host, status: "ssl_pending" };
     },
-    async remove(project, input) { const host = normalizeHost(input), rec = await get(host); if (rec?.project === project) { if (rec.type === "custom" && sslProvider.revoke) await sslProvider.revoke(host).catch(() => {}); await state.delete("domains", host); return { removed: true }; } return { removed: false }; },
+    async remove(project, input) { const host = normalizeHost(input), rec = await get(host); if (rec?.project === project) { if (rec.type === "custom" && sslProvider?.revoke) await sslProvider.revoke(host).catch(() => {}); await state.delete("domains", host); return { removed: true }; } return { removed: false }; },
     /** تجديد الشهادات القريبة من الانتهاء (يُستدعى دورياً). فشل التجديد لا يُسقط النطاق قبل الانتهاء الفعلي، ويُسجَّل السبب ويُعاد بعد ذلك. */
     async renewDue({ withinDays = 14 } = {}) {
       const out = [], t = now(), win = withinDays * 86400000;

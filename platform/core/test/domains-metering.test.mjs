@@ -73,3 +73,20 @@ test("M3) لوحة الحالة وتصدير أحداث محايدة بلا أي
   const ev = await m.exportBillingEvents("proj-a"); assert.deepEqual(ev.map((e) => e.metric).sort(), ["build_minutes", "storage_bytes"]); assert.ok(ev.every((e) => e.project === "proj-a" && e.period === "2026-12" && !("price" in e) && !("amount" in e)));
   assert.ok(RESOURCE_LIMITS.free.deployments < RESOURCE_LIMITS.starter.deployments);
 });
+
+test("D6) بلا مزوّد شهادات: الملكية تُثبَت وتبقى verified؛ لا تُصدَّر مساراً ولا تُحلّ؛ والمطالبة الخاطئة لا تُثبت", async () => {
+  const d = createDomains({ state: memoryState(), resolver, sslProvider: null, secret: "test-domain-secret-1234567890" });
+  const a = await d.addCustom("proj-a", "shop.nossl.example"); dns.txt.set("_sabyor-verify.shop.nossl.example", [a.dns.txt.value]); dns.cname.set("shop.nossl.example", "cname.sabyor.com");
+  // مطالب آخر لنفس المضيف يملك سجلّه هو لا سجلّ الأول: لا يُثبت ملكية بسجل غيره
+  const b = await d.addCustom("proj-b", "shop.nossl.example"); assert.notEqual(a.dns.txt.value, b.dns.txt.value);
+  assert.equal((await d.verify("proj-b", "shop.nossl.example")).status, "pending_dns");
+  dns.txt.set("_sabyor-verify.shop.nossl.example", [b.dns.txt.value]); assert.equal((await d.verify("proj-b", "shop.nossl.example")).status, "verified");
+  assert.equal((await d.verify("proj-b", "shop.nossl.example")).status, "verified"); assert.deepEqual(await d.exportRoutes(), []); assert.equal(await d.resolveHost("shop.nossl.example"), null);
+  assert.deepEqual(await d.remove("proj-b", "shop.nossl.example").then(() => d.list("proj-b")), []);   // الحذف لا يتعثر بغياب المزوّد
+});
+
+test("D7) requireCname=false: TXT وحده يُثبت الملكية (CNAME مُسطَّح عند مزوّد DNS لا يمنع)، ويُبلَّغ عن رؤيته", async () => {
+  const d = createDomains({ state: memoryState(), resolver, sslProvider: null, requireCname: false, secret: "test-domain-secret-1234567890" });
+  const a = await d.addCustom("proj-a", "flat.example"); assert.equal((await d.verify("proj-a", "flat.example")).status, "pending_dns");
+  dns.txt.set("_sabyor-verify.flat.example", [a.dns.txt.value]); const v = await d.verify("proj-a", "flat.example"); assert.deepEqual([v.status, v.cnameSeen], ["verified", false]);
+});
