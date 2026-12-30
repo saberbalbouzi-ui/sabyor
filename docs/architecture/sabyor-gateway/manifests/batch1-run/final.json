@@ -1,0 +1,162 @@
+{
+ "results": [
+  [
+   "D user gone; users total 1 (non-test remains)",
+   true,
+   ""
+  ],
+  [
+   "D customer gone; customers 2→1",
+   true,
+   ""
+  ],
+  [
+   "D site gone; saas_sites 3→2",
+   true,
+   ""
+  ],
+  [
+   "web_projects 0, edge_bind 0, edge_live 0",
+   true,
+   ""
+  ],
+  [
+   "wt-ctest storage objects = 0",
+   true,
+   ""
+  ],
+  [
+   "storage total 153→133 (batch 2 untouched)",
+   true,
+   {
+    "sites/wt-hub-1": 15,
+    "sites/wt-wp-a1": 60,
+    "sites/wt-wp-ui": 48,
+    "web-imports/wp-imports": 10
+   }
+  ],
+  [
+   "edge_versions rows still 57 (none deleted)",
+   true,
+   ""
+  ],
+  [
+   "wt-ctest 4 rows now purged",
+   true,
+   ""
+  ],
+  [
+   "batch-2 non-purged rows still 8 (untouched)",
+   true,
+   {
+    "purged": 49,
+    "staged": 7,
+    "staging": 1
+   }
+  ],
+  [
+   "2 non-test saas_sites unchanged (md5)",
+   true,
+   ""
+  ],
+  [
+   "edge_log old rows unchanged (md5)",
+   true,
+   ""
+  ],
+  [
+   "edge_log +5 rows only: purge×4 + unbind×1",
+   true,
+   [
+    {
+     "actor": "cleanup",
+     "action": "purge",
+     "project": "wt-ctest"
+    },
+    {
+     "actor": "cleanup",
+     "action": "purge",
+     "project": "wt-ctest"
+    },
+    {
+     "actor": "cleanup",
+     "action": "purge",
+     "project": "wt-ctest"
+    },
+    {
+     "actor": "cleanup",
+     "action": "purge",
+     "project": "wt-ctest"
+    },
+    {
+     "actor": "cleanup",
+     "action": "unbind",
+     "project": "wt-dui"
+    }
+   ]
+  ]
+ ],
+ "final": {
+  "d_user": 0,
+  "users_total": 1,
+  "d_cust": 0,
+  "cust_total": 1,
+  "d_site": 0,
+  "sites_total": 2,
+  "proj_total": 0,
+  "bind_total": 0,
+  "live_total": 0,
+  "ctest_objs": 0,
+  "all_objs": 133,
+  "objs_by": {
+   "sites/wt-hub-1": 15,
+   "sites/wt-wp-a1": 60,
+   "sites/wt-wp-ui": 48,
+   "web-imports/wp-imports": 10
+  },
+  "ev_total": 57,
+  "ev_status": {
+   "purged": 49,
+   "staged": 7,
+   "staging": 1
+  },
+  "ctest_status": [
+   "purged",
+   "purged",
+   "purged",
+   "purged"
+  ],
+  "log_n": 403,
+  "log_old_md5": "8ce187eab880577d21ddde7cd5aa2561",
+  "log_new": [
+   {
+    "actor": "cleanup",
+    "action": "purge",
+    "project": "wt-ctest"
+   },
+   {
+    "actor": "cleanup",
+    "action": "purge",
+    "project": "wt-ctest"
+   },
+   {
+    "actor": "cleanup",
+    "action": "purge",
+    "project": "wt-ctest"
+   },
+   {
+    "actor": "cleanup",
+    "action": "purge",
+    "project": "wt-ctest"
+   },
+   {
+    "actor": "cleanup",
+    "action": "unbind",
+    "project": "wt-dui"
+   }
+  ],
+  "real_sites_md5": "5d8d7fba3f96bace9b93a4ad56690556",
+  "b2_unpurged": 8
+ },
+ "baseline_log_n": 398
+}

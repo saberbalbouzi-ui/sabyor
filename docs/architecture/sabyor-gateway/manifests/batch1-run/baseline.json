@@ -1,0 +1,81 @@
+{
+ "users": [
+  {
+   "id": "596c3ec6-4897-4aba-b669-cae988ac94ff",
+   "email": "webtest-d@sabyor-test.invalid"
+  }
+ ],
+ "users_total": 2,
+ "cust": [
+  {
+   "id": "b09ed2e8-06ab-4505-a04c-f18267310d56",
+   "owner": "596c3ec6-4897-4aba-b669-cae988ac94ff",
+   "handle": "wtd"
+  }
+ ],
+ "site": [
+  {
+   "id": "8f91cce6-f403-438b-b0aa-8d3c7e89a5d4",
+   "sub": "wt-d1",
+   "customer": "b09ed2e8-06ab-4505-a04c-f18267310d56"
+  }
+ ],
+ "proj": [
+  {
+   "id": "wt-dui",
+   "site": "8f91cce6-f403-438b-b0aa-8d3c7e89a5d4",
+   "owner": "596c3ec6-4897-4aba-b669-cae988ac94ff"
+  }
+ ],
+ "proj_total": 1,
+ "bind": 1,
+ "bind_total": 1,
+ "live": 0,
+ "vers": [
+  "vmya6cwb0-060825f8",
+  "vmya8t212-6d743a11",
+  "vmya8v480-6d743a11",
+  "vmya92ygr-6d743a11"
+ ],
+ "vers_all": 4,
+ "paths": [
+  "wt-ctest/v/vmya6cwb0-060825f8/.deploy.json",
+  "wt-ctest/v/vmya6cwb0-060825f8/404.html",
+  "wt-ctest/v/vmya6cwb0-060825f8/assets/site.css",
+  "wt-ctest/v/vmya6cwb0-060825f8/index.html",
+  "wt-ctest/v/vmya6cwb0-060825f8/robots.txt",
+  "wt-ctest/v/vmya8t212-6d743a11/.deploy.json",
+  "wt-ctest/v/vmya8t212-6d743a11/404.html",
+  "wt-ctest/v/vmya8t212-6d743a11/assets/site.css",
+  "wt-ctest/v/vmya8t212-6d743a11/index.html",
+  "wt-ctest/v/vmya8t212-6d743a11/robots.txt",
+  "wt-ctest/v/vmya8v480-6d743a11/.deploy.json",
+  "wt-ctest/v/vmya8v480-6d743a11/404.html",
+  "wt-ctest/v/vmya8v480-6d743a11/assets/site.css",
+  "wt-ctest/v/vmya8v480-6d743a11/index.html",
+  "wt-ctest/v/vmya8v480-6d743a11/robots.txt",
+  "wt-ctest/v/vmya92ygr-6d743a11/.deploy.json",
+  "wt-ctest/v/vmya92ygr-6d743a11/404.html",
+  "wt-ctest/v/vmya92ygr-6d743a11/assets/site.css",
+  "wt-ctest/v/vmya92ygr-6d743a11/index.html",
+  "wt-ctest/v/vmya92ygr-6d743a11/robots.txt"
+ ],
+ "sites_objs": 143,
+ "all_objs": 153,
+ "ev_total": 57,
+ "log_n": 398,
+ "log_max": 402,
+ "log_md5": "8ce187eab880577d21ddde7cd5aa2561",
+ "real_sites_md5": "5d8d7fba3f96bace9b93a4ad56690556",
+ "sites_total": 3,
+ "cust_total": 2,
+ "auth": {
+  "ident": 1,
+  "sess": 9,
+  "ott": 0,
+  "mfa": 0,
+  "dom": 0,
+  "wp": 0,
+  "tk": 0
+ }
+}
