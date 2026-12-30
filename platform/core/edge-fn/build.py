@@ -7,7 +7,7 @@ import base64, json, os, re, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); CORE = os.path.dirname(HERE); SRC = os.path.join(CORE, "src")
 dst = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "dist")
 shutil.rmtree(dst, ignore_errors=True)
-for rel in ["errors.mjs", "policy.mjs", "hosting.mjs", "storage.mjs", "edge.mjs", "zip.mjs", "importer.mjs", "detect.mjs", "domains.mjs"] + ["wordpress/" + f for f in ["backup.mjs", "content.mjs", "elementor.mjs", "html.mjs", "index.mjs", "model.mjs", "plugins.mjs", "routes.mjs", "site.mjs", "sqldump.mjs", "theme.mjs", "verify.mjs", "xml.mjs", "zipwrite.mjs"]] + ["siteengine/" + f for f in ["engine.mjs", "routes.mjs", "pb.mjs", "schema.mjs", "compile.mjs", "ops.mjs", "templates.mjs", "blueprint.mjs", "llm.mjs"]]:
+for rel in ["errors.mjs", "policy.mjs", "hosting.mjs", "storage.mjs", "edge.mjs", "zip.mjs", "importer.mjs", "detect.mjs", "domains.mjs", "adapters/cloudflare-ssl.mjs"] + ["wordpress/" + f for f in ["backup.mjs", "content.mjs", "elementor.mjs", "html.mjs", "index.mjs", "model.mjs", "plugins.mjs", "routes.mjs", "site.mjs", "sqldump.mjs", "theme.mjs", "verify.mjs", "xml.mjs", "zipwrite.mjs"]] + ["siteengine/" + f for f in ["engine.mjs", "routes.mjs", "pb.mjs", "schema.mjs", "compile.mjs", "ops.mjs", "templates.mjs", "blueprint.mjs", "llm.mjs"]]:
     os.makedirs(os.path.dirname(os.path.join(dst, "src", rel)), exist_ok=True); shutil.copy(os.path.join(SRC, rel), os.path.join(dst, "src", rel))
 shutil.copy(os.path.join(HERE, "index.ts"), os.path.join(dst, "index.ts"))
 shutil.copy(os.path.join(HERE, "doh.mjs"), os.path.join(dst, "src", "doh.mjs"))

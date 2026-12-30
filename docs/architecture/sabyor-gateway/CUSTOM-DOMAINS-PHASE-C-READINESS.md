@@ -49,3 +49,10 @@
 | رمز Cloudflare مخصص كسرّ `CF_API_TOKEN` في Supabase (الخيار 1) أو موافقتك على الخيار 2 | **بانتظارك** |
 | موافقة على `origin.sabyor.com AAAA 100::` (proxied) + ضبط Fallback Origin | بانتظارك |
 | موافقة على `*/*` → `sabyor-router` **مع** `sabyor.com/*` بلا سكربت | بانتظارك |
+
+## تحديث: الرمز وُضع، ومزوّد الشهادات جاهز لكنه معطَّل
+- `CF_API_TOKEN` وُضع في Supabase بيدك، و`CF_ZONE_ID` (معرّف منطقة غير سرّي) وضعته أنا. لم أقرأ قيمة الرمز في أي لحظة.
+- **مثبَت حياً من بيئة الدالة:** `GET …/domains/_provider` ⇒ `{configured:true, serving:false, reachable:true}` (فحص قراءة فقط لقائمة Custom Hostnames؛ لا يعيد سوى قيم منطقية).
+- **المزوّد** `src/adapters/cloudflare-ssl.mjs` (واجهة المنصة نفسها: issue/status/renew/revoke): HTTP DCV، `min_tls 1.2`، إعادة المحاولة لا تكرّر الإنشاء (يبحث بالاسم)، يرفض نطاقاً مستعملاً في حساب آخر، ولا يضع الرمز في أي رسالة خطأ. اختباراته CF1–CF5 (5/5)، وCore كله 248/248 ما عدا ما يُضاف.
+- **معطَّل افتراضياً:** يعمل فقط حين `DOMAINS_SERVING=1` (غير مضبوط الآن). لذا لا يتغير سلوك أي عميل: النطاقات تبقى `verified` ولا يُخدَم شيء. اختبار التراجع الحي 52/52 بعد النشر (`evidence/web-fn-domains-provider-wired-run.txt`).
+- **ما زال بانتظارك لتفعيل C:** نطاق خارجي، وموافقة على `origin.sabyor.com AAAA 100::` وFallback Origin، وعلى `*/*` + `sabyor.com/*` بلا سكربت. عندها أفعّل `DOMAINS_SERVING=1` أثناء الاختبار فقط ثم أعيده.

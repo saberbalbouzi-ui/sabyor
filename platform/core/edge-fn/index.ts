@@ -15,6 +15,7 @@ import { createWordPressRoutes } from "./src/wordpress/routes.mjs";
 import { STATUS_BY_CODE } from "./src/status.mjs";
 import { createDomains } from "./src/domains.mjs";
 import { createDohResolver } from "./src/doh.mjs";
+import { cloudflareSslProvider } from "./src/adapters/cloudflare-ssl.mjs";
 
 const SB = Deno.env.get("SUPABASE_URL"), KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), ANON = Deno.env.get("SUPABASE_ANON_KEY");
 const PLATFORM_DOMAIN = Deno.env.get("PLATFORM_DOMAIN") || "sabyor.com";
@@ -99,14 +100,19 @@ const engine = createSiteEngine({ state, storage: mediaStore(), jobs: null, publ
 const siteRoutes = createSiteRoutes({ engine, limits: { genPerMin: 20, publishPerMin: 20, mediaPerMin: 120 } });
 /* ───── النطاقات المخصصة (المرحلة B): ملكية بـTXT (DoH) + آلة حالات Core. لا مزوّد استضافة بعد ⇒ تبقى verified ولا يُخدَم شيء (C). ───── */
 const DOMAIN_TARGET = "origin." + PLATFORM_DOMAIN, DOMAIN_SECRET = createHash("sha256").update("web-domain-claims|" + KEY).digest("hex");   // مشتق من مفتاح الخدمة: لا سرّ جديد، ولا يظهر للعميل؛ تدويره يُبطل مطالبات pending فقط
-const NEXT_B = { pending_dns: "أضف سجل TXT المطلوب عند مزوّد DNS لنطاقك ثم اضغط تحقق", verified: "أُثبتت ملكية النطاق. تفعيل النطاق على المنصة غير متاح بعد؛ سنُعلمك عند توفره", failed: "تعذّر التفعيل؛ أعد المحاولة أو احذف النطاق وأضفه من جديد" };
-const domainsFor = (resolver, owner, project) => createDomains({ beforeVerified: (host) => syncSite(project, host, "verified"), state: { ...state, put: (c, i, r) => state.put(c, i, { ...r, owner }) }, resolver, sslProvider: null, requireCname: false, secret: DOMAIN_SECRET, platformDomain: PLATFORM_DOMAIN, cnameTarget: DOMAIN_TARGET });
+/* مزوّد الشهادات (Cloudflare for SaaS): معطَّل ما لم يُضبط DOMAINS_SERVING=1 (يلزمه أيضاً CF_API_TOKEN وCF_ZONE_ID). معطَّلاً تبقى النطاقات «verified» ولا يُخدَم شيء. */
+const SERVING = Deno.env.get("DOMAINS_SERVING") === "1";
+let cfProv = null; try { const t = Deno.env.get("CF_API_TOKEN"), z = Deno.env.get("CF_ZONE_ID"); if (t && z) cfProv = cloudflareSslProvider({ token: t, zoneId: z }); } catch (_) { cfProv = null; }
+const sslProvider = SERVING ? cfProv : null, SERVING_ON = !!sslProvider;
+const NEXT_B = SERVING_ON ? { pending_dns: "أضف سجل TXT المطلوب عند مزوّد DNS لنطاقك ثم اضغط تحقق", verified: "أُثبتت الملكية؛ جارٍ طلب الشهادة", ssl_pending: "أضف سجل CNAME إلى origin.sabyor.com ثم انتظر إصدار الشهادة (دقائق)", active: "يعمل", failed: "تعذّر التفعيل؛ تحقق من سجلات DNS ثم أعد المحاولة أو احذف النطاق وأضفه من جديد" } : { pending_dns: "أضف سجل TXT المطلوب عند مزوّد DNS لنطاقك ثم اضغط تحقق", verified: "أُثبتت ملكية النطاق. تفعيل النطاق على المنصة غير متاح بعد؛ سنُعلمك عند توفره", failed: "تعذّر التفعيل؛ أعد المحاولة أو احذف النطاق وأضفه من جديد" };
+const domainsFor = (resolver, owner, project) => createDomains({ beforeVerified: (host) => syncSite(project, host, "verified"), state: { ...state, put: (c, i, r) => state.put(c, i, { ...r, owner }) }, resolver, sslProvider, requireCname: false, secret: DOMAIN_SECRET, platformDomain: PLATFORM_DOMAIN, cnameTarget: DOMAIN_TARGET });
 const syncSite = async (project, host, st) => { const r = await rpc("web_domain_sync", { p_project: project, p_host: host, p_state: st }); if (!r?.ok) { if (r?.error === "domain_taken") throw new CoreError("domain_conflict", "النطاق مربوط بموقع آخر"); if (r?.error === "site_has_other_domain") throw new CoreError("domain_site_conflict", "لهذا الموقع نطاق مخصص آخر؛ احذفه أولاً"); throw new CoreError("bad_domain", "نطاق غير صالح"); } };
 async function handleDomains({ method, id, who, seg, body }) {
   const resolver = createDohResolver(), dom = domainsFor(resolver, who.sub, id), host = seg[4] ? decodeURIComponent(seg[4]) : null, act = seg[5] || null;
-  const view = async (h, extra = {}) => { const d = await dom.diagnose(id, h); return { host: d.host, status: d.status, reason: d.reason, next: NEXT_B[d.status] || d.next, ...(d.dns ? { dns: { txt: d.dns.txt, cname: { name: d.host, target: DOMAIN_TARGET, note: "اختياري الآن؛ يلزم عند تفعيل الاستضافة. للنطاق الجذر (apex) استعمل www أو راجع الوثائق" } } } : {}), servingEnabled: false, ...extra }; };
+  const view = async (h, extra = {}) => { const d = await dom.diagnose(id, h); return { host: d.host, status: d.status, reason: d.reason, next: NEXT_B[d.status] || d.next, ...(d.dns ? { dns: { txt: d.dns.txt, cname: { name: d.host, target: DOMAIN_TARGET, note: SERVING_ON ? "مطلوب لتفعيل الموقع. للنطاق الجذر (apex) استعمل www أو راجع الوثائق" : "اختياري الآن؛ يلزم عند تفعيل الاستضافة. للنطاق الجذر (apex) استعمل www أو راجع الوثائق" } } } : {}), servingEnabled: SERVING_ON, ...extra }; };
+  const refresh = async (h) => { const d = await dom.diagnose(id, h).catch(() => null); if (d?.status !== "ssl_pending") return; const r = await dom.refreshSsl(id, h); if (r.status === "active" || r.status === "failed") await syncSite(id, d.host, r.status); };
   if (!host) {
-    if (method === "GET") { const ph = await siteHost(id), list = await dom.list(id); return out(200, { domains: [...(ph ? [{ host: ph, type: "platform", status: "active" }] : []), ...list.map((d) => ({ host: d.host, type: "custom", status: d.status, reason: d.reason || null }))], servingEnabled: false }); }
+    if (method === "GET") { const ph = await siteHost(id), list = await dom.list(id); return out(200, { domains: [...(ph ? [{ host: ph, type: "platform", status: "active" }] : []), ...list.map((d) => ({ host: d.host, type: "custom", status: d.status, reason: d.reason || null }))], servingEnabled: SERVING_ON }); }
     if (method === "POST") {
       rate(who.sub, "dom-add", 10); let b = null; try { b = JSON.parse(new TextDecoder().decode(body)); } catch (_) { /* */ } need(b && typeof b.host === "string", "bad_request", "host مطلوب");
       const mine = (await dom.list(id)); need(mine.length < MAX_DOMAINS || mine.some((d) => d.host === String(b.host).trim().toLowerCase()), "domain_limit", `الحد الأقصى ${MAX_DOMAINS} نطاقات لكل موقع`);
@@ -114,11 +120,13 @@ async function handleDomains({ method, id, who, seg, body }) {
     }
     return out(405, { error: { code: "method_not_allowed", message: "طريقة غير مسموحة" } });
   }
-  if (!act && method === "GET") return out(200, await view(host));
+  if (host === "_provider" && method === "GET") { rate(who.sub, "dom-provider", 6); const pr = cfProv ? await cfProv.probe() : { reachable: false, reason: "not_configured" }; return out(200, { configured: !!cfProv, serving: SERVING_ON, ...pr }); }   // فحص قراءة فقط: لا قيم سرّية ولا بيانات حساب
+  if (!act && method === "GET") { await refresh(host); return out(200, await view(host)); }
   if (!act && method === "DELETE") { const h = (await dom.diagnose(id, host).catch(() => null))?.host || host; const r = await dom.remove(id, host); if (r.removed) await syncSite(id, h, "removed"); return out(200, { removed: r.removed }); }
   if (act === "verify" && method === "POST") {
     rate(who.sub, "dom-verify", 12); const v = await dom.verify(id, host);
     if (v.status === "ssl_pending" || v.status === "active") await syncSite(id, v.host, v.status);   // «verified» يُزامَن داخل beforeVerified قبل رفع المالك
+    if (v.status === "ssl_pending") await refresh(v.host);
     return out(200, await view(v.host, { ...(resolver.failed && v.status === "pending_dns" ? { lookupFailed: true, next: "تعذّر الاستعلام عن DNS الآن؛ أعد المحاولة بعد قليل" } : {}), ...(v.missing ? { missing: v.missing } : {}) }));
   }
   return out(404, { error: { code: "not_found", message: "غير موجود" } });
