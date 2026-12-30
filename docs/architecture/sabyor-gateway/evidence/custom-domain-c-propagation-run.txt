@@ -1,0 +1,14 @@
+live: vmya8t212-6d743a11
+rollback 200
+rollback+2.4s custom=ONE,ONE,ONE platform=ONE,ONE,ONE
+rollback+4.3s custom=ONE,ONE,ONE platform=ONE,ONE,ONE
+rollback+6.2s custom=ONE,ONE,ONE platform=ONE,ONE,ONE
+rollback+8.2s custom=ONE,ONE,ONE platform=ONE,ONE,ONE
+تراجع: آخر استجابة بالإصدار الملغى عند 0 ث بعد استدعاء التراجع
+publish 202
+publish+1.7s custom=TWO,TWO,TWO platform=TWO,TWO,TWO
+publish+3.7s custom=TWO,TWO,TWO platform=TWO,TWO,TWO
+publish+5.5s custom=TWO,TWO,TWO platform=TWO,TWO,TWO
+publish+7.4s custom=TWO,TWO,TWO platform=TWO,TWO,TWO
+publish+9.2s custom=TWO,TWO,TWO platform=TWO,TWO,TWO
+نشر: آخر استجابة بالإصدار القديم عند 0 ث بعد استدعاء النشر
