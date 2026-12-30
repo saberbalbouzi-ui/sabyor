@@ -12,7 +12,7 @@ export function supabaseAiProvider({ url, fn = "site-ai", getToken, fetch: f = g
     if (stats.tokensOut >= maxTokens) throw new CoreError("ai_budget_exceeded", "بلغت سقف رموز الذكاء المسموح");
     const token = await getToken(); if (!token) throw new CoreError("ai_not_configured", "لا جلسة مستخدم للذكاء");
     stats.calls++;
-    let r; try { r = await f(`${url}/functions/v1/${fn}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ prompt, json: true, maxOutputTokens: 3000 }), signal: AbortSignal.timeout(timeoutMs) }); }
+    let r; try { r = await f(`${url}/functions/v1/${fn}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ prompt, json: true, maxOutputTokens: 6000 }), signal: AbortSignal.timeout(timeoutMs) }); }
     catch { throw new CoreError("ai_failed", "تعذّر الاتصال بخدمة الذكاء"); }
     const j = await r.json().catch(() => null);
     if (!r.ok || !j?.ok) throw new CoreError(r.status === 429 ? "rate_limited" : "ai_failed", String(j?.error?.message || "تعذّر الذكاء الاصطناعي").slice(0, 160), { status: r.status });

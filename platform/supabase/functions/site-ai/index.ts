@@ -6,7 +6,7 @@ const MODELS = String(Deno.env.get("AI_TEXT_MODELS") ?? "gemini-2.5-flash,gemini
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, content-type, apikey", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const out = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 const err = (status: number, code: string, message: string, detail = "") => out(status, { ok: false, error: { code, message, ...(detail ? { detail } : {}) } });
-const LIM = { prompt: 12000, system: 4000, maxTokens: 3000, perHour: 30 };
+const LIM = { prompt: 12000, system: 4000, maxTokens: 8000, perHour: 30 };
 const hits = new Map<string, number[]>();
 const rate = (uid: string) => { const t = Date.now(), a = (hits.get(uid) || []).filter((x) => t - x < 3600_000); if (a.length >= LIM.perHour) return false; a.push(t); hits.set(uid, a); return true; };
 Deno.serve(async (req) => {

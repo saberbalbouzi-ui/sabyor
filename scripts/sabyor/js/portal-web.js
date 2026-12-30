@@ -237,7 +237,7 @@
         sending = true; submit.disabled = true; submit.lastChild.textContent = t("cr.creating");
         var body = { source: method, language: lang, name: nm }; if (method === "ai") body.brief = bf; if (method === "template") body.template = tpl;
         var step = created ? Promise.resolve() : call("POST", "/v1/projects", { name: nm, id: id }).then(function () { created = id; });
-        step.then(function () { return call("POST", P(created, "/site"), body); }).then(function () { location.href = dashHref(created); }, function (e) {
+        step.then(function () { return call("POST", P(created, "/site"), body); }).then(function () { location.href = editorHref(created, "index"); }, function (e) {   /* الإنشاء ينتهي في SABYOR Builder للمعاينة والتعديل؛ لوحة الموقع تبقى متاحة من داخله */
           sending = false; submit.disabled = false; submit.lastChild.textContent = t("cr.submit"); if (created) addr.disabled = true; flash(errText(e));
         });
       }); host.appendChild(form);

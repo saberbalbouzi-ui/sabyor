@@ -5,6 +5,8 @@
 import { Buffer } from "node:buffer";
 globalThis.Buffer ||= Buffer;
 import { createHash } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { supabaseAiProvider } from "./src/siteengine/llm-supabase.mjs";
 import { createSiteEngine } from "./src/siteengine/engine.mjs";
 import { createSiteRoutes } from "./src/siteengine/routes.mjs";
 import { CoreError } from "./src/errors.mjs";
@@ -40,7 +42,7 @@ const rpc = (fn, args) => rest("POST", `rpc/${fn}`, args);
 async function whoIs(req) {
   const m = /^Bearer ([A-Za-z0-9._-]+)$/.exec(req.headers.get("authorization") || ""); if (!m) return null;
   const r = await fetch(`${SB}/auth/v1/user`, { headers: { apikey: ANON, Authorization: "Bearer " + m[1] } }); if (!r.ok) return null;
-  const u = await r.json(); if (!u?.id || !u.email_confirmed_at) return null; return { sub: u.id };
+  const u = await r.json(); if (!u?.id || !u.email_confirmed_at) return null; return { sub: u.id, token: m[1] };
 }
 
 /* ───── مخزن الحالة: web_projects.rec مع تزامن متفائل (ver) عبر كل الأيزولات ───── */
@@ -96,7 +98,11 @@ async function publishFiles({ project, rev, files }) {
   return { version, jobId: "j" + version, url, seq: res.seq };
 }
 
-const engine = createSiteEngine({ state, storage: mediaStore(), jobs: null, publishFiles, mediaReady: false });
+/* «من الوصف»: ذكاء حقيقي عبر دالة site-ai (Gemini) بجلسة المستخدم نفسها. الرمز يُحمَل لكل طلب في AsyncLocalStorage (لا حالة مشتركة بين مستخدمين)، ومزوّد جديد لكل استدعاء فسقوف الميزانية لكل طلب لا لكل أيزولت.
+   لا رجوع صامت إلى المولّد المحلي: الفشل يُظهَر للمستخدم (ai_failed/rate_limited…) ولا يُنشأ موقع بنص مولَّد غير ذكي. القوالب واليدوي لا يستعملان المزوّد. */
+const aiCtx = new AsyncLocalStorage();
+const llm = { id: "gemini-site-ai", generateSite: (o) => supabaseAiProvider({ url: SB, getToken: async () => aiCtx.getStore(), maxCalls: 2, maxTokens: 20000 }).generateSite(o), generateSection: (o) => supabaseAiProvider({ url: SB, getToken: async () => aiCtx.getStore(), maxCalls: 2, maxTokens: 20000 }).generateSection(o) };
+const engine = createSiteEngine({ state, storage: mediaStore(), jobs: null, publishFiles, llm, mediaReady: false });
 const siteRoutes = createSiteRoutes({ engine, limits: { genPerMin: 20, publishPerMin: 20, mediaPerMin: 120 } });
 /* ───── النطاقات المخصصة (المرحلة B): ملكية بـTXT (DoH) + آلة حالات Core. لا مزوّد استضافة بعد ⇒ تبقى verified ولا يُخدَم شيء (C). ───── */
 const DOMAIN_TARGET = "origin." + PLATFORM_DOMAIN, DOMAIN_SECRET = createHash("sha256").update("web-domain-claims|" + KEY).digest("hex");   // مشتق من مفتاح الخدمة: لا سرّ جديد، ولا يظهر للعميل؛ تدويره يُبطل مطالبات pending فقط
@@ -174,7 +180,7 @@ async function handle(req) {
   }
   const pr = await projectOf(who.sub, seg[2]), id = pr.id, sub = seg[3];
   if (seg.length === 3 && method === "GET") return out(200, asProject(pr));
-  if (sub === "site") { const r = await siteRoutes({ req: { method, body, query: q }, who, p: pr, seg, acct: null, mplan: () => "free", rate }); return out(r.status, r.json); }
+  if (sub === "site") { const r = await aiCtx.run(who.token, () => siteRoutes({ req: { method, body, query: q }, who, p: pr, seg, acct: null, mplan: () => "free", rate })); return out(r.status, r.json); }
   if (sub === "wordpress") { const r = await wpRoutes({ req: { method, body, query: q }, who, p: pr, seg, acct: null, mplan: () => "free", rate }); return out(r.status, r.json); }
   if (sub === "versions" && method === "GET") { const cur = await supabasePointer({ url: SB, key: KEY }).get(id); const pub = createEdgePublisher({ storage: memoryStorage(), edge: edgeStore(), pointer: supabasePointer({ url: SB, key: KEY }) }); const vs = await pub.versions(id); return out(200, { versions: vs.slice().reverse().map((v) => ({ version: v, live: cur?.version === v, previous: cur?.previous === v })) }); }
   if (sub === "rollback" && method === "POST") { rate(who.sub, "rollback", 10); const b = body.length ? JSON.parse(new TextDecoder().decode(body)) : {}; const pub = createEdgePublisher({ storage: memoryStorage(), edge: edgeStore(), pointer: supabasePointer({ url: SB, key: KEY }) }); return out(200, await pub.rollback(id, { to: b.version || null, actor: "web" })); }
