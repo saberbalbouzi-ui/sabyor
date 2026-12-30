@@ -1,0 +1,23 @@
+{
+ "log_n": 403,
+ "log_md5": "25710013fafaf57e54946a2f2baa0673",
+ "log_max": 407,
+ "real_sites_md5": "5d8d7fba3f96bace9b93a4ad56690556",
+ "sites": 2,
+ "cust": 1,
+ "users": 1,
+ "wproj": 0,
+ "ev_total": 57,
+ "ev_status": {
+  "purged": 49,
+  "staged": 7,
+  "staging": 1
+ },
+ "bind": 0,
+ "live": 0,
+ "objs": 133,
+ "objs_by": {
+  "sites": 123,
+  "web-imports": 10
+ }
+}
