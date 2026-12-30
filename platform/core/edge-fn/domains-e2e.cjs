@@ -24,9 +24,15 @@ async function api(tok, m, p, b) { await throttle(m, p); const r = await fetch(F
   console.log("5) العزل والمطالبات المتنازعة");
   for (const [w, m, p] of [["قراءة", "GET", "/v1/projects/wt-dom-a1/domains"], ["إضافة", "POST", "/v1/projects/wt-dom-a1/domains"], ["تحقق", "POST", "/v1/projects/wt-dom-a1/domains/shop.example.org/verify"], ["حذف", "DELETE", "/v1/projects/wt-dom-a1/domains/shop.example.org"], ["تشخيص", "GET", "/v1/projects/wt-dom-a1/domains/shop.example.org"]]) { const r = await api(B, m, p, m === "POST" && w === "إضافة" ? { host: "x.example.org" } : undefined); ok(r.s === 404, `B لا يستطيع ${w} على نطاقات A (404)`, r.s); }
   const un = await api(null, "GET", "/v1/projects/wt-dom-a1/domains"); ok(un.s === 401, "بلا رمز ⇒ 401", un.s);
-  const bAdd = await api(B, "POST", "/v1/projects/wt-dom-b1/domains", { host: "shop.example.org" }); ok(bAdd.s === 201 && bAdd.j.dns.txt.value !== tokA, "B يطالب بنفس المضيف: مسموح (غير متحقَّق) برمز مختلف (لا يستطيع إثباته برمز A)", bAdd.j);
-  const aGone = await api(A, "GET", "/v1/projects/wt-dom-a1/domains/shop.example.org"); ok(aGone.s === 404, "مطالبة A غير المتحقَّق منها حلّت محلها مطالبة B (لا حجز بلا إثبات)", aGone.s);
-  const aRe = await api(A, "POST", "/v1/projects/wt-dom-a1/domains", { host: "shop.example.org" }); ok(aRe.s === 201 && aRe.j.dns.txt.value === tokA, "A يعيد المطالبة بنفس رمزه", aRe.j);
+  const bAdd = await api(B, "POST", "/v1/projects/wt-dom-b1/domains", { host: "shop.example.org" }); ok(bAdd.s === 201 && bAdd.j.dns.txt.value !== tokA, "B يطالب بنفس المضيف: مسموح برمز مختلف (لا يستطيع إثباته برمز A)", bAdd.j);
+  const aStays = await api(A, "GET", "/v1/projects/wt-dom-a1/domains/shop.example.org"); ok(aStays.s === 200 && aStays.j.status === "pending_dns" && aStays.j.dns?.txt?.value === tokA, "مطالبة A باقية بعد مطالبة B (لا إزاحة) ورمزها ثابت", aStays);
+  console.log("   تشويش متكرر: B يعيد المطالبة 14 مرة (+ A يتحقق بينها)");
+  let allOk = true, dnsOk = true; for (let i = 0; i < 14; i++) { const r = await api(B, "POST", "/v1/projects/wt-dom-b1/domains", { host: "shop.example.org" }); if (r.s !== 201) allOk = false; if (i % 5 === 4) { const v = await api(A, "POST", "/v1/projects/wt-dom-a1/domains/shop.example.org/verify"); if (!(v.s === 200 && v.j.status === "pending_dns" && v.j.missing?.[0]?.value === tokA)) dnsOk = false; } }
+  ok(allOk, "14 مطالبة متكررة من B كلها مقبولة بلا أثر على A"); ok(dnsOk, "A يتحقق بين محاولات B: pending_dns ويطلب رمزه هو دائماً");
+  const aAfter = await api(A, "GET", "/v1/projects/wt-dom-a1/domains/shop.example.org"); ok(aAfter.s === 200 && aAfter.j.dns.txt.value === tokA, "بعد التشويش: مطالبة A ورمزها كما هي", aAfter.j);
+  const bV = await api(B, "POST", "/v1/projects/wt-dom-b1/domains/shop.example.org/verify"); ok(bV.s === 200 && bV.j.missing?.[0]?.value === bAdd.j.dns.txt.value && bV.j.missing[0].value !== tokA, "B يُطلَب منه رمزه هو، لا رمز A", bV.j);
+  const aRe = await api(A, "POST", "/v1/projects/wt-dom-a1/domains", { host: "shop.example.org" }); ok(aRe.s === 201 && aRe.j.dns.txt.value === tokA, "A يعيد المطالبة بنفس رمزه (إعادة مطالبة آمنة)", aRe.j);
+  const lstB = await api(B, "GET", "/v1/projects/wt-dom-b1/domains"); ok(lstB.j.domains.every((d) => d.host !== "shop.example.org" || d.status === "pending_dns"), "قائمة B لا تُظهر مطالبة A");
   console.log("6) الحد الأقصى والحذف");
   for (const h of ["two.example.org", "three.example.org"]) ok((await api(A, "POST", "/v1/projects/wt-dom-a1/domains", { host: h })).s === 201, "إضافة " + h);
   const four = await api(A, "POST", "/v1/projects/wt-dom-a1/domains", { host: "four.example.org" }); ok(four.s === 409 && four.j.error.code === "domain_limit", "الرابع مرفوض (domain_limit)", four.j);

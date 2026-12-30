@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createDomains, normalizeHost } from "../src/domains.mjs";
+import { CoreError } from "../src/errors.mjs";
 import { createMetering, periodOf, RESOURCE_LIMITS } from "../src/metering.mjs";
 import { memoryState } from "../src/state.mjs";
 
@@ -37,15 +38,47 @@ test("D3) التحقق: يبقى pending_dns مع قائمة ما ينقص، ث�
   ssl.mode = "ok"; const r3 = await d.addCustom("proj-a", "slow.example.com"); dns.txt.set(r3.dns.txt.name, r3.dns.txt.value); dns.cname.set("slow.example.com", "cname.sabyor.com"); await d.verify("proj-a", "slow.example.com");
   ssl.states.set("slow.example.com", "failed"); const sf = await d.refreshSsl("proj-a", "slow.example.com"); assert.equal(sf.status, "failed"); assert.equal(sf.reason, "validation_timeout");
 });
-test("D4) تعارض واستيلاء: المحقَّق يحجب، وغير المحقَّق لا يحجب المالك الفعلي", async () => {
+test("D4) تعارض واستيلاء: المطالبات المعلّقة تتعايش، يفوز من يُثبت DNS، وتسقط البقية", async () => {
   dns.txt.clear(); dns.cname.clear(); ssl.mode = "ok"; const d = mk();
-  await d.addCustom("attacker", "victim.example.com");                                      // مطالبة بلا إثبات
+  const atk = await d.addCustom("attacker", "victim.example.com");                           // مطالبة بلا إثبات
   const real = await d.addCustom("owner", "victim.example.com"); dns.txt.set(real.dns.txt.name, real.dns.txt.value); dns.cname.set("victim.example.com", "cname.sabyor.com");
-  assert.equal((await d.verify("attacker", "victim.example.com").catch((e) => e.code)), "domain_unknown", "المهاجم فقد المطالبة");
+  assert.notEqual(atk.dns.txt.value, real.dns.txt.value);
+  assert.equal((await d.verify("attacker", "victim.example.com")).status, "pending_dns", "مطالبة المهاجم باقية لكنها لا تُثبت (TXT ليس له)");
   assert.equal((await d.verify("owner", "victim.example.com")).status, "ssl_pending");
   await assert.rejects(d.addCustom("attacker", "victim.example.com"), (e) => e.code === "domain_conflict");               // الآن محجوز بتحقق
-  await assert.rejects(d.verify("attacker", "victim.example.com"), (e) => e.code === "domain_unknown");
+  await assert.rejects(d.verify("attacker", "victim.example.com"), (e) => e.code === "domain_unknown", "مطالبة المهاجم سقطت عند فوز المالك");
   assert.deepEqual(await d.remove("attacker", "victim.example.com"), { removed: false }); assert.deepEqual(await d.remove("owner", "victim.example.com"), { removed: true }); assert.deepEqual(ssl.revoked.slice(-1), ["victim.example.com"]);
+});
+test("D8) تشويش متكرر لا يعطّل المالك: المطالبات لا تُزيح بعضها، والرمز ثابت، والمالك يُثبت رغم المهاجمين", async () => {
+  dns.txt.clear(); dns.cname.clear(); const d = mk(); const owner = await d.addCustom("owner", "my.example.org");
+  for (let i = 0; i < 30; i++) await d.addCustom("atk" + (i % 7), "my.example.org");                                 // 7 مهاجمين يكرّرون المطالبة 30 مرة
+  const again = await d.addCustom("owner", "my.example.org"); assert.equal(again.dns.txt.value, owner.dns.txt.value, "رمز المالك لم يتغيّر");
+  assert.equal((await d.diagnose("owner", "my.example.org")).status, "pending_dns", "مطالبة المالك سليمة");
+  dns.txt.set(owner.dns.txt.name, owner.dns.txt.value); dns.cname.set("my.example.org", "cname.sabyor.com");
+  assert.equal((await d.verify("owner", "my.example.org")).status, "ssl_pending", "المالك يُثبت ملكيته رغم التشويش");
+  for (let i = 0; i < 7; i++) await assert.rejects(d.verify("atk" + i, "my.example.org"), (e) => e.code === "domain_unknown");
+  assert.equal((await d.list("atk0")).length, 0);
+});
+test("D9) انتهاء الصلاحية وسقف المحاولات وإعادة المطالبة الآمنة وسقف المطالبات", async () => {
+  dns.txt.clear(); dns.cname.clear(); let t = 1_000_000; const d = createDomains({ state: memoryState(), resolver, sslProvider: ssl, secret: "test-domain-secret-1234567890", now: () => t });
+  const a = await d.addCustom("p1", "ttl.example.org");
+  t += 7 * 86400000 + 1; await assert.rejects(d.verify("p1", "ttl.example.org"), (e) => e.code === "claim_expired"); assert.equal((await d.diagnose("p1", "ttl.example.org")).reason, "claim_expired");
+  assert.equal((await d.list("p1")).length, 0, "المنتهية لا تُعدّ في القائمة");
+  const re = await d.addCustom("p1", "ttl.example.org"); assert.equal(re.dns.txt.value, a.dns.txt.value, "إعادة المطالبة تفتح نافذة جديدة بالرمز نفسه (حتى يبقى سجل DNS الموضوع صالحاً)"); assert.equal((await d.verify("p1", "ttl.example.org")).status, "pending_dns");
+  for (let i = 0; i < 99; i++) await d.verify("p1", "ttl.example.org").catch(() => {});                              // اقتراب من 100 محاولة
+  await assert.rejects(d.verify("p1", "ttl.example.org"), (e) => e.code === "claim_expired", "سقف المحاولات");
+  await d.addCustom("p1", "ttl.example.org"); assert.equal((await d.verify("p1", "ttl.example.org")).status, "pending_dns", "إعادة المطالبة تُصفّر المحاولات");
+  const d2 = mk(); for (let i = 0; i < 50; i++) await d2.addCustom("c" + i, "full.example.org"); await assert.rejects(d2.addCustom("c-extra", "full.example.org"), (e) => e.code === "domain_claims_full");
+  const dd = createDomains({ state: memoryState(), resolver, sslProvider: ssl, secret: "test-domain-secret-1234567890", now: () => t }); for (let i = 0; i < 50; i++) await dd.addCustom("c" + i, "gc.example.org");
+  t += 7 * 86400000 + 1; assert.equal((await dd.addCustom("new", "gc.example.org")).status, "pending_dns", "المنتهية تُنظَّف فيُفسَح المجال");
+});
+test("D10) حَكَم أخير: إن رفض beforeVerified (القيد الفريد) لا يُرفع المالك ولا تسقط المطالبات", async () => {
+  dns.txt.clear(); dns.cname.clear(); let boom = true; const st = memoryState();
+  const d = createDomains({ state: st, resolver, sslProvider: ssl, secret: "test-domain-secret-1234567890", beforeVerified: async () => { if (boom) throw new CoreError("domain_conflict", "x"); } });
+  const a = await d.addCustom("p1", "arb.example.org"); await d.addCustom("p2", "arb.example.org"); dns.txt.set(a.dns.txt.name, a.dns.txt.value); dns.cname.set("arb.example.org", "cname.sabyor.com");
+  await assert.rejects(d.verify("p1", "arb.example.org"), (e) => e.code === "domain_conflict"); assert.equal(await st.get("domains", "arb.example.org"), null);
+  assert.equal((await st.list("domains", "arb.example.org@")).length, 2, "المطالبتان باقيتان");
+  boom = false; assert.equal((await d.verify("p1", "arb.example.org")).status, "ssl_pending");
 });
 test("D5) سلامة الإعداد: سرّ ضعيف مرفوض", () => assert.throws(() => createDomains({ state: memoryState(), resolver, sslProvider: ssl, secret: "short" }), (e) => e.code === "bad_config"));
 

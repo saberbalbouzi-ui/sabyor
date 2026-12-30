@@ -18,7 +18,7 @@ import { createDohResolver } from "./src/doh.mjs";
 
 const SB = Deno.env.get("SUPABASE_URL"), KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), ANON = Deno.env.get("SUPABASE_ANON_KEY");
 const PLATFORM_DOMAIN = Deno.env.get("PLATFORM_DOMAIN") || "sabyor.com";
-const WEB_STATUS = { no_site_available: 409, site_unavailable: 409, rev_conflict: 409, path_not_supported: 422, url_import_disabled: 501, domain_unknown: 404, domain_limit: 409, domain_site_conflict: 409 };
+const WEB_STATUS = { no_site_available: 409, site_unavailable: 409, rev_conflict: 409, path_not_supported: 422, url_import_disabled: 501, domain_unknown: 404, domain_limit: 409, domain_site_conflict: 409, claim_expired: 410, domain_claims_full: 429 };
 const COL = "sitedocs", PUBLISH_PER_HOUR = 20, MAX_BODY = 8 * 1024 * 1024, MAX_WP_BODY = 20 * 1024 * 1024;
 const enc = new TextEncoder(), sha = (u8) => createHash("sha256").update(u8).digest("hex");
 const need = (c, code, m, extra) => { if (!c) throw new CoreError(code, m, extra); };
@@ -46,14 +46,14 @@ async function whoIs(req) {
 const WPNS = "wpimports", WPB = "web-imports", DOMNS = "domains", MAX_DOMAINS = 3;
 const state = {
   async get(col, id) {
-    if (col === DOMNS) { const rows = await rest("GET", `web_domains?host=eq.${encodeURIComponent(id)}&select=rec`); return rows?.[0]?.rec || null; }
+    if (col === DOMNS) { const rows = await rest("GET", `web_domains?key=eq.${encodeURIComponent(id)}&select=rec`); return rows?.[0]?.rec || null; }
     if (col === WPNS) { const rows = await rest("GET", `web_wp_imports?id=eq.${encodeURIComponent(id)}&select=rec`); return rows?.[0]?.rec || null; }
     need(col === COL, "internal", "مجموعة غير مدعومة");
     const rows = await rest("GET", `web_projects?id=eq.${encodeURIComponent(id)}&select=rec,ver`); const row = rows?.[0]; if (!row || !row.rec) return null;
     Object.defineProperty(row.rec, "__ver", { value: row.ver, enumerable: false, writable: true }); return row.rec;
   },
   async put(col, id, r) {
-    if (col === DOMNS) { await rest("POST", "web_domains?on_conflict=host", { host: id, project: r.project, owner: r.owner, rec: r, updated_at: new Date().toISOString() }, "resolution=merge-duplicates,return=minimal"); return; }
+    if (col === DOMNS) { await rest("POST", "web_domains?on_conflict=key", { key: id, host: r.host, project: r.project, owner: r.owner, rec: r, updated_at: new Date().toISOString() }, "resolution=merge-duplicates,return=minimal"); return; }
     if (col === WPNS) { await rest("POST", "web_wp_imports?on_conflict=id", { id, project: r.project, owner: r.owner, rec: r }, "resolution=merge-duplicates,return=minimal"); return; }
     need(col === COL, "internal", "مجموعة غير مدعومة"); let ver = r.__ver;
     if (ver === undefined) { const rows = await rest("GET", `web_projects?id=eq.${encodeURIComponent(id)}&select=ver`); need(rows?.[0], "not_found", "غير موجود"); ver = rows[0].ver; }
@@ -61,8 +61,8 @@ const state = {
     need(rows?.length === 1, "rev_conflict", "عُدّل الموقع من جلسة أخرى أثناء الحفظ؛ أعد التحميل", { current: null, base: null });
     Object.defineProperty(r, "__ver", { value: ver + 1, enumerable: false, writable: true });
   },
-  async list(col, prefix) { if (col === DOMNS) { const rows = await rest("GET", `web_domains?select=host,rec${prefix ? "&project=eq." + encodeURIComponent(prefix) : ""}&limit=1000`); return rows.map((x) => ({ key: x.host, value: x.rec })); } need(col === WPNS, "internal", "مجموعة غير مدعومة"); const project = String(prefix).replace(/:$/, ""); const rows = await rest("GET", `web_wp_imports?project=eq.${encodeURIComponent(project)}&select=rec&order=created_at.desc&limit=50`); return rows.map((x) => ({ value: x.rec })); },
-  async delete(col, id) { if (col === DOMNS) { await rest("DELETE", `web_domains?host=eq.${encodeURIComponent(id)}`); return; } if (col === WPNS) { await rest("DELETE", `web_wp_imports?id=eq.${encodeURIComponent(id)}`); return; } need(col === COL, "internal", "مجموعة غير مدعومة"); await rest("PATCH", `web_projects?id=eq.${encodeURIComponent(id)}`, { rec: null, ver: 0 }); },
+  async list(col, prefix) { if (col === DOMNS) { const rows = await rest("GET", `web_domains?select=key,rec${prefix ? "&key=like." + encodeURIComponent(prefix) + "*" : ""}&limit=1000`); return rows.map((x) => ({ key: x.key, value: x.rec })); } need(col === WPNS, "internal", "مجموعة غير مدعومة"); const project = String(prefix).replace(/:$/, ""); const rows = await rest("GET", `web_wp_imports?project=eq.${encodeURIComponent(project)}&select=rec&order=created_at.desc&limit=50`); return rows.map((x) => ({ value: x.rec })); },
+  async delete(col, id) { if (col === DOMNS) { await rest("DELETE", `web_domains?key=eq.${encodeURIComponent(id)}`); return; } if (col === WPNS) { await rest("DELETE", `web_wp_imports?id=eq.${encodeURIComponent(id)}`); return; } need(col === COL, "internal", "مجموعة غير مدعومة"); await rest("PATCH", `web_projects?id=eq.${encodeURIComponent(id)}`, { rec: null, ver: 0 }); },
 };
 const importStore = () => supabaseStorage({ url: SB, key: KEY, bucket: WPB, guarded: false });
 const mediaStore = () => supabaseStorage({ url: SB, key: KEY, bucket: "web-media", guarded: false });
@@ -100,10 +100,10 @@ const siteRoutes = createSiteRoutes({ engine, limits: { genPerMin: 20, publishPe
 /* ───── النطاقات المخصصة (المرحلة B): ملكية بـTXT (DoH) + آلة حالات Core. لا مزوّد استضافة بعد ⇒ تبقى verified ولا يُخدَم شيء (C). ───── */
 const DOMAIN_TARGET = "origin." + PLATFORM_DOMAIN, DOMAIN_SECRET = createHash("sha256").update("web-domain-claims|" + KEY).digest("hex");   // مشتق من مفتاح الخدمة: لا سرّ جديد، ولا يظهر للعميل؛ تدويره يُبطل مطالبات pending فقط
 const NEXT_B = { pending_dns: "أضف سجل TXT المطلوب عند مزوّد DNS لنطاقك ثم اضغط تحقق", verified: "أُثبتت ملكية النطاق. تفعيل النطاق على المنصة غير متاح بعد؛ سنُعلمك عند توفره", failed: "تعذّر التفعيل؛ أعد المحاولة أو احذف النطاق وأضفه من جديد" };
-const domainsFor = (resolver, owner) => createDomains({ state: { ...state, put: (c, i, r) => state.put(c, i, { ...r, owner }) }, resolver, sslProvider: null, requireCname: false, secret: DOMAIN_SECRET, platformDomain: PLATFORM_DOMAIN, cnameTarget: DOMAIN_TARGET });
+const domainsFor = (resolver, owner, project) => createDomains({ beforeVerified: (host) => syncSite(project, host, "verified"), state: { ...state, put: (c, i, r) => state.put(c, i, { ...r, owner }) }, resolver, sslProvider: null, requireCname: false, secret: DOMAIN_SECRET, platformDomain: PLATFORM_DOMAIN, cnameTarget: DOMAIN_TARGET });
 const syncSite = async (project, host, st) => { const r = await rpc("web_domain_sync", { p_project: project, p_host: host, p_state: st }); if (!r?.ok) { if (r?.error === "domain_taken") throw new CoreError("domain_conflict", "النطاق مربوط بموقع آخر"); if (r?.error === "site_has_other_domain") throw new CoreError("domain_site_conflict", "لهذا الموقع نطاق مخصص آخر؛ احذفه أولاً"); throw new CoreError("bad_domain", "نطاق غير صالح"); } };
 async function handleDomains({ method, id, who, seg, body }) {
-  const resolver = createDohResolver(), dom = domainsFor(resolver, who.sub), host = seg[4] ? decodeURIComponent(seg[4]) : null, act = seg[5] || null;
+  const resolver = createDohResolver(), dom = domainsFor(resolver, who.sub, id), host = seg[4] ? decodeURIComponent(seg[4]) : null, act = seg[5] || null;
   const view = async (h, extra = {}) => { const d = await dom.diagnose(id, h); return { host: d.host, status: d.status, reason: d.reason, next: NEXT_B[d.status] || d.next, ...(d.dns ? { dns: { txt: d.dns.txt, cname: { name: d.host, target: DOMAIN_TARGET, note: "اختياري الآن؛ يلزم عند تفعيل الاستضافة. للنطاق الجذر (apex) استعمل www أو راجع الوثائق" } } } : {}), servingEnabled: false, ...extra }; };
   if (!host) {
     if (method === "GET") { const ph = await siteHost(id), list = await dom.list(id); return out(200, { domains: [...(ph ? [{ host: ph, type: "platform", status: "active" }] : []), ...list.map((d) => ({ host: d.host, type: "custom", status: d.status, reason: d.reason || null }))], servingEnabled: false }); }
@@ -118,7 +118,7 @@ async function handleDomains({ method, id, who, seg, body }) {
   if (!act && method === "DELETE") { const h = (await dom.diagnose(id, host).catch(() => null))?.host || host; const r = await dom.remove(id, host); if (r.removed) await syncSite(id, h, "removed"); return out(200, { removed: r.removed }); }
   if (act === "verify" && method === "POST") {
     rate(who.sub, "dom-verify", 12); const v = await dom.verify(id, host);
-    if (v.status === "verified" || v.status === "ssl_pending" || v.status === "active") await syncSite(id, v.host, v.status);
+    if (v.status === "ssl_pending" || v.status === "active") await syncSite(id, v.host, v.status);   // «verified» يُزامَن داخل beforeVerified قبل رفع المالك
     return out(200, await view(v.host, { ...(resolver.failed && v.status === "pending_dns" ? { lookupFailed: true, next: "تعذّر الاستعلام عن DNS الآن؛ أعد المحاولة بعد قليل" } : {}), ...(v.missing ? { missing: v.missing } : {}) }));
   }
   return out(404, { error: { code: "not_found", message: "غير موجود" } });

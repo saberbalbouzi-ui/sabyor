@@ -1,12 +1,21 @@
 -- SABYOR Web — النطاقات المخصصة (المرحلة B). لا Cloudflare هنا: هذا الملف يضيف سجل المطالبات + يُغلق ثغرتين قائمتين ولا يفعّل خدمة أي نطاق.
--- 1) web_domains: مطالبة واحدة نشطة لكل مضيف (مفتاح = المضيف)، حالتها من آلة حالات Core (pending_dns/verified/ssl_pending/active/failed).
+-- 1) web_domains: سجل المطالبات؛ حالتها من آلة حالات Core (pending_dns/verified/ssl_pending/active/failed).
 create table if not exists public.web_domains (
-  host text primary key check (host = lower(host) and char_length(host) <= 120),
+  key text primary key check (char_length(key) <= 260),              -- «host» للمالك المُثبت، و«host@project» لمطالبة معلّقة (تتعايش المطالبات؛ يفوز من يُثبت TXT)
+  host text not null check (host = lower(host) and char_length(host) <= 120),
   project text not null references public.web_projects(id) on delete cascade,
   owner uuid not null references auth.users(id) on delete cascade,
   rec jsonb not null,
   updated_at timestamptz not null default now());
-create index if not exists web_domains_project_idx on public.web_domains(project);
+-- ترقية الشكل الأول (مفتاحه host) إن وُجد؛ آمنة للتكرار
+alter table public.web_domains add column if not exists key text;
+update public.web_domains set key = host where key is null;
+do $$ begin
+  if exists (select 1 from pg_constraint where conrelid = 'public.web_domains'::regclass and contype = 'p' and pg_get_constraintdef(oid) = 'PRIMARY KEY (host)') then
+    alter table public.web_domains drop constraint web_domains_pkey; alter table public.web_domains alter column key set not null; alter table public.web_domains add primary key (key);
+  end if;
+end $$;
+create index if not exists web_domains_host_idx on public.web_domains(host);
 alter table public.web_domains enable row level security;                      -- بلا سياسات: مفتاح الخدمة فقط
 revoke all on public.web_domains from anon, authenticated;
 grant select, insert, update, delete on public.web_domains to service_role;
