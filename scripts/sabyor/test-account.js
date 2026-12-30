@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* تنبيه: اختبار قديم كُتب قبل إلغاء «مساحة عملي» (account/workspace/) وقبل التسجيل العام؛ لا يُشغَّل في CI. المرجع الحالي: test-home-hub.js وtest-register-general.js */
 /* اختبار صفحات حساب Sabyor في متصفح حقيقي (Playwright) — على **محاكاة** لخدمة الحساب (mock-auth-server.js)، لا على الخدمة الحية.
    يبني الموقع بعلم SABYOR_ACCOUNT=1 إلى مجلد مؤقت، يشغّل المحاكاة، ثم يفحص 3 لغات × (هاتف + حاسوب).
    التشغيل:  NODE_PATH=/opt/node-tools/node_modules node scripts/sabyor/test-account.js [مجلد_لقطات] */

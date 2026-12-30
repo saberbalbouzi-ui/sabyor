@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* تنبيه: اختبار قديم كُتب قبل إلغاء «مساحة عملي» (account/workspace/) وقبل التسجيل العام؛ لا يُشغَّل في CI. المرجع الحالي: test-home-hub.js وtest-register-general.js */
 /* اختبار المسار النهائي لـSabyor (الصفحة العامة ← منصة التجارة ← الدخول/التسجيل ← «مساحة عملي» ← «مواقعي») في متصفح حقيقي (Playwright).
    على **محاكاة** لخدمة الحساب (mock-auth-server.js) لا على الخدمة الحية: لا يُثبت سلوك الخادم الحقيقي (الرسائل، حدود المعدّل، Google/Apple الفعليان، PostgreSQL).
    التشغيل:  NODE_PATH=/opt/node-tools/node_modules node scripts/sabyor/test-ia.js [مجلد_اللقطات] [results.json]

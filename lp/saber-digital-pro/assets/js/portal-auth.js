@@ -16,9 +16,9 @@
   var $ = function (s, r) { return (r || doc).querySelector(s); };
 
   /* ───── returnTo: وجهة العودة بعد المصادقة ─────
-     مفتاح من قائمة بيضاء (workspace | sites | account | ecommerce | appverify | builder) لا مسار حرّ: أي قيمة أخرى (روابط http/https، //، \\، javascript:، ترميز مخادع، ..) تُهمَل كلياً
+     مفتاح من قائمة بيضاء (home | webspace | website | sites | account | ecommerce | appverify | builder) لا مسار حرّ: أي قيمة أخرى (روابط http/https، //، \\، javascript:، ترميز مخادع، ..) تُهمَل كلياً
      وتُمسح معها أي وجهة محفوظة. تُحفظ 30 دقيقة (مع الجلسة/المتصفح) كي تصمد عبر register ← تأكيد البريد (رابط قد يُفتح في تبويب آخر)، وتُستهلك مرة واحدة عند النجاح. */
-  var RT_KEYS = ["workspace", "sites", "account", "ecommerce", "appverify", "builder"], RTK = "sabyor_rt", RT_TTL = 1800, RT = "";
+  var RT_KEYS = ["home", "webspace", "website", "sites", "account", "ecommerce", "appverify", "builder"], RTK = "sabyor_rt", RT_TTL = 1800, RT = "";
   function rtValid(v) { return typeof v === "string" && /^[a-z]{4,12}$/.test(v) && RT_KEYS.indexOf(v) >= 0 && !!meta("sabyor-url-" + v); }
   function rtWrite(v) { var o = JSON.stringify({ k: v, t: now() }); stores().forEach(function (st) { try { if (st) st.setItem(RTK, o); } catch (e) { /* لا شيء */ } }); }
   function rtRead() {
@@ -64,7 +64,7 @@
     try { if (keep) keep.setItem(SK, JSON.stringify(s)); } catch (e2) { /* بلا تخزين: تبقى الجلسة في الذاكرة لهذه الصفحة */ }
     mem = s;
   }
-  function clear() { mem = null; stores().forEach(function (st) { try { if (st) st.removeItem(SK); } catch (e) { /* لا شيء */ } }); }
+  function clear() { mem = null; stores().forEach(function (st) { try { if (st) { st.removeItem(SK); st.removeItem("alyssum_sb_session"); } } catch (e) { /* لا شيء */ } }); }   // جلسة لوحة المنصة تُمسح مع الخروج
   function current() { return load() || mem; }
 
   /* ───── شبكة ───── */
@@ -92,9 +92,10 @@
   }
 
   /* ───── جلسة: بناء/تجديد ───── */
-  function fromToken(j, email) {
-    var exp = j.expires_at ? Number(j.expires_at) : now() + Number(j.expires_in || 3600);
-    return { access_token: j.access_token, refresh_token: j.refresh_token || "", expires_at: exp, email: email || (j.user && j.user.email) || "" };
+  function fromToken(j, email, prev) {
+    var exp = j.expires_at ? Number(j.expires_at) : now() + Number(j.expires_in || 3600), md = (j.user && j.user.user_metadata) || {};
+    var nm = String(md.full_name || md.name || prev || "").replace(/[\u0000-\u001f<>]/g, "").slice(0, 60);   // الاسم للعرض فقط في الشريط العلوي (نص لا HTML)
+    return { access_token: j.access_token, refresh_token: j.refresh_token || "", expires_at: exp, email: email || (j.user && j.user.email) || "", name: nm };
   }
   function refresh(s) {
     var run = function () {
@@ -103,7 +104,7 @@
       if (!s.refresh_token) { clear(); return Promise.resolve(null); }
       return req("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: s.refresh_token } }).then(function (r) {
         if (!r.ok || !r.j || !r.j.access_token) { clear(); return null; }
-        var n = fromToken(r.j, s.email); save(n); return n;
+        var n = fromToken(r.j, s.email, s.name); save(n); return n;
       }).catch(function () { return s; });                                                                              // انقطاع شبكة: أبقِ الجلسة الحالية
     };
     return (navigator.locks && navigator.locks.request) ? navigator.locks.request("sabyor_refresh", run) : run();
@@ -162,16 +163,12 @@
     } catch (e) { return false; }
   }
   function openPanel() { var u = panelHref(); if (!u || !writePanel(current())) return false; location.replace(u); return true; }
-  /* وجهة الدخول الافتراضية بلا returnTo: «مساحة عملي» (account/workspace/)؛ الموظف/المدير ⇒ لوحة الإدارة. «حسابي» احتياطاً إن لم تُبنَ صفحة المساحة */
-  function home() { return meta("sabyor-url-workspace") ? "workspace" : "account"; }
+  /* وجهة الدخول: التطبيق الذي اختاره المستخدم (returnTo من القائمة البيضاء، يُستهلك مرة واحدة)؛ بلا اختيار ⇒ الرئيسية دائماً (لا Commerce ولا أي تطبيق افتراضي، ولا مساحة وسيطة).
+     لوحة المنصة للموظف/المدير تُفتح من قائمة الحساب («حسابي») لا تلقائياً. */
+  function home() { return meta("sabyor-url-home") ? "home" : "account"; }
   function afterLogin(delay) {
-    var rt = RT || rtRead(); rtClear();                                       // الوجهة المطلوبة تُستهلك مرة واحدة
-    var dest = rt || home();
-    if (!panelHref() || rt) { go(dest, delay); return; }                      // returnTo صريح يُحترم حتى لحساب المدير/الموظف
-    rpc("staff_me").then(function (me) {
-      if (me && me.role) { setTimeout(function () { if (!openPanel()) go(home()); }, delay || 0); return; }
-      go(home(), delay);
-    }).catch(function () { go(home(), delay); });
+    var rt = RT || rtRead(); rtClear();
+    go(rt || home(), delay);
   }
   function showMsg(form, text, kind) {
     var m = $(".msg", form); if (!m) return; m.textContent = text || ""; m.hidden = !text; m.className = "msg" + (kind ? " " + kind : "");

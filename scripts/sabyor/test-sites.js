@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* تنبيه: اختبار قديم كُتب قبل إلغاء «مساحة عملي» (account/workspace/) وقبل التسجيل العام؛ لا يُشغَّل في CI. المرجع الحالي: test-home-hub.js وtest-register-general.js */
 /* اختبار «مواقعي» (account/sites/ — صفحة متاجر الحساب) في متصفح حقيقي (Playwright) — على **محاكاة** للخدمة (mock-auth-server.js)، لا على الخدمة الحية.
    لا يُثبت سلوك الخادم الحقيقي: دوال portal_workspace/portal_site_open تُختبر على PostgreSQL محلي في execution-evidence/workspace/run.sh.
    «مساحة عملي» (البوابة account/workspace/) والمسار الكامل يُختبران في test-ia.js.

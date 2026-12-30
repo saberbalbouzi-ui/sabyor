@@ -16,7 +16,7 @@ function start(opts) {
   const issue = (u) => {
     const at = "mock." + u.id + "." + crypto.randomBytes(6).toString("hex"), rt = "rt." + crypto.randomBytes(8).toString("hex");
     S.tokens[at] = u.id; S.refresh[rt] = u.id;
-    return { access_token: at, refresh_token: rt, token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: u.id, email: u.email } };
+    return { access_token: at, refresh_token: rt, token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: u.id, email: u.email, user_metadata: u.meta || {} } };
   };
   const byEmail = (e) => Object.values(S.users).find((u) => u.email === String(e || "").toLowerCase());
   const authUser = (req) => { const m = /^Bearer (.+)$/.exec(req.headers["authorization"] || ""); return m && S.tokens[m[1]] ? S.users[S.tokens[m[1]]] : null; };
@@ -122,7 +122,7 @@ function start(opts) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return json(res, 400, { error_code: "email_address_invalid", msg: "invalid" });
       if (String(b.password || "").length < 8) return json(res, 422, { error_code: "weak_password", msg: "weak" });
       let u = byEmail(em);
-      if (!u) { u = { id: uid(), email: em, password: b.password, confirmed: false, otp: "123456" }; S.users[u.id] = u; }
+      if (!u) { u = { id: uid(), email: em, password: b.password, confirmed: false, otp: "123456", meta: b.data || {} }; S.users[u.id] = u; }
       /* مستخدم موجود: ردّ شكلي مطابق (لا كشف) */
       return json(res, 200, { id: u.id, email: em, identities: u.confirmed ? [] : [{}], confirmation_sent_at: new Date().toISOString() });
     }

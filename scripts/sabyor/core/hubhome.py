@@ -20,10 +20,19 @@ def _img(A, k, alt="", cls="", eager=False):
     return f'<img{(" class=" + chr(34) + cls + chr(34)) if cls else ""} src="{A}img/dz-{k}.webp" width="{w}" height="{h}" alt="{esc(alt)}" {load}>'
 
 def _gate(lang, page):
-    """«ابدأ/إنشاء حساب»: بحساب التاجر ⇒ الدخول ثم «مواقعي» (data-gate يبدّله portal-nav إلى «مواقعي» مع جلسة)، وإلا صفحة المنصة."""
+    """«ابدأ/إنشاء حساب»: الزائر ⇒ صفحة التسجيل (بعدها يعود إلى الرئيسية)؛ المسجَّل ⇒ ينزل إلى بطاقات التطبيقات (data-gate يبدّله portal-nav). بلا حساب ⇒ صفحة التجارة."""
     if ACCOUNT:
-        return f'href="{rel_to(lang, "login", page)}?returnTo=sites" data-gate data-sites="{rel_to(lang, "sites", page)}"'
+        return f'href="{rel_to(lang, "register", page)}" data-gate data-sites="#products"'
     return f'href="{rel_to(lang, "ecommerce", page)}"'
+
+APPS = {"web": ("webspace", "webspace"), "commerce": ("sites", "sites")}   # بطاقة ← (مفتاح returnTo، صفحة التطبيق)
+
+def _app_attrs(lang, page, k, spec):
+    """بطاقة تطبيق محمي: href الافتراضي (بلا JS/بلا جلسة) = الدخول مع returnTo؛ data-app-href = التطبيق نفسه (يبدّله portal-nav عند وجود جلسة، فلا وسيط بينهما)."""
+    if ACCOUNT and k in APPS:
+        rt, pid = APPS[k]
+        return f'href="{rel_to(lang, "login", page)}?returnTo={rt}" data-app="{k}" data-app-href="{rel_to(lang, pid, page)}"'
+    return f'href="{_lnk(lang, page, spec)}"'
 
 def _lnk(lang, page, spec):
     pid, _, anc = spec.partition("#")
@@ -36,14 +45,21 @@ def dz_header(c, lang, page):
     NI = nav_items(c, lang, page)
     ORDER = ("en", "fr", "ar")
     pop = "".join(f'<a href="{L[l]}" data-lang-link hreflang="{l}" lang="{l}"' + (' aria-current="true"' if l == lang else "") + f'>{esc(content(l)["name"])}</a>' for l in ORDER)
-    acct = plink = ""
+    acct = plink = ""; start = ""
     if ACCOUNT:
         from .account import account_content
-        a = account_content(lang)["ui"]; login = rel_to(lang, "login", page); sites = rel_to(lang, "sites", page); ws = rel_to(lang, "workspace", page)
-        acct = (f'<a class="dz-user" data-acct-href data-login="{login}" data-account="{ws}" href="{login}" aria-label="{esc(h["user"])}">{ic("user")}</a>'
-                f'<a class="dz-login" data-acct data-login="{login}" data-account="{sites}" data-l-in="{esc(h["login"])}" data-l-my="{esc(a["mysites"])}" href="{login}">{esc(h["login"])}</a>')
-        plink = f'<a class="btn ghost sm acct-link" data-acct data-login="{login}" data-account="{sites}" data-l-in="{esc(h["login"])}" data-l-my="{esc(a["mysites"])}" href="{login}">{esc(h["login"])}</a>'
-        plink += f'<a class="btn ghost sm acct-link acct-me" data-acct-me hidden href="{ws}">{esc(a["myaccount"])}</a>'
+        a = account_content(lang); ui = a["ui"]; login = rel_to(lang, "login", page); account = rel_to(lang, "account", page); reg = rel_to(lang, "register", page)
+        # زائر: «دخول» + «إنشاء حساب». مسجَّل (يبدّلهما portal-nav.js بقراءة الجلسة محلياً): اسم المستخدم مع قائمة صغيرة (إعدادات الحساب + خروج). الرئيسية نفسها للحالتين.
+        acct = (f'<a class="dz-login" data-guest href="{login}">{esc(h["login"])}</a>'
+                f'<details class="dz-me" data-member hidden><summary aria-label="{esc(h["user"])}"><span class="dz-av" data-av aria-hidden="true"></span><span class="dz-nm" data-name></span>{ic("chev")}</summary>'
+                f'<div class="dz-pop" role="menu"><a role="menuitem" href="{account}">{ic("user")}<span>{esc(a["sites"]["menu"]["account"])}</span></a>'
+                f'<button role="menuitem" type="button" data-signout>{ic("x")}<span>{esc(ui["signout"])}</span></button></div></details>')
+        start = f'<a class="dz-start" data-guest href="{reg}">{ic("userplus")}<span>{esc(h["start"])}</span></a>'
+        plink = (f'<a class="btn ghost sm acct-link" data-guest href="{login}">{esc(h["login"])}</a>'
+                 f'<a class="btn ghost sm acct-link" data-member hidden href="{account}">{esc(ui["myaccount"])}</a>'
+                 f'<button class="btn ghost sm acct-link" data-member hidden type="button" data-signout>{esc(ui["signout"])}</button>')
+    else:
+        start = f'<a class="dz-start" {_gate(lang, page)}>{ic("userplus")}<span>{esc(h["start"])}</span></a>'
     return f'''<body>
 {SPRITE}
 <a class="skip" href="#main">{esc(c["ui"]["skip"])}</a>
@@ -51,7 +67,7 @@ def dz_header(c, lang, page):
 <div class="dz-side dz-l"><button class="menu-btn dz-menu" type="button" aria-expanded="false" aria-controls="panel" aria-label="{esc(c["ui"]["menuOpen"])}" data-open="{esc(c["ui"]["menuOpen"])}" data-close="{esc(c["ui"]["menuClose"])}">{ic("menu","b")}{ic("x","x")}</button>
 <details class="dz-lang"><summary aria-label="{esc(c["ui"]["langLabel"])}"><span>{lang.upper()}</span>{ic("globe")}</summary><div class="dz-pop" role="group" aria-label="{esc(c["ui"]["langLabel"])}">{pop}</div></details></div>
 <a class="logo" href="{logo_href}" aria-label="{esc(c["ui"]["home"])}">{brand_img(A)}</a>
-<div class="dz-side dz-r">{acct}<a class="dz-start" {_gate(lang, page)}>{ic("userplus")}<span>{esc(h["start"])}</span></a></div>
+<div class="dz-side dz-r">{acct}{start}</div>
 </div></header>
 <div class="panel dz-panel" id="panel" aria-hidden="true"><nav aria-label="{esc(c["ui"]["mainNav"])}">{"".join(f'<a href="{href}">{esc(lb)}{ic("arrow","arr")}</a>' for href, lb, sp in NI)}{apps_link(c, lang, page, arrow=True)}</nav>{plink}<a class="btn primary" href="{contact_href(lang, page)}">{esc(c["nav"]["cta"])}{ic("arrow","arr")}</a></div>
 <main id="main">'''
@@ -78,7 +94,7 @@ def _big(c, A, lang, page, k, e):
     p = c["home"]["cards"][k]
     logos = "".join(_img(A, l, "", "dz-lg") for l in e["logos"])
     return f'''<li class="rv"><article class="dz-c big {k}" id="p-{k}" aria-labelledby="h-{k}">{_badge(p["badge"])}
-<div class="dz-m"><div class="dz-art">{_img(A, e["img"], p["alt"])}</div>{_btn("lime", f'href="{_lnk(lang, page, e["link"])}"', p["cta"], "arrow", " data-stretch")}</div>
+<div class="dz-m"><div class="dz-art">{_img(A, e["img"], p["alt"])}</div>{_btn("lime", _app_attrs(lang, page, k, e["link"]), p["cta"], "arrow", " data-stretch")}</div>
 <div class="dz-x"><div class="dz-tt"><span class="dz-ic">{ic(e["icon"])}</span><h3 id="h-{k}">{esc(p["n"])}</h3></div><p class="dz-d">{esc(p["d"])}</p>
 <div class="dz-inc"><span class="dz-incb">{esc(p["incl"])}</span><span class="dz-ic sm">{ic(e["inIcon"])}</span><span class="dz-incx"><b>{esc(p["inN"])}</b><small>{esc(p["inD"])}</small></span><span class="dz-chev">{ic("chev")}</span></div>
 <div class="dz-alt"><span class="dz-at">{esc(p["alt2"])}</span><span class="dz-sep" aria-hidden="true"></span><span class="dz-logos">{logos}</span></div></div></article></li>'''

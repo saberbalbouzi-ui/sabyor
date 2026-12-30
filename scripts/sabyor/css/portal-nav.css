@@ -3,3 +3,19 @@
 @media (max-width:560px){.acct-link{padding-inline:.7rem;font-size:.79rem}}
 
 .acct-me[hidden]{display:none!important}
+
+/* الرئيسية: عنصر الحساب بعد الدخول (اسم + قائمة صغيرة) ويحلّ محل «دخول/إنشاء حساب» */
+[data-guest][hidden],[data-member][hidden]{display:none!important}
+.dz-me{position:relative}
+.dz-me summary{list-style:none;display:inline-flex;align-items:center;gap:.5rem;min-height:40px;padding:0 .8rem 0 .35rem;border-radius:999px;border:1px solid rgba(255,255,255,.3);cursor:pointer;font:700 .86rem/1 var(--ff-body);color:inherit;white-space:nowrap}
+.dz-me summary::-webkit-details-marker{display:none}
+.dz-me summary:hover,.dz-me[open] summary{border-color:var(--dz-lime)}
+.dz-me summary:focus-visible{outline:2px solid var(--dz-lime);outline-offset:2px}
+.dz-me .dz-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--dz-lime);color:var(--dz-ink);font:800 .72rem/1 var(--ff-body)}
+.dz-me .dz-nm{max-width:9.5rem;overflow:hidden;text-overflow:ellipsis}
+.dz-me summary svg{width:14px;height:14px;flex:none}
+.dz-me .dz-pop{position:absolute;inset-inline-end:0;top:calc(100% + 8px);min-width:210px;padding:6px;border-radius:14px;background:#0b1214;border:1px solid rgba(255,255,255,.18);box-shadow:0 14px 34px rgba(0,0,0,.45);z-index:60;display:grid;gap:2px}
+.dz-me .dz-pop a,.dz-me .dz-pop button{display:flex;align-items:center;gap:.6rem;width:100%;min-height:42px;padding:0 .8rem;border:0;border-radius:10px;background:none;color:#fff;font:600 .9rem/1 var(--ff-body);text-align:start;cursor:pointer;text-decoration:none}
+.dz-me .dz-pop a:hover,.dz-me .dz-pop button:hover{background:rgba(255,255,255,.09)}
+.dz-me .dz-pop svg{width:18px;height:18px;flex:none;color:var(--dz-lime)}
+@media(max-width:560px){.dz-me .dz-nm{display:none}.dz-me summary{padding:0 .5rem 0 .3rem}}

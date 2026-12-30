@@ -1,4 +1,4 @@
-/* Sabyor — «مواقعي» (account/sites/) وقشرة «مساحة عملي» (account/workspace/): السمة والقوائم والخروج مشتركة؛ قائمة المتاجر في «مواقعي» فقط.
+/* Sabyor — «مواقعي» (account/sites/) وقشرة صفحات التطبيقات: السمة والقوائم والخروج مشتركة؛ قائمة المتاجر في «مواقعي» فقط.
    «مواقعي»: كل متاجر الحساب في مكان واحد.
    - البيانات من portal_workspace (لا origin فيها). فتح لوحة متجر = portal_site_open(id): الخادم يتحقق من الملكية وجاهزية المتجر ثم يعيد الأصل، والمتصفح يتنقل إليه فقط بعد تحقق https.
    - DOM يُبنى بـtextContent فقط (لا innerHTML ببيانات المستخدم). إخفاء زر في الواجهة ليس حماية: كل قرار نهائي عند الخادم.
@@ -242,11 +242,11 @@
     doc.addEventListener("click", function (ev) {
       var t = ev.target.closest ? ev.target.closest("[data-act],[data-panel]") : null; if (!t) return;
       if (t.hasAttribute("data-panel")) { if (A.openPanel && A.openPanel()) ev.preventDefault(); return; }
-      if (t.getAttribute("data-act") === "signout") { t.disabled = true; A.signOut().then(function () { A.go("login"); }); }
+      if (t.getAttribute("data-act") === "signout") { t.disabled = true; A.signOut().then(function () { A.go("home"); }); }
     });
     /* حساب المدير/الموظف: رابط لوحة المنصة في القائمة فقط (دخوله إلى اللوحة يتحقق منه الخادم هناك) */
     A.rpc("staff_me").then(function (m) { if (m && m.role) { staff = true; var p = $("[data-panel]"); if (p) p.hidden = false; } }).catch(function () { /* غير موظف */ });
-    if (!list) return;                                                    /* «مساحة عملي»: لا قائمة متاجر */
+    if (!list) return;                                                    /* صفحات بلا قائمة متاجر */
     window.addEventListener("pageshow", function (ev) { if (ev.persisted) load(true); });
     load(false);
   }

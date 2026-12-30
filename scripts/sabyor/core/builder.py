@@ -64,7 +64,7 @@ def render_builder_page(page, lang, ver_site, ver_acct):
 <section id="bld-app" class="bld-app" data-bld aria-live="polite" aria-busy="true"><noscript><p class="ws-msg">{esc(NOSCRIPT[lang])}</p></noscript></section>
 </main>'''
     bar = (f'<a class="bi" href="{k["account"]}">{_w("user")}<span>{esc(k["w"]["bar"]["account"])}</span></a>'
-           f'<a class="bi hot" href="{acct_url(lang, "workspace", page)}">{_w("home")}<span>{esc(k["w"]["menu"]["workspace"])}</span></a>')
+           f'<a class="bi hot" href="{k["home_rel"]}">{_w("home")}<span>{esc(k["w"]["menu"]["home"])}</span></a>')
     return document(page, lang, ver_acct, main, "builder", True, b["sub"], "bld-page", bar, csp=_csp(),
                     scripts=("portal-auth.js", "portal-sites.js", "portal-builder.js"), css_extra=("builder.css",),
                     i18n_extra={"builder": b}, metas_extra={"sabyor-core": CORE_URL})

@@ -188,7 +188,7 @@ def _templates(lang, page):
         ac = a["account"]; rq = ac["request"]; sp = ac["support"]
         opts = lambda d: "".join(f'<option value="{k}">{esc(v)}</option>' for k, v in d.items())
         t.append(f'<template id="t-account"><div class="ac-top"><p class="ac-who"><span>{esc(ac["hello"])}</span> <bdi dir="ltr" data-who></bdi></p>'
-                 f'<span class="row"><a class="btn out sm" href="{U("sites")}"><span>{esc(a["sites"]["label"])}</span></a><a class="btn out sm" href="{U("workspace")}"><span>{esc(a["workspace"]["label"])}</span></a><button class="btn out sm" type="button" data-act="signout"><span>{esc(ui["signout"])}</span></button></span></div>'
+                 f'<span class="row"><a class="btn out sm" href="{U("sites")}"><span>{esc(a["sites"]["label"])}</span></a><a class="btn out sm" href="{U("webspace")}"><span>{esc(a["title"]["webspace"])}</span></a><button class="btn out sm" type="button" data-act="signout"><span>{esc(ui["signout"])}</span></button></span></div>'
                  f'<h1 class="ac-h">{esc(a["title"]["account"])}</h1>'
                  f'<section class="staff" data-staff hidden><h2>{esc(ac["staff"]["title"])}</h2><p class="note">{esc(ac["staff"]["text"])}</p>'
                  f'<p class="row"><a class="btn primary" data-panel href="{esc(PANEL_URL)}"><span>{esc(ac["staff"]["open"])}</span>{ARROW}</a></p></section>'
@@ -245,9 +245,6 @@ def render_account_page(page, lang, ver_site, ver_acct):
     if page["id"] == "editor":                          # محرّر الصفحات (core/editor.py)
         from .editor import render_editor_page
         return render_editor_page(page, lang, ver_site, ver_acct)
-    if page["id"] == "workspace":                       # «مساحة عملي»: بوابة خدمات Sabyor (core/hub.py)
-        from .hub import render_workspace_page
-        return render_workspace_page(page, lang, ver_site, ver_acct)
     a = account_content(lang); c = content(lang); P = page["id"]
     A, L = rel(lang, page)
     import posixpath
@@ -297,12 +294,12 @@ def inject_public(html_, lang, page, ver_acct):
     a = account_content(lang)["ui"]
     A, _ = rel(lang, page)
     if page and page.get("hdr") == "dz":                       # ترويسة الواجهة الجديدة تحمل «دخول/حسابي/إنشاء» بنفسها؛ نضيف الأصول فقط
-        html_ = html_.replace("</head>", f'<link rel="stylesheet" href="{A}css/portal-nav.css?v={ver_acct}">\n</head>', 1)
+        html_ = html_.replace("</head>", f'<meta name="sabyor-api" content="{esc(API_URL)}"><meta name="sabyor-key" content="{esc(API_KEY)}">\n<link rel="stylesheet" href="{A}css/portal-nav.css?v={ver_acct}">\n</head>', 1)
         return html_.replace("</body>", f'<script src="{A}js/portal-nav.js?v={ver_acct}" defer></script>\n</body>', 1)
     url = acct_url(lang, "login", page); acc = acct_url(lang, "sites", page)
     link = f'<a class="btn ghost sm acct-link" data-acct data-login="{url}" data-account="{acc}" data-l-in="{esc(a["signin"])}" data-l-my="{esc(a["mysites"])}" href="{url}">{esc(a["signin"])}</a>'
-    ws = acct_url(lang, "workspace", page)
-    # «حسابي» ⇒ مساحة خدماتك (بوابة Sabyor): مخفي بلا جلسة، ويظهر مع جلسة صالحة بجانب «مواقعي» (يقرر portal-nav.js)
+    ws = acct_url(lang, "account", page)
+    # «حسابي» ⇒ إعدادات الحساب: مخفي بلا جلسة، ويظهر مع جلسة صالحة بجانب «مواقعي» (يقرر portal-nav.js)
     me = f'<a class="btn ghost sm acct-link acct-me" data-acct-me hidden href="{ws}">{esc(a["myaccount"])}</a>'
     link = link + me
     n = html_.count('<div class="actions"><div class="lang"')

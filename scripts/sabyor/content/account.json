@@ -6,7 +6,6 @@
       "reset": "Reset your password",
       "verify": "Confirming your email",
       "account": "My account",
-      "workspace": "My workspace",
       "sites": "My sites",
       "builder": "SABYOR Builder",
       "webspace": "SABYOR Web",
@@ -396,7 +395,7 @@
         "light": "Light",
         "dark": "Dark",
         "panel": "Platform dashboard",
-        "workspace": "My workspace"
+        "home": "Sabyor home"
       },
       "bell": {
         "label": "Notifications",
@@ -412,44 +411,6 @@
         "notFound": "This store is no longer available on your account.",
         "notReady": "This store is not ready yet.",
         "suspended": "This store is suspended. Contact support."
-      }
-    },
-    "workspace": {
-      "label": "My workspace",
-      "title": "Your services space",
-      "sub": "Welcome to Sabyor. Choose the service you want to work on, and follow all your projects and requests from one place.",
-      "platform": {
-        "badge": "Main product",
-        "name": "E-commerce platform",
-        "text": "Create your store, manage your products, orders and shipping from a single dashboard.",
-        "cta": "Go to My sites"
-      },
-      "svc": {
-        "title": "Our services",
-        "lead": "Integrated digital solutions to support your business growth online."
-      },
-      "explore": "Explore services",
-      "projects": {
-        "title": "My projects & requests",
-        "sub": "Track your service requests and your own projects."
-      },
-      "bar": {
-        "account": "My account",
-        "home": "Public page"
-      },
-      "products": {
-        "title": "Your products",
-        "lead": "Choose what you want to build. Both live under the same account.",
-        "web": {
-          "name": "Sabyor Web",
-          "text": "Create, edit and publish your website, connect your own domain, and import an existing one.",
-          "cta": "Open Sabyor Web"
-        },
-        "shop": {
-          "name": "Sabyor Commerce",
-          "text": "Create your online store and manage products, orders and shipping from a single dashboard.",
-          "cta": "Open Sabyor Commerce"
-        }
       }
     },
     "editor_ui": {
@@ -469,7 +430,6 @@
       "reset": "Réinitialiser le mot de passe",
       "verify": "Confirmation de l'e-mail",
       "account": "Mon compte",
-      "workspace": "Mon espace de travail",
       "sites": "Mes sites",
       "builder": "SABYOR Builder",
       "webspace": "SABYOR Web",
@@ -859,7 +819,7 @@
         "light": "Clair",
         "dark": "Sombre",
         "panel": "Tableau de bord de la plateforme",
-        "workspace": "Mon espace de travail"
+        "home": "Accueil Sabyor"
       },
       "bell": {
         "label": "Notifications",
@@ -875,44 +835,6 @@
         "notFound": "Cette boutique n'est plus disponible sur votre compte.",
         "notReady": "Cette boutique n'est pas encore prête.",
         "suspended": "Cette boutique est suspendue. Contactez le support."
-      }
-    },
-    "workspace": {
-      "label": "Mon espace de travail",
-      "title": "Votre espace de services",
-      "sub": "Bienvenue sur Sabyor. Choisissez le service sur lequel vous souhaitez travailler et suivez tous vos projets et demandes depuis un seul endroit.",
-      "platform": {
-        "badge": "Produit principal",
-        "name": "Plateforme e-commerce",
-        "text": "Créez votre boutique, gérez vos produits, vos commandes et vos expéditions depuis un seul tableau de bord.",
-        "cta": "Accéder à Mes sites"
-      },
-      "svc": {
-        "title": "Nos services",
-        "lead": "Des solutions numériques intégrées pour soutenir la croissance de votre activité en ligne."
-      },
-      "explore": "Découvrir les services",
-      "projects": {
-        "title": "Mes projets et demandes",
-        "sub": "Suivez vos demandes de services et vos projets."
-      },
-      "bar": {
-        "account": "Mon compte",
-        "home": "Page publique"
-      },
-      "products": {
-        "title": "Vos produits",
-        "lead": "Choisissez ce que vous voulez construire. Tout se trouve sous le même compte.",
-        "web": {
-          "name": "Sabyor Web",
-          "text": "Créez, modifiez et publiez votre site, connectez votre propre domaine et importez un site existant.",
-          "cta": "Ouvrir Sabyor Web"
-        },
-        "shop": {
-          "name": "Sabyor Commerce",
-          "text": "Créez votre boutique en ligne et gérez produits, commandes et livraisons depuis un seul tableau de bord.",
-          "cta": "Ouvrir Sabyor Commerce"
-        }
       }
     },
     "editor_ui": {
@@ -932,7 +854,6 @@
       "reset": "استعادة كلمة المرور",
       "verify": "تأكيد بريدك الإلكتروني",
       "account": "حسابي",
-      "workspace": "مساحة عملي",
       "sites": "مواقعي",
       "builder": "SABYOR Builder",
       "webspace": "SABYOR Web",
@@ -1322,7 +1243,7 @@
         "light": "فاتح",
         "dark": "داكن",
         "panel": "لوحة المنصة",
-        "workspace": "مساحة عملي"
+        "home": "رئيسية Sabyor"
       },
       "bell": {
         "label": "الإشعارات",
@@ -1338,44 +1259,6 @@
         "notFound": "لم يعد هذا المتجر متاحاً في حسابك.",
         "notReady": "هذا المتجر ليس جاهزاً بعد.",
         "suspended": "هذا المتجر متوقف. تواصل مع الدعم."
-      }
-    },
-    "workspace": {
-      "label": "مساحة عملي",
-      "title": "مساحة خدماتك",
-      "sub": "مرحباً بك في Sabyor. اختر الخدمة التي تريد العمل عليها، وتابع جميع مشاريعك وطلباتك من مكان واحد.",
-      "platform": {
-        "badge": "المنتج الرئيسي",
-        "name": "منصة التجارة الإلكترونية",
-        "text": "أنشئ متجرك، أدر منتجاتك وطلباتك وشحنك من لوحة تحكم واحدة.",
-        "cta": "الدخول إلى مواقعي"
-      },
-      "svc": {
-        "title": "خدماتنا",
-        "lead": "حلول رقمية متكاملة لدعم نمو أعمالك على الإنترنت."
-      },
-      "explore": "استعراض الخدمات",
-      "projects": {
-        "title": "مشاريعي وطلباتي",
-        "sub": "متابعة طلبات الخدمات والمشاريع الخاصة بك."
-      },
-      "bar": {
-        "account": "حسابي",
-        "home": "الصفحة العامة"
-      },
-      "products": {
-        "title": "منتجاتك",
-        "lead": "اختر ما تريد بناءه. كلاهما تحت الحساب نفسه.",
-        "web": {
-          "name": "Sabyor Web",
-          "text": "أنشئ موقعك وعدّله وانشره، واربط نطاقك الخاص، واستورد موقعاً موجوداً.",
-          "cta": "فتح Sabyor Web"
-        },
-        "shop": {
-          "name": "Sabyor Commerce",
-          "text": "أنشئ متجرك الإلكتروني وأدر المنتجات والطلبات والشحن من لوحة واحدة.",
-          "cta": "فتح Sabyor Commerce"
-        }
       }
     },
     "editor_ui": {

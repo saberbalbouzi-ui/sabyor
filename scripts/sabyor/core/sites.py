@@ -73,7 +73,7 @@ def _chrome(page, lang, current, i18n_extra=None, metas_extra=None):
     i18n = json.dumps({**a, **(i18n_extra or {})}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     langs = "".join(f'<a class="chip" href="{L[l]}" hreflang="{l}" lang="{l}" title="{esc(content(l)["name"])}"' + (' aria-current="true"' if l == lang else "") + f'>{l.upper()}</a>' for l in ORDER)
     themes = "".join(f'<button class="chip" type="button" data-theme-set="{k}" aria-pressed="false">{esc(w["menu"][k])}</button>' for k in ("auto", "light", "dark"))
-    other = ("workspace", w["menu"]["workspace"]) if current == "sites" else ("sites", ui["mysites"])
+    other = None if current == "sites" else ("sites", ui["mysites"])   # «الرئيسية» تُضاف دائماً أولاً في القائمة (لا مساحة وسيطة)
     bar = (f'<a class="bi" href="{account}">{_w("user")}<span>{esc(w["bar"]["account"])}</span></a>'
            f'<a class="bi" href="{account}#support">{_w("help")}<span>{esc(w["bar"]["help"])}</span></a>'
            f'<button class="bi out" type="button" data-act="signout">{_w("logout")}<span>{esc(ui["signout"])}</span></button>')
@@ -82,7 +82,8 @@ def _chrome(page, lang, current, i18n_extra=None, metas_extra=None):
 def document(page, lang, ver_acct, main, current, bell=True, desc="", body_cls="", bar_html=None, csp=None, scripts=("portal-auth.js", "portal-sites.js"), css_extra=(), i18n_extra=None, metas_extra=None):
     """الوثيقة الكاملة (head + شريط علوي + main + شريط سفلي + نصوص) — مشتركة بين «مواقعي» و«مساحة عملي»."""
     k = _chrome(page, lang, current, i18n_extra, metas_extra); a, c, w, ui, A = k["a"], k["c"], k["w"], k["ui"], k["A"]
-    ou, ol = k["other"]; account = k["account"]
+    account = k["account"]; home_rel = k["home_rel"]
+    other_link = (f'<a class="mi" href="{acct_url(lang, k["other"][0], page)}">{_ic("layers", "wi")}<span>{esc(k["other"][1])}</span></a>' if k["other"] else "")
     font = "cairo-arabic-wght-normal.woff2" if lang == "ar" else "cairo-latin-wght-normal.woff2"
     builder_link = (f'<a class="mi" href="{acct_url(lang, "builder", page)}">{_w("browser")}<span>{esc(a["title"]["builder"])}</span></a>' if CORE_URL and k["P"] != "builder" else "")
     web_link = (f'<a class="mi" href="{acct_url(lang, "webspace", page)}">{_w("grid")}<span>{esc(a["title"]["webspace"])}</span></a>' if CORE_URL and k["P"] not in ("webspace", "website") else "")
@@ -113,7 +114,7 @@ def document(page, lang, ver_acct, main, current, bell=True, desc="", body_cls="
 <div class="ws-acct"><button class="ws-me" type="button" id="ws-me" aria-haspopup="true" aria-expanded="false" aria-controls="ws-menu" aria-label="{esc(w["menu"]["label"])}"><span class="av" data-av aria-hidden="true"></span>{_w("chev", "wi ch")}</button>
 <div class="ws-pop ws-menu" id="ws-menu" hidden>
 <p class="who"><bdi dir="ltr" data-who></bdi></p>
-<a class="mi" href="{acct_url(lang, ou, page)}">{_ic("layers", "wi")}<span>{esc(ol)}</span></a>{web_link}{builder_link}
+<a class="mi" href="{home_rel}">{_w("home")}<span>{esc(w["menu"]["home"])}</span></a>{other_link}{web_link}{builder_link}
 <a class="mi" href="{account}">{_w("user")}<span>{esc(w["menu"]["account"])}</span></a>
 <a class="mi" data-panel href="{esc(PANEL_URL)}" hidden>{_w("gear")}<span>{esc(w["menu"]["panel"])}</span></a>
 <p class="gl">{_w("globe")}<span>{esc(w["menu"]["language"])}</span></p><div class="grp" role="group" aria-label="{esc(w["menu"]["language"])}">{k["langs"]}</div>
