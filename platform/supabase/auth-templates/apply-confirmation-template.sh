@@ -5,7 +5,7 @@
 #   التراجع:     bash …/apply-confirmation-template.sh --restore <ملف النسخة الاحتياطية>
 # يغيّر أربعة حقول فقط: mailer_templates_confirmation_content و mailer_subjects_confirmation و mailer_templates_magic_link_content و mailer_subjects_magic_link. لا يمسّ uri_allow_list ولا site_url ولا القوالب الأخرى (recovery…).
 set -euo pipefail
-REF="${SABYOR_PROJECT_REF:-qvdaiundlkfbmjlummni}"
+REF="${SABYOR_PROJECT_REF:-qsbhblhzhjbyufnzqhqo}"
 : "${SUPABASE_ACCESS_TOKEN:?ضع SUPABASE_ACCESS_TOKEN في البيئة (لا تكتبه في الملف ولا في المستودع)}"
 API="https://api.supabase.com/v1/projects/$REF/config/auth"
 DIR="$(cd "$(dirname "$0")" && pwd)"

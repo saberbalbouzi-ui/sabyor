@@ -23,8 +23,10 @@
 <p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#4b5563;">Enter this code on the page where you asked to sign in:</p>
 
 <p style="margin:0 0 6px;text-align:center;">
-<span style="display:inline-block;padding:14px 22px;border:1px solid #cfd5dc;border-radius:12px;background:#fafbfc;font-family:'Courier New',Courier,monospace;font-size:32px;letter-spacing:8px;font-weight:700;color:#14161a;">{{ .Token }}</span>
+<span style="display:inline-block;padding:14px 22px;border:1px solid #cfd5dc;border-radius:12px;background:#fafbfc;font-family:'Courier New',Courier,monospace;font-size:32px;letter-spacing:8px;font-weight:700;color:#14161a;user-select:all;-webkit-user-select:all;">{{ .Token }}</span>
 </p>
+<p style="margin:0 0 10px;text-align:center;font-size:13px;color:#6b7280;">Tap and hold the code to copy it, or / Appuyez longuement sur le code pour le copier, ou / اضغط مطوّلاً على الرمز لنسخه، أو</p>
+<p style="margin:0 0 14px;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:13px 26px;border-radius:12px;background:#14161a;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;">Confirm in one tap · Confirmer en un clic · أكّد بلمسة واحدة</a></p>
 <p style="margin:0 0 20px;text-align:center;font-size:13px;color:#6b7280;">It expires soon. If you did not ask for it, ignore this message.</p>
 
 <hr style="border:0;border-top:1px solid #e1e5ea;margin:0 0 18px;">

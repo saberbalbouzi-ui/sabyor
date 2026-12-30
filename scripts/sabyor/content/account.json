@@ -56,7 +56,7 @@
       "orWith": "Or continue with"
     },
     "register": {
-      "lead": "Your store is reviewed with our team before it opens.",
+      "lead": "Create your Sabyor account to build websites and online stores.",
       "submit": "Sign up",
       "have": "Already have an account?",
       "signinLink": "Sign in",
@@ -298,14 +298,15 @@
       "titleLogin": "Enter your sign-in code",
       "resentLogin": "If this address has an account, a new code has been sent.",
       "noMail": "No email after a minute? This address may already have an account: sign in or reset your password.",
-      "noMailLink": "Go to sign in"
+      "noMailLink": "Go to sign in",
+      "paste": "Paste code"
     },
     "hero": {
-      "a": "Your ready-made platform",
-      "b": "to launch",
-      "c": "your online store",
-      "sub": "Create your store in minutes, choose your template, and manage your sales and orders with ease.",
-      "f1": "Orders and sales management",
+      "a": "One platform",
+      "b": "to build",
+      "c": "your website or online store",
+      "sub": "Create your site or your store, choose a template, and manage everything from one account.",
+      "f1": "Websites and online stores in one place",
       "f2": "Professional responsive templates",
       "f3": "Fast launch, no coding",
       "alt": "A laptop showing an online store with a product page and sales chart",
@@ -435,6 +436,20 @@
       "bar": {
         "account": "My account",
         "home": "Public page"
+      },
+      "products": {
+        "title": "Your products",
+        "lead": "Choose what you want to build. Both live under the same account.",
+        "web": {
+          "name": "Sabyor Web",
+          "text": "Create, edit and publish your website, connect your own domain, and import an existing one.",
+          "cta": "Open Sabyor Web"
+        },
+        "shop": {
+          "name": "Sabyor Commerce",
+          "text": "Create your online store and manage products, orders and shipping from a single dashboard.",
+          "cta": "Open Sabyor Commerce"
+        }
       }
     },
     "editor_ui": {
@@ -504,7 +519,7 @@
       "orWith": "Ou continuer avec"
     },
     "register": {
-      "lead": "Votre boutique est vérifiée avant son ouverture.",
+      "lead": "Créez votre compte Sabyor pour construire des sites web et des boutiques en ligne.",
       "submit": "S'inscrire",
       "have": "Vous avez déjà un compte ?",
       "signinLink": "Connectez-vous",
@@ -746,14 +761,15 @@
       "titleLogin": "Saisissez votre code de connexion",
       "resentLogin": "Si cette adresse a un compte, un nouveau code vient d'être envoyé.",
       "noMail": "Aucun e-mail après une minute ? Cette adresse a peut-être déjà un compte : connectez-vous ou réinitialisez votre mot de passe.",
-      "noMailLink": "Aller à la connexion"
+      "noMailLink": "Aller à la connexion",
+      "paste": "Coller le code"
     },
     "hero": {
-      "a": "Votre plateforme prête",
-      "b": "pour lancer",
-      "c": "votre boutique en ligne",
-      "sub": "Créez votre boutique en quelques minutes, choisissez votre modèle et gérez vos ventes et vos commandes en toute simplicité.",
-      "f1": "Gestion des commandes et des ventes",
+      "a": "Une seule plateforme",
+      "b": "pour créer",
+      "c": "votre site ou votre boutique",
+      "sub": "Créez votre site ou votre boutique, choisissez un modèle et gérez tout depuis un seul compte.",
+      "f1": "Sites web et boutiques en ligne au même endroit",
       "f2": "Modèles professionnels adaptatifs",
       "f3": "Lancement rapide, sans code",
       "alt": "Un ordinateur portable affichant une boutique en ligne avec une fiche produit et un graphique de ventes",
@@ -883,6 +899,20 @@
       "bar": {
         "account": "Mon compte",
         "home": "Page publique"
+      },
+      "products": {
+        "title": "Vos produits",
+        "lead": "Choisissez ce que vous voulez construire. Tout se trouve sous le même compte.",
+        "web": {
+          "name": "Sabyor Web",
+          "text": "Créez, modifiez et publiez votre site, connectez votre propre domaine et importez un site existant.",
+          "cta": "Ouvrir Sabyor Web"
+        },
+        "shop": {
+          "name": "Sabyor Commerce",
+          "text": "Créez votre boutique en ligne et gérez produits, commandes et livraisons depuis un seul tableau de bord.",
+          "cta": "Ouvrir Sabyor Commerce"
+        }
       }
     },
     "editor_ui": {
@@ -952,7 +982,7 @@
       "orWith": "أو تابع عبر"
     },
     "register": {
-      "lead": "يُراجَع متجرك مع فريقنا قبل افتتاحه.",
+      "lead": "أنشئ حساب Sabyor لبناء المواقع والمتاجر الإلكترونية.",
       "submit": "إنشاء الحساب",
       "have": "هل لديك حساب؟",
       "signinLink": "سجّل دخولك",
@@ -1194,14 +1224,15 @@
       "titleLogin": "أدخل رمز الدخول",
       "resentLogin": "إن كان لهذا البريد حساب فقد أُرسل إليه رمز جديد.",
       "noMail": "لم يصل بريد خلال دقيقة؟ قد يكون لهذا البريد حساب مسجَّل مسبقاً: سجّل دخولك أو أعد تعيين كلمة المرور.",
-      "noMailLink": "الذهاب إلى تسجيل الدخول"
+      "noMailLink": "الذهاب إلى تسجيل الدخول",
+      "paste": "لصق الرمز"
     },
     "hero": {
-      "a": "منصتك الجاهزة",
-      "b": "لإطلاق",
-      "c": "متجرك الإلكتروني",
-      "sub": "أنشئ متجرك في دقائق، اختر قالبك، وأدر مبيعاتك وطلباتك بسهولة.",
-      "f1": "إدارة الطلبات والمبيعات",
+      "a": "منصة واحدة",
+      "b": "لبناء",
+      "c": "موقعك أو متجرك الإلكتروني",
+      "sub": "أنشئ موقعك أو متجرك، اختر قالباً، وأدر كل شيء من حساب واحد.",
+      "f1": "مواقع ومتاجر إلكترونية في مكان واحد",
       "f2": "قوالب احترافية متجاوبة",
       "f3": "إطلاق سريع وبدون برمجة",
       "alt": "حاسوب محمول يعرض متجراً إلكترونياً مع صفحة منتج ومخطط مبيعات",
@@ -1331,6 +1362,20 @@
       "bar": {
         "account": "حسابي",
         "home": "الصفحة العامة"
+      },
+      "products": {
+        "title": "منتجاتك",
+        "lead": "اختر ما تريد بناءه. كلاهما تحت الحساب نفسه.",
+        "web": {
+          "name": "Sabyor Web",
+          "text": "أنشئ موقعك وعدّله وانشره، واربط نطاقك الخاص، واستورد موقعاً موجوداً.",
+          "cta": "فتح Sabyor Web"
+        },
+        "shop": {
+          "name": "Sabyor Commerce",
+          "text": "أنشئ متجرك الإلكتروني وأدر المنتجات والطلبات والشحن من لوحة واحدة.",
+          "cta": "فتح Sabyor Commerce"
+        }
       }
     },
     "editor_ui": {

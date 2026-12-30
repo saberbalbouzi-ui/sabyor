@@ -56,7 +56,8 @@ def _w(name, cls="wi"):
 
 def _brand(href, label, A, tag="COMMERCE"):
     """شعار Sabyor: الكلمة الشعارية (صورة) + «COMMERCE» (لاتيني دائماً، LTR)."""
-    return f'<a class="ws-brand" href="{href}" aria-label="{esc(label)}" dir="ltr">{brand_img(A, "brand-img")}<span class="wm"><i>{tag}</i></span></a>'
+    wm = f'<span class="wm"><i>{tag}</i></span>' if tag else ""
+    return f'<a class="ws-brand" href="{href}" aria-label="{esc(label)}" dir="ltr">{brand_img(A, "brand-img")}{wm}</a>'
 
 def _chrome(page, lang, current, i18n_extra=None, metas_extra=None):
     """مكوّنات القشرة المشتركة: (A, L, home_rel, account, menu قائمة الحساب، bar الشريط السفلي، metas، i18n، lang-chips، theme-chips)."""
@@ -106,7 +107,7 @@ def document(page, lang, ver_acct, main, current, bell=True, desc="", body_cls="
 </head>
 <body class="ws-body{(" " + body_cls) if body_cls else ""}">
 {SPRITE}{W_SPRITE}
-<header class="ws-top">{_brand(k["home_rel"], c["ui"]["home"], A, "WEB" if k["P"] in ("webspace", "website", "builder") else "COMMERCE")}
+<header class="ws-top">{_brand(k["home_rel"], c["ui"]["home"], A, "WEB" if k["P"] in ("webspace", "website", "builder") else ("" if k["P"] in ("workspace", "account") else "COMMERCE"))}
 <div class="ws-tools">
 {bell_html}
 <div class="ws-acct"><button class="ws-me" type="button" id="ws-me" aria-haspopup="true" aria-expanded="false" aria-controls="ws-menu" aria-label="{esc(w["menu"]["label"])}"><span class="av" data-av aria-hidden="true"></span>{_w("chev", "wi ch")}</button>

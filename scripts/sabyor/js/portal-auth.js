@@ -255,6 +255,11 @@
     var nm = $("[data-signup-only]", form); if (nm) { if (otpMode === "email") nm.hidden = true; else { var ll = $("[data-login-link]", nm), lu = meta("sabyor-url-login"); if (ll && lu) ll.setAttribute("href", lu); else nm.hidden = true; } }
     focusFirst(form);
     tick($('[data-act="otp-resend"]', form), justSent ? 60 : 0);
+    var ci = form.elements.code;
+    function setCode(t, typed) { var d = String(t || "").replace(/\D/g, "").slice(0, 10); if (!d) return false; ci.value = d; if (typed ? d.length === 8 : d.length >= 6) { if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", { cancelable: true })); } return true; }
+    ci.addEventListener("input", function () { var d = ci.value.replace(/\D/g, "").slice(0, 10); if (d !== ci.value) ci.value = d; if (d.length === 8) setCode(d, true); });
+    var pb = $('[data-act="otp-paste"]', form);
+    if (pb) { if (!(navigator.clipboard && navigator.clipboard.readText)) pb.hidden = true; else pb.addEventListener("click", function () { navigator.clipboard.readText().then(function (t) { if (!setCode(t)) showMsg(form, errText("otp_empty"), "bad"); }).catch(function () { showMsg(form, errText("otp_empty"), "bad"); }); }); }
     form.addEventListener("submit", function (ev) {
       ev.preventDefault(); showMsg(form, "");
       var code = val(form, "code").replace(/\D/g, "");
@@ -264,8 +269,7 @@
         busy(form, false);
         if (r.ok && r.j && r.j.access_token) {
           clearInterval(otpTimer); form.elements.code.value = "";
-          if (otpMode === "signup") { toLoginConfirmed(); return; }   // تأكيد تسجيل جديد ⇒ العودة إلى صفحة الدخول (لا جلسة محفوظة)
-          save(fromToken(r.j, email), true); afterLogin(); return;
+          save(fromToken(r.j, email), true); afterLogin(); return;   // تأكيد التسجيل ⇒ الجلسة تُحفظ والانتقال مباشرة إلى مساحة العمل (بلا صفحة دخول ثانية)
         }
         var c = codeOf(r);
         showMsg(form, errText(c === "rate_limit" || c === "network" ? c : "otp_invalid"), "bad");
@@ -373,15 +377,16 @@
   }
   function wilayaOf(code) { if (!GEO) return null; for (var i = 0; i < GEO.length; i++) if (String(GEO[i].code) === String(code)) return GEO[i]; return null; }
   function validateReg(form) {
-    var bad = [], v = { name: clean(val(form, "name")), rawPhone: val(form, "phone").trim(), shop: clean(val(form, "shop")), email: val(form, "email").trim(), pw: val(form, "password"), wilaya: val(form, "wilaya"), commune: val(form, "commune") };
-    v.phone = normPhone(v.rawPhone); v.w = wilayaOf(v.wilaya); v.c = v.w && /^\d+$/.test(v.commune) ? v.w.c[Number(v.commune)] : null;
+    var bad = [], com = !!form.elements.wilaya;   // حقول التجارة (هاتف/ولاية/بلدية/متجر) غير موجودة في التسجيل العام: تُطلب لاحقاً عند طلب متجر
+    var v = { name: clean(val(form, "name")), rawPhone: val(form, "phone").trim(), shop: clean(val(form, "shop")), email: val(form, "email").trim(), pw: val(form, "password"), wilaya: val(form, "wilaya"), commune: val(form, "commune") };
+    v.phone = normPhone(v.rawPhone); v.w = wilayaOf(v.wilaya); v.c = v.w && /^\d+$/.test(v.commune) ? v.w.c[Number(v.commune)] : null; v.com = com;
     function chk(n, key) { fErr(form, n, key); if (key) bad.push(n); }
     chk("name", !v.name ? "req" : (v.name.length < 2 || v.name.length > 120 ? "bad" : ""));
-    chk("phone", !v.rawPhone ? "req" : (v.phone ? "" : "bad"));
-    chk("shop", !v.shop ? "" : (v.shop.length < 2 || v.shop.length > 120 ? "bad" : ""));   // اختياري: يُتحقَّق منه فقط إن كُتب (يُعيَّن لاحقاً من إعدادات الموقع)
+    if (com) chk("phone", !v.rawPhone ? "req" : (v.phone ? "" : "bad"));
+    if (com) chk("shop", !v.shop ? "" : (v.shop.length < 2 || v.shop.length > 120 ? "bad" : ""));   // اختياري: يُتحقَّق منه فقط إن كُتب (يُعيَّن لاحقاً من إعدادات الموقع)
     chk("email", !v.email ? "req" : (validEmail(v.email) ? "" : "bad"));
-    chk("wilaya", v.w ? "" : "req");
-    if (v.w) chk("commune", v.c ? "" : "req"); else fErr(form, "commune", "");   // البلدية معطَّلة قبل اختيار الولاية: الخطأ على الولاية وحدها
+    if (com) { chk("wilaya", v.w ? "" : "req");
+      if (v.w) chk("commune", v.c ? "" : "req"); else fErr(form, "commune", ""); }   // البلدية معطَّلة قبل اختيار الولاية: الخطأ على الولاية وحدها
     chk("password", !v.pw ? "req" : (pwOk(v.pw) ? "" : "bad"));
     return { ok: !bad.length, first: bad[0], v: v };
   }
@@ -389,23 +394,22 @@
     if (!SIGNUP) { mount("t-register-closed"); return; }   // محجوب: رسالة فقط، لا نموذج ولا طلب شبكة
     var root = mount("t-register"); if (!root) return; var form = $("form", root);
     initSocial(root);
-    ["name", "phone", "shop", "email"].forEach(function (n) { if (regDraft[n]) byName(form, n).value = regDraft[n]; });
+    ["name", "phone", "shop", "email"].forEach(function (n) { if (regDraft[n] && form.elements[n]) form.elements[n].value = regDraft[n]; });
     if (prefill) byName(form, "email").value = prefill;
-    regGeo(form);
+    if (form.elements.wilaya) regGeo(form);
     focusFirst(form);
     var resetField = function (ev) { var t = ev.target; if (t && t.name && t.getAttribute && t.getAttribute("aria-invalid")) fErr(form, t.name, ""); };
     form.addEventListener("input", resetField); form.addEventListener("change", resetField);
-    byName(form, "wilaya").addEventListener("change", function () { fillCommunes(form, wilayaOf(this.value)); fErr(form, "commune", ""); });
+    if (form.elements.wilaya) byName(form, "wilaya").addEventListener("change", function () { fillCommunes(form, wilayaOf(this.value)); fErr(form, "commune", ""); });
     form.addEventListener("submit", function (ev) {
       ev.preventDefault(); showMsg(form, "");
       var res = validateReg(form), v = res.v;
       if (!res.ok) { var f0 = byName(form, res.first); if (f0) f0.focus(); return; }
-      regDraft = { name: v.name, phone: v.rawPhone, shop: v.shop, email: v.email, wilaya: String(v.w.code), commune: v.commune };   // بلا كلمة المرور
+      regDraft = { name: v.name, phone: v.rawPhone, shop: v.shop, email: v.email, wilaya: v.w ? String(v.w.code) : "", commune: v.commune };   // بلا كلمة المرور
       busy(form, true);
       /* redirect_to للرابط الاحتياطي في البريد؛ المسار الأساسي رمز OTP. الحقول الجديدة في data فقط (لا phone على مستوى الحساب كي لا يُنشأ تسجيل هاتفي) */
-      var udata = { full_name: v.name, contact_phone: v.phone };
-      if (v.shop) udata.store_name = v.shop;   // اسم المتجر اختياري: لا يُرسَل فارغاً
-      udata.wilaya_code = v.w.code; udata.wilaya = v.w.fr; udata.commune = v.c.fr;
+      var udata = { full_name: v.name };
+      if (v.com) { udata.contact_phone = v.phone; if (v.shop) udata.store_name = v.shop; udata.wilaya_code = v.w.code; udata.wilaya = v.w.fr; udata.commune = v.c.fr; }   // التسجيل العام: الاسم فقط
       var body = { email: v.email, password: v.pw, data: udata };
       req("/auth/v1/signup?redirect_to=" + encodeURIComponent(redirectTo("verify")), { method: "POST", body: body }).then(function (r) {
         busy(form, false);

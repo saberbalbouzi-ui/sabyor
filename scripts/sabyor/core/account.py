@@ -34,8 +34,8 @@ _ICO = {
 SPRITE = '<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0"><defs>' + "".join(f'<symbol id="a-{k}" viewBox="{vb}">{body}</symbol>' for k, (vb, body) in _ICO.items()) + '</defs></svg>'
 def _ic(name, cls="ic"): return f'<svg class="{cls}" aria-hidden="true" focusable="false"><use href="#a-{name}"/></svg>'
 def _brand(cls, href, label, A):
-    """شعار Sabyor: الكلمة الشعارية (صورة) + «COMMERCE» (لاتيني دائماً، LTR)."""
-    return f'<a class="{cls}" href="{href}" aria-label="{esc(label)}" dir="ltr">{brand_img(A, "brand-img")}<span class="wm"><i>COMMERCE</i></span></a>'
+    """شعار Sabyor: الكلمة الشعارية (صورة) (بلا وسم منتج: حساب Sabyor عام)."""
+    return f'<a class="{cls}" href="{href}" aria-label="{esc(label)}" dir="ltr">{brand_img(A, "brand-img")}</a>'
 
 # قائمة الولايات/البلديات (≈53KB، 18KB مضغوطة): تُحمَّل كسولاً في صفحة التسجيل وحدها، ولا تُشحن إلا في بناء يفتح التسجيل (الافتراضي المغلق لا يحوي شيئاً منها)
 GEO_ASSET = ("assets/data/geo-dz.json", ("data", "geo-dz.json"))
@@ -101,7 +101,8 @@ def _social_after(ui, only=None):
 def _otp_tpl(a):
     o = a["otp"]
     return (f'<template id="t-otp"><form class="af" novalidate><h1 data-t-login="{esc(o["titleLogin"])}">{esc(o["title"])}</h1><p class="lead">{esc(o["lead"])} <bdi dir="ltr" data-email></bdi></p>{_msg()}'
-            + _fld(o["code"], "code", "text", "one-time-code", 'required inputmode="numeric" maxlength="10" pattern="[0-9]*" autocapitalize="none" spellcheck="false" class="otp"')
+            + _fld(o["code"], "code", "text", "one-time-code", 'required inputmode="numeric" pattern="[0-9]*" autocapitalize="none" spellcheck="false" class="otp"')
+ + f'<p class="alt"><button class="btn out sm" type="button" data-act="otp-paste" hidden><span>{esc(o["paste"])}</span></button></p>'
             + f'<p class="hint">{esc(o["hint"])}</p><p class="hint nomail" data-signup-only>{esc(o["noMail"])} <a class="tl" href="#" data-login-link>{esc(o["noMailLink"])}</a></p><button class="btn primary" type="submit"><span>{esc(o["submit"])}</span>{ARROW}</button>'
             f'<p class="alt"><button class="link" type="button" data-act="otp-resend" data-lbl="{esc(o["resend"])}" data-wait="{esc(o["resendIn"])}">{esc(o["resend"])}</button></p>'
             f'<p class="alt"><button class="link" type="button" data-act="otp-change">{esc(o["change"])}</button></p></form></template>')
@@ -131,14 +132,9 @@ def _register_tpl(a, U):
     r = a["register"]; f = r["f"]; ui = a["ui"]
     return (f'<template id="t-register"><form class="af reg" novalidate><h1>{esc(a["title"]["register"])}</h1><p class="lead">{esc(r["lead"])}</p><div class="rgrid">'
             + _rf("name", f["name"]["label"], f["name"]["ph"], "text", "name", 'required maxlength="120"')
-            + _rf("phone", f["phone"]["label"], f["phone"]["ph"], "tel", "tel", 'required inputmode="tel" maxlength="24"')
-            + _rf("shop", f["shop"]["label"], f["shop"]["ph"], "text", "organization", 'maxlength="120"', f["shop"]["hint"], None, f["shop"]["opt"])
             + _rf("email", ui["email"], f["email"]["ph"], "email", "email", 'required inputmode="email" maxlength="254" autocapitalize="none" spellcheck="false"')
-            + _rsel("wilaya", f["wilaya"]["label"], f["wilaya"]["ph"])
-            + _rsel("commune", f["commune"]["label"], f["commune"]["ph"], f["commune"]["hint"], True)
             + _rf("password", ui["password"], f["password"]["ph"], "password", "new-password", 'required minlength="8" maxlength="72"', ui["passwordHint"], (ui["showPw"], ui["hidePw"]))
             + '</div>'
-            + f'<p class="ferr geo-err" data-geo-err hidden><span>{esc(f["geoErr"])}</span> <button class="link" type="button" data-act="geo-retry">{esc(ui["retry"])}</button></p>'
             + _msg()
             + f'<button class="btn primary" type="submit"><span>{esc(r["submit"])}</span>{ARROW}</button>'
             + _social_after(ui, ("google",))
