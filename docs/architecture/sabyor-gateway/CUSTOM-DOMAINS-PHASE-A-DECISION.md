@@ -44,13 +44,13 @@
                                            ▼
                        مسار */* في منطقة sabyor.com → sabyor-router
                        (الجذر/www/origin يمرّون إلى Pages كما الآن؛ core.* بلا سكربت)
-                                           │ tenancy_route(host) ← domain_status='active' فقط
+                                           │ tenancy_route(host) ← domain_status='connected' فقط
                                            ▼
                                   serveEdge (core:<project>:<version>)
 ```
 **من يتكلم مع Cloudflare؟** دالة Edge `web` (أو دالة `domains` مستقلة) بسرّ `CF_API_TOKEN` محدود الصلاحية (Custom Hostnames:Edit على منطقة sabyor.com فقط) كسرّ Edge Function، **لا** في الواجهة ولا الموزّع. الموزّع يبقى قارئاً فقط.
 
-**آلة الحالات** (تعيد استعمال `DOMAIN_STATES` من Core): `requested → pending_dns → ssl_pending → active | failed`؛ تُخزَّن في `saas_sites` (`domain_status`, `cf_hostname_id`, `cf_status`, `ssl_status`, `cf_checked_at`). مزامنة بـGET دوري/عند طلب «تحقق» (لا webhooks في البداية).
+**آلة الحالات** (تعيد استعمال `DOMAIN_STATES` من Core): `requested → pending_dns → ssl_pending → active | failed`؛ (القيمة المخزَّنة للحالة «تخدم» هي `connected` لأن قيد `domain_status` لا يقبل `active`) تُخزَّن في `saas_sites` (`domain_status`, `cf_hostname_id`, `cf_status`, `ssl_status`, `cf_checked_at`). مزامنة بـGET دوري/عند طلب «تحقق» (لا webhooks في البداية).
 
 **API (في دالة web، B):** `POST /v1/projects/:id/domains {host}` · `GET .../domains` · `POST .../domains/:host/verify` · `DELETE .../domains/:host`. يعيد `{dns:[{type,name,value}], status, reason, next}` (مثل `diagnose` في Core).
 
