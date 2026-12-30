@@ -1,0 +1,13 @@
+# تغييرات Cloudflare في المرحلة C (2026-12-30) — منطقة sabyor.com فقط
+# كل تغيير تلاه فحص انحدار (route-regression.sh) وقورن بمرجع سابق.
+1) DNS  origin.sabyor.com AAAA 100:: (proxied)   id=a75f9469f1d7ed348830ecea804a3103
+2) Fallback Origin = origin.sabyor.com           الحالة: active
+3) Route sabyor.com/*  بلا سكربت (يُبقي الجذر على Pages)   id=018f2b9fad85455b810c15655f85fc2b
+4) Route */* -> sabyor-router                     id=089d5dec721e418e9880d67b40186434
+# نتيجة المقارنة بعد كل خطوة: NO DIFF (ما عدا origin.sabyor.com بعد 1، وهو المتوقع).
+#
+# الرجوع (بالترتيب العكسي، أي خطوة وحدها كافية):
+#   DELETE /zones/435d09c6474ccdad557d304fe6aa3571/workers/routes/089d5dec721e418e9880d67b40186434
+#   DELETE /zones/435d09c6474ccdad557d304fe6aa3571/workers/routes/018f2b9fad85455b810c15655f85fc2b
+#   DELETE /zones/435d09c6474ccdad557d304fe6aa3571/custom_hostnames/fallback_origin
+#   DELETE /zones/435d09c6474ccdad557d304fe6aa3571/dns_records/a75f9469f1d7ed348830ecea804a3103
