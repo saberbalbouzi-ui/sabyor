@@ -1,0 +1,2093 @@
+{
+  "manifest": "batch-2",
+  "generatedAtUtc": "2026-12-30T20:15:02Z",
+  "supabaseProject": "qsbhblhzhjbyufnzqhqo",
+  "status": "PROPOSED — REQUIRES OWNER CONFIRMATION THAT ALL ARE TEST DATA — NOTHING DELETED",
+  "scope": {
+    "storage_objects": [
+      {
+        "bucket": "sites",
+        "path": "wt-hub-1/v/vmy9c5jv7-2c2337d1/.deploy.json",
+        "fullPath": "sites/wt-hub-1/v/vmy9c5jv7-2c2337d1/.deploy.json",
+        "bytes": 770,
+        "createdAt": "2026-12-29 23:27:01.371281+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-hub-1/v/vmy9c5jv7-2c2337d1/404.html",
+        "fullPath": "sites/wt-hub-1/v/vmy9c5jv7-2c2337d1/404.html",
+        "bytes": 451,
+        "createdAt": "2026-12-29 23:27:00.362428+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-hub-1/v/vmy9c5jv7-2c2337d1/assets/site.css",
+        "fullPath": "sites/wt-hub-1/v/vmy9c5jv7-2c2337d1/assets/site.css",
+        "bytes": 2696,
+        "createdAt": "2026-12-29 23:27:00.256191+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-hub-1/v/vmy9c5jv7-2c2337d1/index.html",
+        "fullPath": "sites/wt-hub-1/v/vmy9c5jv7-2c2337d1/index.html",
+        "bytes": 2533,
+        "createdAt": "2026-12-29 23:27:00.385007+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-hub-1/v/vmy9c5jv7-2c2337d1/robots.txt",
+        "fullPath": "sites/wt-hub-1/v/vmy9c5jv7-2c2337d1/robots.txt",
+        "bytes": 23,
+        "createdAt": "2026-12-29 23:27:00.256379+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-hub-1/v/vmy9c9t6h-2c2337d1/.deploy.json",
+        "fullPath": "sites/wt-hub-1/v/vmy9c9t6h-2c2337d1/.deploy.json",
+        "bytes": 770,
+        "createdAt": "2026-12-29 23:30:20.258858+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-hub-1/v/vmy9c9t6h-2c2337d1/404.html",
+        "fullPath": "sites/wt-hub-1/v/vmy9c9t6h-2c2337d1/404.html",
+        "bytes": 451,
+        "createdAt": "2026-12-29 23:30:19.03189+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-hub-1/v/vmy9c9t6h-2c2337d1/assets/site.css",
+        "fullPath": "sites/wt-hub-1/v/vmy9c9t6h-2c2337d1/assets/site.css",
+        "bytes": 2696,
+        "createdAt": "2026-12-29 23:30:19.027199+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-hub-1/v/vmy9c9t6h-2c2337d1/index.html",
+        "fullPath": "sites/wt-hub-1/v/vmy9c9t6h-2c2337d1/index.html",
+        "bytes": 2533,
+        "createdAt": "2026-12-29 23:30:18.843614+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-hub-1/v/vmy9c9t6h-2c2337d1/robots.txt",
+        "fullPath": "sites/wt-hub-1/v/vmy9c9t6h-2c2337d1/robots.txt",
+        "bytes": 23,
+        "createdAt": "2026-12-29 23:30:19.03056+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-hub-1/v/vmy9caeqj-77ca7fd3/.deploy.json",
+        "fullPath": "sites/wt-hub-1/v/vmy9caeqj-77ca7fd3/.deploy.json",
+        "bytes": 770,
+        "createdAt": "2026-12-29 23:30:48.025725+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-hub-1/v/vmy9caeqj-77ca7fd3/404.html",
+        "fullPath": "sites/wt-hub-1/v/vmy9caeqj-77ca7fd3/404.html",
+        "bytes": 451,
+        "createdAt": "2026-12-29 23:30:46.911976+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-hub-1/v/vmy9caeqj-77ca7fd3/assets/site.css",
+        "fullPath": "sites/wt-hub-1/v/vmy9caeqj-77ca7fd3/assets/site.css",
+        "bytes": 2696,
+        "createdAt": "2026-12-29 23:30:46.748822+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-hub-1/v/vmy9caeqj-77ca7fd3/index.html",
+        "fullPath": "sites/wt-hub-1/v/vmy9caeqj-77ca7fd3/index.html",
+        "bytes": 2533,
+        "createdAt": "2026-12-29 23:30:46.718776+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-hub-1/v/vmy9caeqj-77ca7fd3/robots.txt",
+        "fullPath": "sites/wt-hub-1/v/vmy9caeqj-77ca7fd3/robots.txt",
+        "bytes": 23,
+        "createdAt": "2026-12-29 23:30:46.717168+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9arzrv-d772c59f/2024/03/first/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9arzrv-d772c59f/2024/03/first/index.html",
+        "bytes": 2003,
+        "createdAt": "2026-12-29 22:48:27.629014+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9arzrv-d772c59f/2024/03/second/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9arzrv-d772c59f/2024/03/second/index.html",
+        "bytes": 1963,
+        "createdAt": "2026-12-29 22:48:27.634325+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9arzrv-d772c59f/404.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9arzrv-d772c59f/404.html",
+        "bytes": 1302,
+        "createdAt": "2026-12-29 22:48:27.795886+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9arzrv-d772c59f/blog/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9arzrv-d772c59f/blog/index.html",
+        "bytes": 2083,
+        "createdAt": "2026-12-29 22:48:27.651121+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9arzrv-d772c59f/category/news/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9arzrv-d772c59f/category/news/index.html",
+        "bytes": 1964,
+        "createdAt": "2026-12-29 22:48:27.798779+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9arzrv-d772c59f/contact/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9arzrv-d772c59f/contact/index.html",
+        "bytes": 1482,
+        "createdAt": "2026-12-29 22:48:27.650425+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9arzrv-d772c59f/home/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9arzrv-d772c59f/home/index.html",
+        "bytes": 380,
+        "createdAt": "2026-12-29 22:48:28.434919+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9arzrv-d772c59f/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9arzrv-d772c59f/index.html",
+        "bytes": 2610,
+        "createdAt": "2026-12-29 22:48:28.38716+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9arzrv-d772c59f/robots.txt",
+        "fullPath": "sites/wt-wp-a1/v/vmy9arzrv-d772c59f/robots.txt",
+        "bytes": 23,
+        "createdAt": "2026-12-29 22:48:28.586084+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9arzrv-d772c59f/sb-assets/style.css",
+        "fullPath": "sites/wt-wp-a1/v/vmy9arzrv-d772c59f/sb-assets/style.css",
+        "bytes": 4643,
+        "createdAt": "2026-12-29 22:48:28.491165+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9arzrv-d772c59f/tag/offers/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9arzrv-d772c59f/tag/offers/index.html",
+        "bytes": 1612,
+        "createdAt": "2026-12-29 22:48:28.93407+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9arzrv-d772c59f/with-comment/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9arzrv-d772c59f/with-comment/index.html",
+        "bytes": 1402,
+        "createdAt": "2026-12-29 22:48:28.849952+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/.deploy.json",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/.deploy.json",
+        "bytes": 3764,
+        "createdAt": "2026-12-29 22:51:16.0444+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/2024/01/post-1/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/2024/01/post-1/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:51:11.797673+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/2024/01/post-10/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/2024/01/post-10/index.html",
+        "bytes": 1328,
+        "createdAt": "2026-12-29 22:51:11.838971+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/2024/02/post-11/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/2024/02/post-11/index.html",
+        "bytes": 1328,
+        "createdAt": "2026-12-29 22:51:12.008829+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/2024/02/post-2/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/2024/02/post-2/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:51:11.994514+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/2024/03/post-12/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/2024/03/post-12/index.html",
+        "bytes": 1328,
+        "createdAt": "2026-12-29 22:51:12.022936+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/2024/03/post-3/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/2024/03/post-3/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:51:11.839953+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/2024/04/post-4/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/2024/04/post-4/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:51:12.596237+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/2024/05/post-5/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/2024/05/post-5/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:51:12.615184+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/2024/06/post-6/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/2024/06/post-6/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:51:12.995724+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/2024/07/post-7/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/2024/07/post-7/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:51:13.005666+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/2024/08/post-8/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/2024/08/post-8/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:51:12.802079+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/2024/09/post-9/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/2024/09/post-9/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:51:12.825269+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/404.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/404.html",
+        "bytes": 1037,
+        "createdAt": "2026-12-29 22:51:13.194968+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/about-2/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/about-2/index.html",
+        "bytes": 1200,
+        "createdAt": "2026-12-29 22:51:13.450238+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/about/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/about/index.html",
+        "bytes": 1239,
+        "createdAt": "2026-12-29 22:51:13.722738+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/category/life/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/category/life/index.html",
+        "bytes": 2114,
+        "createdAt": "2026-12-29 22:51:13.736632+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/category/tech/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/category/tech/index.html",
+        "bytes": 2118,
+        "createdAt": "2026-12-29 22:51:14.278094+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/index.html",
+        "bytes": 2851,
+        "createdAt": "2026-12-29 22:51:14.014142+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/p/wp-content/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/p/wp-content/index.html",
+        "bytes": 1125,
+        "createdAt": "2026-12-29 22:51:13.831437+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/page/2/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/page/2/index.html",
+        "bytes": 1509,
+        "createdAt": "2026-12-29 22:51:14.398295+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/robots.txt",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/robots.txt",
+        "bytes": 23,
+        "createdAt": "2026-12-29 22:51:14.913331+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/sb-assets/style.css",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/sb-assets/style.css",
+        "bytes": 4643,
+        "createdAt": "2026-12-29 22:51:14.884738+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9avi84-3568e3b2/welcome/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9avi84-3568e3b2/welcome/index.html",
+        "bytes": 1182,
+        "createdAt": "2026-12-29 22:51:14.992958+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/.deploy.json",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/.deploy.json",
+        "bytes": 3764,
+        "createdAt": "2026-12-29 22:56:59.765835+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/01/post-1/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/01/post-1/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:56:55.050144+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/01/post-10/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/01/post-10/index.html",
+        "bytes": 1328,
+        "createdAt": "2026-12-29 22:56:55.330272+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/02/post-11/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/02/post-11/index.html",
+        "bytes": 1328,
+        "createdAt": "2026-12-29 22:56:55.287274+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/02/post-2/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/02/post-2/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:56:55.060644+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/03/post-12/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/03/post-12/index.html",
+        "bytes": 1328,
+        "createdAt": "2026-12-29 22:56:55.294931+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/03/post-3/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/03/post-3/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:56:55.274159+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/04/post-4/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/04/post-4/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:56:56.613974+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/05/post-5/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/05/post-5/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:56:56.2477+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/06/post-6/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/06/post-6/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:56:56.104379+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/07/post-7/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/07/post-7/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:56:56.094735+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/08/post-8/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/08/post-8/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:56:56.457728+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/09/post-9/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/2024/09/post-9/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:56:56.553578+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/404.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/404.html",
+        "bytes": 1037,
+        "createdAt": "2026-12-29 22:56:56.868809+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/about-2/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/about-2/index.html",
+        "bytes": 1200,
+        "createdAt": "2026-12-29 22:56:57.291008+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/about/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/about/index.html",
+        "bytes": 1239,
+        "createdAt": "2026-12-29 22:56:57.444998+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/category/life/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/category/life/index.html",
+        "bytes": 2114,
+        "createdAt": "2026-12-29 22:56:57.363196+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/category/tech/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/category/tech/index.html",
+        "bytes": 2118,
+        "createdAt": "2026-12-29 22:56:57.387712+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/index.html",
+        "bytes": 2851,
+        "createdAt": "2026-12-29 22:56:57.639871+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/p/wp-content/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/p/wp-content/index.html",
+        "bytes": 1125,
+        "createdAt": "2026-12-29 22:56:57.659626+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/page/2/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/page/2/index.html",
+        "bytes": 1509,
+        "createdAt": "2026-12-29 22:56:58.077479+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/robots.txt",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/robots.txt",
+        "bytes": 23,
+        "createdAt": "2026-12-29 22:56:58.320239+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/sb-assets/style.css",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/sb-assets/style.css",
+        "bytes": 4643,
+        "createdAt": "2026-12-29 22:56:58.416077+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-a1/v/vmy9b2vax-3568e3b2/welcome/index.html",
+        "fullPath": "sites/wt-wp-a1/v/vmy9b2vax-3568e3b2/welcome/index.html",
+        "bytes": 1182,
+        "createdAt": "2026-12-29 22:56:58.51236+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/.deploy.json",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/.deploy.json",
+        "bytes": 3764,
+        "createdAt": "2026-12-29 22:59:03.264725+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/01/post-1/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/01/post-1/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:58:59.414926+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/01/post-10/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/01/post-10/index.html",
+        "bytes": 1328,
+        "createdAt": "2026-12-29 22:58:59.426991+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/02/post-11/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/02/post-11/index.html",
+        "bytes": 1328,
+        "createdAt": "2026-12-29 22:58:59.474528+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/02/post-2/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/02/post-2/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:58:59.449957+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/03/post-12/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/03/post-12/index.html",
+        "bytes": 1328,
+        "createdAt": "2026-12-29 22:58:59.433862+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/03/post-3/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/03/post-3/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:58:59.437456+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/04/post-4/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/04/post-4/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:59:00.380886+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/05/post-5/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/05/post-5/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:59:00.173834+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/06/post-6/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/06/post-6/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:59:00.322153+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/07/post-7/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/07/post-7/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:59:00.31156+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/08/post-8/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/08/post-8/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:59:00.473578+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/09/post-9/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/2024/09/post-9/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 22:59:00.712863+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/404.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/404.html",
+        "bytes": 1037,
+        "createdAt": "2026-12-29 22:59:00.808628+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/about-2/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/about-2/index.html",
+        "bytes": 1200,
+        "createdAt": "2026-12-29 22:59:01.134942+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/about/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/about/index.html",
+        "bytes": 1239,
+        "createdAt": "2026-12-29 22:59:01.109664+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/category/life/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/category/life/index.html",
+        "bytes": 2114,
+        "createdAt": "2026-12-29 22:59:01.335056+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/category/tech/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/category/tech/index.html",
+        "bytes": 2118,
+        "createdAt": "2026-12-29 22:59:01.297759+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/index.html",
+        "bytes": 2851,
+        "createdAt": "2026-12-29 22:59:01.58558+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/p/wp-content/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/p/wp-content/index.html",
+        "bytes": 1125,
+        "createdAt": "2026-12-29 22:59:01.840451+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/page/2/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/page/2/index.html",
+        "bytes": 1509,
+        "createdAt": "2026-12-29 22:59:02.094666+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/robots.txt",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/robots.txt",
+        "bytes": 23,
+        "createdAt": "2026-12-29 22:59:02.154163+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/sb-assets/style.css",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/sb-assets/style.css",
+        "bytes": 4643,
+        "createdAt": "2026-12-29 22:59:02.237623+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b5j9s-3568e3b2/welcome/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b5j9s-3568e3b2/welcome/index.html",
+        "bytes": 1182,
+        "createdAt": "2026-12-29 22:59:02.310437+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/.deploy.json",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/.deploy.json",
+        "bytes": 3764,
+        "createdAt": "2026-12-29 23:00:38.84785+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/01/post-1/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/01/post-1/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 23:00:34.245181+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/01/post-10/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/01/post-10/index.html",
+        "bytes": 1328,
+        "createdAt": "2026-12-29 23:00:34.028088+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/02/post-11/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/02/post-11/index.html",
+        "bytes": 1328,
+        "createdAt": "2026-12-29 23:00:34.270657+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/02/post-2/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/02/post-2/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 23:00:34.034392+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/03/post-12/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/03/post-12/index.html",
+        "bytes": 1328,
+        "createdAt": "2026-12-29 23:00:34.043574+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/03/post-3/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/03/post-3/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 23:00:34.266121+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/04/post-4/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/04/post-4/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 23:00:35.041245+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/05/post-5/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/05/post-5/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 23:00:34.845734+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/06/post-6/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/06/post-6/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 23:00:35.09308+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/07/post-7/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/07/post-7/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 23:00:35.217303+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/08/post-8/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/08/post-8/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 23:00:35.557301+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/09/post-9/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/2024/09/post-9/index.html",
+        "bytes": 1319,
+        "createdAt": "2026-12-29 23:00:35.696291+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/404.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/404.html",
+        "bytes": 1037,
+        "createdAt": "2026-12-29 23:00:35.989321+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/about-2/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/about-2/index.html",
+        "bytes": 1200,
+        "createdAt": "2026-12-29 23:00:36.146827+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/about/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/about/index.html",
+        "bytes": 1239,
+        "createdAt": "2026-12-29 23:00:36.146939+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/category/life/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/category/life/index.html",
+        "bytes": 2114,
+        "createdAt": "2026-12-29 23:00:36.477218+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/category/tech/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/category/tech/index.html",
+        "bytes": 2118,
+        "createdAt": "2026-12-29 23:00:36.641948+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/index.html",
+        "bytes": 2851,
+        "createdAt": "2026-12-29 23:00:36.902351+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/p/wp-content/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/p/wp-content/index.html",
+        "bytes": 1125,
+        "createdAt": "2026-12-29 23:00:37.003966+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/page/2/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/page/2/index.html",
+        "bytes": 1509,
+        "createdAt": "2026-12-29 23:00:36.977494+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/robots.txt",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/robots.txt",
+        "bytes": 23,
+        "createdAt": "2026-12-29 23:00:37.271179+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/sb-assets/style.css",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/sb-assets/style.css",
+        "bytes": 4643,
+        "createdAt": "2026-12-29 23:00:37.651743+00"
+      },
+      {
+        "bucket": "sites",
+        "path": "wt-wp-ui/v/vmy9b7k8k-3568e3b2/welcome/index.html",
+        "fullPath": "sites/wt-wp-ui/v/vmy9b7k8k-3568e3b2/welcome/index.html",
+        "bytes": 1182,
+        "createdAt": "2026-12-29 23:00:37.89743+00"
+      },
+      {
+        "bucket": "web-imports",
+        "path": "wp-imports/wt-wp-a1/wp3a292cde175b/report.json",
+        "fullPath": "web-imports/wp-imports/wt-wp-a1/wp3a292cde175b/report.json",
+        "bytes": 5725,
+        "createdAt": "2026-12-29 22:53:23.634766+00"
+      },
+      {
+        "bucket": "web-imports",
+        "path": "wp-imports/wt-wp-a1/wp3a292cde175b/site.zip",
+        "fullPath": "web-imports/wp-imports/wt-wp-a1/wp3a292cde175b/site.zip",
+        "bytes": 16101,
+        "createdAt": "2026-12-29 22:53:23.421863+00"
+      },
+      {
+        "bucket": "web-imports",
+        "path": "wp-imports/wt-wp-a1/wp88856bb1c644/report.json",
+        "fullPath": "web-imports/wp-imports/wt-wp-a1/wp88856bb1c644/report.json",
+        "bytes": 5725,
+        "createdAt": "2026-12-29 22:50:57.000981+00"
+      },
+      {
+        "bucket": "web-imports",
+        "path": "wp-imports/wt-wp-a1/wp88856bb1c644/site.zip",
+        "fullPath": "web-imports/wp-imports/wt-wp-a1/wp88856bb1c644/site.zip",
+        "bytes": 16101,
+        "createdAt": "2026-12-29 22:50:56.817003+00"
+      },
+      {
+        "bucket": "web-imports",
+        "path": "wp-imports/wt-wp-a2/wp581a584a842d/report.json",
+        "fullPath": "web-imports/wp-imports/wt-wp-a2/wp581a584a842d/report.json",
+        "bytes": 6299,
+        "createdAt": "2026-12-29 22:56:47.644636+00"
+      },
+      {
+        "bucket": "web-imports",
+        "path": "wp-imports/wt-wp-a2/wp581a584a842d/site.zip",
+        "fullPath": "web-imports/wp-imports/wt-wp-a2/wp581a584a842d/site.zip",
+        "bytes": 11803,
+        "createdAt": "2026-12-29 22:56:47.42363+00"
+      },
+      {
+        "bucket": "web-imports",
+        "path": "wp-imports/wt-wp-ui/wp1dc2c196b61f/report.json",
+        "fullPath": "web-imports/wp-imports/wt-wp-ui/wp1dc2c196b61f/report.json",
+        "bytes": 5725,
+        "createdAt": "2026-12-29 22:58:55.844869+00"
+      },
+      {
+        "bucket": "web-imports",
+        "path": "wp-imports/wt-wp-ui/wp1dc2c196b61f/site.zip",
+        "fullPath": "web-imports/wp-imports/wt-wp-ui/wp1dc2c196b61f/site.zip",
+        "bytes": 16101,
+        "createdAt": "2026-12-29 22:58:55.63053+00"
+      },
+      {
+        "bucket": "web-imports",
+        "path": "wp-imports/wt-wp-ui/wpff322deaa0d3/report.json",
+        "fullPath": "web-imports/wp-imports/wt-wp-ui/wpff322deaa0d3/report.json",
+        "bytes": 5725,
+        "createdAt": "2026-12-29 23:00:29.355621+00"
+      },
+      {
+        "bucket": "web-imports",
+        "path": "wp-imports/wt-wp-ui/wpff322deaa0d3/site.zip",
+        "fullPath": "web-imports/wp-imports/wt-wp-ui/wpff322deaa0d3/site.zip",
+        "bytes": 16101,
+        "createdAt": "2026-12-29 23:00:28.936396+00"
+      }
+    ],
+    "platform_core.edge_versions": [
+      {
+        "project": "bk-09e499",
+        "version": "vmy8baz1c-b482f6f5",
+        "status": "purged",
+        "files": 5,
+        "bytes": 276,
+        "createdAt": "2026-12-29 06:15:27.085158+00",
+        "purgedAt": "2026-12-29 06:18:15.536457+00"
+      },
+      {
+        "project": "bk-09e499",
+        "version": "vmy8bb1tb-feee217b",
+        "status": "purged",
+        "files": 5,
+        "bytes": 276,
+        "createdAt": "2026-12-29 06:15:30.376881+00",
+        "purgedAt": "2026-12-29 06:18:16.048755+00"
+      },
+      {
+        "project": "bk-7cf185",
+        "version": "vmy8b68bt-b482f6f5",
+        "status": "purged",
+        "files": 5,
+        "bytes": 276,
+        "createdAt": "2026-12-29 06:11:45.799531+00",
+        "purgedAt": "2026-12-29 06:14:33.835752+00"
+      },
+      {
+        "project": "bk-7cf185",
+        "version": "vmy8b6b4i-feee217b",
+        "status": "purged",
+        "files": 5,
+        "bytes": 276,
+        "createdAt": "2026-12-29 06:11:49.285869+00",
+        "purgedAt": "2026-12-29 06:14:34.337923+00"
+      },
+      {
+        "project": "bk-8b928d",
+        "version": "vmy8awgqs-b482f6f5",
+        "status": "purged",
+        "files": 5,
+        "bytes": 276,
+        "createdAt": "2026-12-29 06:04:10.313712+00",
+        "purgedAt": "2026-12-29 06:07:00.192893+00"
+      },
+      {
+        "project": "bk-8b928d",
+        "version": "vmy8awjld-feee217b",
+        "status": "purged",
+        "files": 5,
+        "bytes": 276,
+        "createdAt": "2026-12-29 06:04:13.56536+00",
+        "purgedAt": "2026-12-29 06:07:01.058094+00"
+      },
+      {
+        "project": "bk-a5bafb",
+        "version": "vmy8b1f26-b482f6f5",
+        "status": "purged",
+        "files": 5,
+        "bytes": 276,
+        "createdAt": "2026-12-29 06:08:01.064196+00",
+        "purgedAt": "2026-12-29 06:10:56.62333+00"
+      },
+      {
+        "project": "bk-a5bafb",
+        "version": "vmy8b1hf8-feee217b",
+        "status": "purged",
+        "files": 5,
+        "bytes": 276,
+        "createdAt": "2026-12-29 06:08:04.04037+00",
+        "purgedAt": "2026-12-29 06:10:57.265085+00"
+      },
+      {
+        "project": "dom-0cd3c2",
+        "version": "vmy8mw7ti-dd6de4a5",
+        "status": "purged",
+        "files": 2,
+        "bytes": 240,
+        "createdAt": "2026-12-29 11:39:54.346423+00",
+        "purgedAt": "2026-12-29 11:41:25.829542+00"
+      },
+      {
+        "project": "dom-0cd3c2",
+        "version": "vmy8mwlf1-a68f1e36",
+        "status": "purged",
+        "files": 2,
+        "bytes": 240,
+        "createdAt": "2026-12-29 11:40:11.741708+00",
+        "purgedAt": "2026-12-29 11:41:26.263034+00"
+      },
+      {
+        "project": "e2e-50ba11",
+        "version": "vmy8b1myy-73f235b6",
+        "status": "purged",
+        "files": 6,
+        "bytes": 9231,
+        "createdAt": "2026-12-29 06:08:11.49474+00",
+        "purgedAt": "2026-12-29 06:10:18.783839+00"
+      },
+      {
+        "project": "e2e-50ba11",
+        "version": "vmy8b1tj1-ed1e6d2d",
+        "status": "purged",
+        "files": 6,
+        "bytes": 9231,
+        "createdAt": "2026-12-29 06:08:20.006148+00",
+        "purgedAt": "2026-12-29 06:10:19.359477+00"
+      },
+      {
+        "project": "e2e-966dfd",
+        "version": "vmy8i5irn-e6cd6992",
+        "status": "purged",
+        "files": 6,
+        "bytes": 9231,
+        "createdAt": "2026-12-29 09:27:10.317576+00",
+        "purgedAt": "2026-12-29 09:28:55.245646+00"
+      },
+      {
+        "project": "e2e-966dfd",
+        "version": "vmy8i5wgz-570319ed",
+        "status": "purged",
+        "files": 6,
+        "bytes": 9231,
+        "createdAt": "2026-12-29 09:27:28.064422+00",
+        "purgedAt": "2026-12-29 09:28:55.761717+00"
+      },
+      {
+        "project": "e2e-a5d7e0",
+        "version": "vmy8i9gd9-7119e171",
+        "status": "purged",
+        "files": 6,
+        "bytes": 9231,
+        "createdAt": "2026-12-29 09:30:13.293141+00",
+        "purgedAt": "2026-12-29 09:31:57.329244+00"
+      },
+      {
+        "project": "e2e-a5d7e0",
+        "version": "vmy8i9nic-78ebdc4b",
+        "status": "purged",
+        "files": 6,
+        "bytes": 9231,
+        "createdAt": "2026-12-29 09:30:22.681269+00",
+        "purgedAt": "2026-12-29 09:31:58.244275+00"
+      },
+      {
+        "project": "eg4-1fcab1",
+        "version": "vmy8if984-cd77b4ab",
+        "status": "purged",
+        "files": 7,
+        "bytes": 1202,
+        "createdAt": "2026-12-29 09:34:43.913094+00",
+        "purgedAt": "2026-12-29 09:39:53.629503+00"
+      },
+      {
+        "project": "eg4-1fcab1",
+        "version": "vmy8ifsu0-c745da8d",
+        "status": "purged",
+        "files": 7,
+        "bytes": 1202,
+        "createdAt": "2026-12-29 09:35:09.606169+00",
+        "purgedAt": "2026-12-29 09:39:54.504027+00"
+      },
+      {
+        "project": "eg4-2400b9",
+        "version": "vmy7z2hwb-cd77b4ab",
+        "status": "purged",
+        "files": 7,
+        "bytes": 1202,
+        "createdAt": "2026-12-29 00:32:55.937406+00",
+        "purgedAt": "2026-12-29 00:38:15.844434+00"
+      },
+      {
+        "project": "eg4-2400b9",
+        "version": "vmy7z34qs-c745da8d",
+        "status": "purged",
+        "files": 7,
+        "bytes": 1202,
+        "createdAt": "2026-12-29 00:33:26.167394+00",
+        "purgedAt": "2026-12-29 00:38:16.913814+00"
+      },
+      {
+        "project": "eg4-6f4e08",
+        "version": "vmy7yju6u-6f15c57f",
+        "status": "purged",
+        "files": 7,
+        "bytes": 367,
+        "createdAt": "2026-12-29 00:18:25.754921+00",
+        "purgedAt": "2026-12-29 00:23:42.368728+00"
+      },
+      {
+        "project": "eg4-6f4e08",
+        "version": "vmy7yknxt-d05da1ab",
+        "status": "purged",
+        "files": 7,
+        "bytes": 367,
+        "createdAt": "2026-12-29 00:19:04.304069+00",
+        "purgedAt": "2026-12-29 00:23:43.270096+00"
+      },
+      {
+        "project": "eg4-7a467f",
+        "version": "vmy7y4ya9-6f15c57f",
+        "status": "purged",
+        "files": 7,
+        "bytes": 367,
+        "createdAt": "2026-12-29 00:06:51.184924+00",
+        "purgedAt": "2026-12-29 00:12:07.683316+00"
+      },
+      {
+        "project": "eg4-7a467f",
+        "version": "vmy7y5lyo-d05da1ab",
+        "status": "purged",
+        "files": 7,
+        "bytes": 367,
+        "createdAt": "2026-12-29 00:07:22.158101+00",
+        "purgedAt": "2026-12-29 00:12:08.853766+00"
+      },
+      {
+        "project": "eg4-ed5873",
+        "version": "vmy7yrj1u-6f15c57f",
+        "status": "purged",
+        "files": 7,
+        "bytes": 367,
+        "createdAt": "2026-12-29 00:24:24.208904+00",
+        "purgedAt": "2026-12-29 00:29:35.224716+00"
+      },
+      {
+        "project": "eg4-ed5873",
+        "version": "vmy7ys5ql-d05da1ab",
+        "status": "purged",
+        "files": 7,
+        "bytes": 367,
+        "createdAt": "2026-12-29 00:24:53.867934+00",
+        "purgedAt": "2026-12-29 00:29:36.118754+00"
+      },
+      {
+        "project": "eg4b-1fcab1",
+        "version": "vmy8ifbxi-72024bf8",
+        "status": "purged",
+        "files": 7,
+        "bytes": 1202,
+        "createdAt": "2026-12-29 09:34:47.431413+00",
+        "purgedAt": "2026-12-29 09:39:57.589554+00"
+      },
+      {
+        "project": "eg4b-2400b9",
+        "version": "vmy7z2lb1-72024bf8",
+        "status": "purged",
+        "files": 7,
+        "bytes": 1202,
+        "createdAt": "2026-12-29 00:33:00.386253+00",
+        "purgedAt": "2026-12-29 00:38:20.059221+00"
+      },
+      {
+        "project": "eg4b-6f4e08",
+        "version": "vmy7yjy16-65acebf6",
+        "status": "purged",
+        "files": 7,
+        "bytes": 367,
+        "createdAt": "2026-12-29 00:18:30.367837+00",
+        "purgedAt": "2026-12-29 00:23:46.384933+00"
+      },
+      {
+        "project": "eg4b-7a467f",
+        "version": "vmy7y52fr-65acebf6",
+        "status": "purged",
+        "files": 7,
+        "bytes": 367,
+        "createdAt": "2026-12-29 00:06:56.252643+00",
+        "purgedAt": "2026-12-29 00:12:11.666526+00"
+      },
+      {
+        "project": "eg4b-ed5873",
+        "version": "vmy7yrmp4-65acebf6",
+        "status": "purged",
+        "files": 7,
+        "bytes": 367,
+        "createdAt": "2026-12-29 00:24:28.953212+00",
+        "purgedAt": "2026-12-29 00:29:38.61654+00"
+      },
+      {
+        "project": "eg4d-c11d4c",
+        "version": "vmy7ydg45-395dbf39",
+        "status": "purged",
+        "files": 6,
+        "bytes": 19084,
+        "createdAt": "2026-12-29 00:13:27.470798+00",
+        "purgedAt": "2026-12-29 00:13:50.191651+00"
+      },
+      {
+        "project": "it-315a16b8",
+        "version": "vmy7ssj7v-b4877244",
+        "status": "purged",
+        "files": 2,
+        "bytes": 45,
+        "createdAt": "2026-12-28 21:37:13.742376+00",
+        "purgedAt": "2026-12-28 21:37:39.962994+00"
+      },
+      {
+        "project": "it-315a16b8",
+        "version": "vmy7ssmvh-546e9238",
+        "status": "purged",
+        "files": 2,
+        "bytes": 45,
+        "createdAt": "2026-12-28 21:37:18.158922+00",
+        "purgedAt": "2026-12-28 21:37:40.645979+00"
+      },
+      {
+        "project": "it-315a16b8",
+        "version": "vit0003-e4a6c800",
+        "status": "purged",
+        "files": 1,
+        "bytes": 5,
+        "createdAt": "2026-12-28 21:37:30.010722+00",
+        "purgedAt": "2026-12-28 21:37:34.73834+00"
+      },
+      {
+        "project": "wt-hub-1",
+        "version": "vmy9c5jv7-2c2337d1",
+        "status": "staged",
+        "files": 4,
+        "bytes": 5703,
+        "createdAt": "2026-12-29 23:26:59.931297+00",
+        "purgedAt": null
+      },
+      {
+        "project": "wt-hub-1",
+        "version": "vmy9c9t6h-2c2337d1",
+        "status": "staged",
+        "files": 4,
+        "bytes": 5703,
+        "createdAt": "2026-12-29 23:30:18.607676+00",
+        "purgedAt": null
+      },
+      {
+        "project": "wt-hub-1",
+        "version": "vmy9caeqj-77ca7fd3",
+        "status": "staged",
+        "files": 4,
+        "bytes": 5703,
+        "createdAt": "2026-12-29 23:30:46.541408+00",
+        "purgedAt": null
+      },
+      {
+        "project": "wt-proj-a1",
+        "version": "vmy98vaty-958a73c4",
+        "status": "purged",
+        "files": 5,
+        "bytes": 131801,
+        "createdAt": "2026-12-29 21:55:02.499734+00",
+        "purgedAt": "2026-12-29 22:01:28.521007+00"
+      },
+      {
+        "project": "wt-proj-a1",
+        "version": "vmy990mym-8296819f",
+        "status": "purged",
+        "files": 5,
+        "bytes": 131801,
+        "createdAt": "2026-12-29 21:59:11.496168+00",
+        "purgedAt": "2026-12-29 22:01:28.521007+00"
+      },
+      {
+        "project": "wt-proj-a2",
+        "version": "vmy98vf9l-0911d3a7",
+        "status": "purged",
+        "files": 5,
+        "bytes": 115391,
+        "createdAt": "2026-12-29 21:55:08.240765+00",
+        "purgedAt": "2026-12-29 22:01:28.521007+00"
+      },
+      {
+        "project": "wt-proj-a2",
+        "version": "vmy990rpd-401f7541",
+        "status": "purged",
+        "files": 5,
+        "bytes": 115391,
+        "createdAt": "2026-12-29 21:59:17.636536+00",
+        "purgedAt": "2026-12-29 22:01:28.521007+00"
+      },
+      {
+        "project": "wt-proj-b1",
+        "version": "vmy98vjxv-80279e2f",
+        "status": "purged",
+        "files": 5,
+        "bytes": 131801,
+        "createdAt": "2026-12-29 21:55:14.301022+00",
+        "purgedAt": "2026-12-29 22:01:28.521007+00"
+      },
+      {
+        "project": "wt-proj-b1",
+        "version": "vmy98w0h6-2c222f54",
+        "status": "purged",
+        "files": 5,
+        "bytes": 131801,
+        "createdAt": "2026-12-29 21:55:35.734681+00",
+        "purgedAt": "2026-12-29 22:01:28.521007+00"
+      },
+      {
+        "project": "wt-proj-b1",
+        "version": "vmy990vo0-cd7301ba",
+        "status": "purged",
+        "files": 5,
+        "bytes": 131801,
+        "createdAt": "2026-12-29 21:59:22.772738+00",
+        "purgedAt": "2026-12-29 22:01:28.521007+00"
+      },
+      {
+        "project": "wt-proj-b1",
+        "version": "vmy991acy-56cd289f",
+        "status": "purged",
+        "files": 5,
+        "bytes": 131801,
+        "createdAt": "2026-12-29 21:59:41.81306+00",
+        "purgedAt": "2026-12-29 22:01:28.521007+00"
+      },
+      {
+        "project": "wt-proj-c1",
+        "version": "vmy98vo9v-01521d02",
+        "status": "purged",
+        "files": 5,
+        "bytes": 115382,
+        "createdAt": "2026-12-29 21:55:19.91559+00",
+        "purgedAt": "2026-12-29 22:01:28.521007+00"
+      },
+      {
+        "project": "wt-proj-c1",
+        "version": "vmy990zjy-81b1cb8a",
+        "status": "purged",
+        "files": 5,
+        "bytes": 115382,
+        "createdAt": "2026-12-29 21:59:27.813777+00",
+        "purgedAt": "2026-12-29 22:01:28.521007+00"
+      },
+      {
+        "project": "wt-wp-a1",
+        "version": "vmy9arzrv-d772c59f",
+        "status": "staging",
+        "files": 14,
+        "bytes": 24760,
+        "createdAt": "2026-12-29 22:48:27.420691+00",
+        "purgedAt": null
+      },
+      {
+        "project": "wt-wp-a1",
+        "version": "vmy9avi84-3568e3b2",
+        "status": "staged",
+        "files": 23,
+        "bytes": 34896,
+        "createdAt": "2026-12-29 22:51:11.611565+00",
+        "purgedAt": null
+      },
+      {
+        "project": "wt-wp-a1",
+        "version": "vmy9b2vax-3568e3b2",
+        "status": "staged",
+        "files": 23,
+        "bytes": 34896,
+        "createdAt": "2026-12-29 22:56:54.857452+00",
+        "purgedAt": null
+      },
+      {
+        "project": "wt-wp-ui",
+        "version": "vmy9b5j9s-3568e3b2",
+        "status": "staged",
+        "files": 23,
+        "bytes": 34896,
+        "createdAt": "2026-12-29 22:58:59.234416+00",
+        "purgedAt": null
+      },
+      {
+        "project": "wt-wp-ui",
+        "version": "vmy9b7k8k-3568e3b2",
+        "status": "staged",
+        "files": 23,
+        "bytes": 34896,
+        "createdAt": "2026-12-29 23:00:33.785313+00",
+        "purgedAt": null
+      }
+    ]
+  },
+  "projects": [
+    {
+      "project": "bk-09e499",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 20,
+        "firstAt": "2026-12-29 06:15:26.458374+00",
+        "lastAt": "2026-12-29 06:18:16.048755+00",
+        "actors": [
+          "host",
+          "restore"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "bk-7cf185",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 20,
+        "firstAt": "2026-12-29 06:11:45.320196+00",
+        "lastAt": "2026-12-29 06:14:34.337923+00",
+        "actors": [
+          "host",
+          "restore"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "bk-8b928d",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 20,
+        "firstAt": "2026-12-29 06:04:09.669727+00",
+        "lastAt": "2026-12-29 06:07:01.058094+00",
+        "actors": [
+          "host",
+          "restore"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "bk-a5bafb",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 20,
+        "firstAt": "2026-12-29 06:08:00.761842+00",
+        "lastAt": "2026-12-29 06:10:57.265085+00",
+        "actors": [
+          "host",
+          "restore"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "dom-0cd3c2",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 11,
+        "firstAt": "2026-12-29 11:39:45.068366+00",
+        "lastAt": "2026-12-29 11:41:26.263034+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "rollback",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "e2e-50ba11",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 11,
+        "firstAt": "2026-12-29 06:07:53.265837+00",
+        "lastAt": "2026-12-29 06:10:19.359477+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "rollback",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "e2e-966dfd",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 11,
+        "firstAt": "2026-12-29 09:26:59.397907+00",
+        "lastAt": "2026-12-29 09:28:55.761717+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "rollback",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "e2e-a5d7e0",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 11,
+        "firstAt": "2026-12-29 09:30:05.873118+00",
+        "lastAt": "2026-12-29 09:31:58.244275+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "rollback",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "eg4-1fcab1",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 12,
+        "firstAt": "2026-12-29 09:34:42.331541+00",
+        "lastAt": "2026-12-29 09:39:54.504027+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "rollback",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "eg4-2400b9",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 12,
+        "firstAt": "2026-12-29 00:32:54.513476+00",
+        "lastAt": "2026-12-29 00:38:16.913814+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "rollback",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "eg4-6f4e08",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 12,
+        "firstAt": "2026-12-29 00:18:23.753165+00",
+        "lastAt": "2026-12-29 00:23:43.270096+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "rollback",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "eg4-7a467f",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 12,
+        "firstAt": "2026-12-29 00:06:48.426087+00",
+        "lastAt": "2026-12-29 00:12:08.853766+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "rollback",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "eg4-ed5873",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 12,
+        "firstAt": "2026-12-29 00:24:22.439284+00",
+        "lastAt": "2026-12-29 00:29:36.118754+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "rollback",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "eg4b-1fcab1",
+      "versionRows": 1,
+      "purgedRows": 1,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 6,
+        "firstAt": "2026-12-29 09:34:43.242819+00",
+        "lastAt": "2026-12-29 09:39:57.589554+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "eg4b-2400b9",
+      "versionRows": 1,
+      "purgedRows": 1,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 6,
+        "firstAt": "2026-12-29 00:32:55.171438+00",
+        "lastAt": "2026-12-29 00:38:20.059221+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "eg4b-6f4e08",
+      "versionRows": 1,
+      "purgedRows": 1,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 6,
+        "firstAt": "2026-12-29 00:18:24.652764+00",
+        "lastAt": "2026-12-29 00:23:46.384933+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "eg4b-7a467f",
+      "versionRows": 1,
+      "purgedRows": 1,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 6,
+        "firstAt": "2026-12-29 00:06:49.736744+00",
+        "lastAt": "2026-12-29 00:12:11.666526+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "eg4b-ed5873",
+      "versionRows": 1,
+      "purgedRows": 1,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 6,
+        "firstAt": "2026-12-29 00:24:23.38711+00",
+        "lastAt": "2026-12-29 00:29:38.61654+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "eg4d-c11d4c",
+      "versionRows": 1,
+      "purgedRows": 1,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 6,
+        "firstAt": "2026-12-29 00:13:26.961914+00",
+        "lastAt": "2026-12-29 00:13:50.191651+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "it-315a16b8",
+      "versionRows": 3,
+      "purgedRows": 3,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 15,
+        "firstAt": "2026-12-28 21:37:13.148114+00",
+        "lastAt": "2026-12-28 21:37:40.645979+00",
+        "actors": [
+          "host"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "rollback",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "wt-hub-1",
+      "versionRows": 3,
+      "purgedRows": 0,
+      "liveRows": 3,
+      "storageObjects": 15,
+      "provenance": {
+        "edgeLogRows": 14,
+        "firstAt": "2026-12-29 23:26:55.429152+00",
+        "lastAt": "2026-12-29 23:33:36.257259+00",
+        "actors": [
+          "cleanup",
+          "host",
+          "web"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "register",
+          "rollback",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "wt-proj-a1",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 14,
+        "firstAt": "2026-12-29 21:42:04.031961+00",
+        "lastAt": "2026-12-29 22:01:28.521007+00",
+        "actors": [
+          "cleanup",
+          "host",
+          "web"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "wt-proj-a2",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 14,
+        "firstAt": "2026-12-29 21:42:05.792238+00",
+        "lastAt": "2026-12-29 22:01:28.521007+00",
+        "actors": [
+          "cleanup",
+          "host",
+          "web"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "wt-proj-b1",
+      "versionRows": 4,
+      "purgedRows": 4,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 24,
+        "firstAt": "2026-12-29 21:42:09.702079+00",
+        "lastAt": "2026-12-29 22:01:28.521007+00",
+        "actors": [
+          "cleanup",
+          "host",
+          "web"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "rollback",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "wt-proj-c1",
+      "versionRows": 2,
+      "purgedRows": 2,
+      "liveRows": 0,
+      "storageObjects": 0,
+      "provenance": {
+        "edgeLogRows": 14,
+        "firstAt": "2026-12-29 21:42:11.827368+00",
+        "lastAt": "2026-12-29 22:01:28.521007+00",
+        "actors": [
+          "cleanup",
+          "host",
+          "web"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "purge",
+          "register",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "wt-wp-a1",
+      "versionRows": 3,
+      "purgedRows": 0,
+      "liveRows": 3,
+      "storageObjects": 60,
+      "provenance": {
+        "edgeLogRows": 13,
+        "firstAt": "2026-12-29 22:47:56.585125+00",
+        "lastAt": "2026-12-29 22:58:45.878+00",
+        "actors": [
+          "cleanup",
+          "host",
+          "web"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "register",
+          "set",
+          "unbind"
+        ]
+      }
+    },
+    {
+      "project": "wt-wp-ui",
+      "versionRows": 2,
+      "purgedRows": 0,
+      "liveRows": 2,
+      "storageObjects": 48,
+      "provenance": {
+        "edgeLogRows": 10,
+        "firstAt": "2026-12-29 22:58:54.84507+00",
+        "lastAt": "2026-12-29 23:02:26.856369+00",
+        "actors": [
+          "cleanup",
+          "host",
+          "web"
+        ],
+        "actions": [
+          "bind",
+          "complete",
+          "register",
+          "set",
+          "unbind"
+        ]
+      }
+    }
+  ],
+  "counts": {
+    "storage_objects": 133,
+    "edge_versions": 53,
+    "edge_versions_already_purged_metadata_only": 45,
+    "edge_versions_with_files_in_storage": 8,
+    "projects": 27
+  },
+  "crossReference": {
+    "checkedAtUtc": "2026-12-30T20:15:02Z",
+    "web_projects_referencing": 0,
+    "saas_sites_by_sub": 0,
+    "edge_bind": 0,
+    "edge_live": 0,
+    "web_domains": 0,
+    "web_wp_imports": 0,
+    "saas_sites_with_source_core_or_ed": 0
+  },
+  "notDeleted": [
+    "platform_core.edge_log rows (including projects that have only log rows: e2e-059540, e2e-36623b, e2e-732be8, wt-dom-a1, wt-dom-b1, wt-ui-d1, wt-wp-a2, wt-wp-b1)",
+    "buckets",
+    "saas_sites rows",
+    "anything not listed"
+  ]
+}
