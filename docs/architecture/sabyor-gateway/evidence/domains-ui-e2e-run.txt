@@ -1,0 +1,36 @@
+PASS project created
+PASS site created
+PASS domain card shown
+PASS invalid host: no request, error shown
+PASS normalized host sent
+PASS card present
+PASS status pending_dns
+PASS TXT name+value shown
+PASS CNAME target shown
+PASS 4 copy buttons
+PASS propagation hint
+PASS verify with no DNS: missing message
+PASS removed → empty state
+PASS mock verified text
+PASS verified+serving off: no TXT, optional CNAME
+PASS mock failed text
+PASS failed: pill + Verify + Remove
+PASS mock expired text
+PASS mock active text
+PASS active: open link + expiry, no DNS block
+PASS active: no Verify button
+PASS ssl_pending shown first
+PASS ssl_pending auto-updates to active (polling)
+PASS fr: translated
+PASS fr: direction
+PASS fr: no untranslated key leak
+PASS fr: no horizontal overflow
+PASS ar: translated
+PASS ar: direction
+PASS ar: no untranslated key leak
+PASS ar: no horizontal overflow
+PASS mobile: no horizontal overflow
+page errors: none
+PASS no page errors
+
+RESULT 33 passed, 0 failed

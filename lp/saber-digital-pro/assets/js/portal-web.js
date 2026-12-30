@@ -253,7 +253,9 @@
     function stepOne() {
       clear(host); clear(out); flash(""); host.appendChild(backLink()); host.appendChild(el("h2", "web-h1", t("im.title"))); host.appendChild(help(t("im.sub")));
       var g = el("div", "web-srcs");
-      IMPORT_SRC.forEach(function (s) {
+      var caps = String(A.meta("sabyor-core-caps") || "url,wxr,backup,sql,zip").split(",");   // ما تدعمه خدمة المواقع فعلاً؛ غيره يظهر «قريباً» لا زراً معطوباً
+      IMPORT_SRC.forEach(function (s0) {
+        var s = [s0[0], s0[1], s0[2] && caps.indexOf(s0[0]) >= 0 ? 1 : 0];
         var c = el(s[2] ? "button" : "div", "web-src" + (s[2] ? "" : " off")); c.setAttribute("data-src", s[0]);
         if (s[2]) c.type = "button"; else c.setAttribute("aria-disabled", "true");
         var r = el("div", "ring"); r.appendChild(ico(s[1])); c.appendChild(r); c.appendChild(el("b", "", t("im.src." + s[0]))); c.appendChild(el("span", "", t("im.src." + s[0] + "_d")));
@@ -349,7 +351,7 @@
   }
   function loadSite(id) {
     return Promise.all([call("GET", P(id)), siteOrNull(id)]).then(function (a) {
-      D = { id: id, project: a[0], rev: a[1] && a[1].rev, updatedAt: a[1] && a[1].updatedAt, doc: a[1] && a[1].doc, status: a[1] && a[1].status, tab: dTab(), q: Promise.resolve() }; return D;
+      D = { id: id, project: a[0] && a[0].project ? a[0] : { project: a[0] || {} }, rev: a[1] && a[1].rev, updatedAt: a[1] && a[1].updatedAt, doc: a[1] && a[1].doc, status: a[1] && a[1].status, tab: dTab(), q: Promise.resolve() }; return D;
     });
   }
   function pageOf(slug) { var ps = D.doc ? D.doc.pages : []; for (var i = 0; i < ps.length; i++) if (ps[i].slug === slug) return ps[i]; return null; }
@@ -485,14 +487,6 @@
       });
     } return step();
   }
-  function dnsBlock(dns) {
-    var b = el("div", "bld-dns"); b.setAttribute("data-dns", "");
-    [["txt", dns && dns.txt, "value"], ["cname", dns && dns.cname, "target"]].forEach(function (x) {
-      if (!x[1]) return; var r = el("div", "bld-rec"); r.appendChild(el("h4", "", t("dm." + x[0])));
-      var n = el("p"); n.appendChild(el("span", "", t("dm.name") + ": ")); n.appendChild(bdi(x[1].name)); r.appendChild(n);
-      var v = el("p"); v.appendChild(el("span", "", t("dm.value") + ": ")); v.appendChild(bdi(x[1][x[2]])); r.appendChild(v); b.appendChild(r);
-    }); return b;
-  }
   function tabPublish() {
     var c = card(t("pu.heading")), jobBox = el("div"), ackBox = el("div"), urlBox = el("div"), busy = false; D.panel.appendChild(c);
     refresh().then(function (st) {
@@ -509,25 +503,69 @@
       }
     }, function (e) { flash(errText(e)); });
     var dc = card(t("dm.heading")), list = el("div"); dc.appendChild(help(t("dm.lead")));
-    var hi = input("text", "", 253); hi.setAttribute("dir", "ltr"); hi.placeholder = "example.com"; dc.appendChild(field("dm-host", t("dm.host"), hi));
+    var hi = input("text", "", 253); hi.setAttribute("dir", "ltr"); hi.placeholder = "www.example.com"; dc.appendChild(field("dm-host", t("dm.host"), hi, t("dm.hostHint")));
     var add = button(t("dm.add"), "primary", "plus", function () {
-      var h = hi.value.trim().toLowerCase(); if (!h) { hi.focus(); return; } add.disabled = true; flash("");
+      var h = hi.value.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").replace(/[\/?#].*$/, "").replace(/\.$/, ""); if (!h) { hi.focus(); return; }
+      if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(h)) { flash(errText({ code: "bad_domain" })); hi.focus(); return; }
+      add.disabled = true; flash("");
       call("POST", P(D.id, "/domains"), { host: h }).then(function () { hi.value = ""; add.disabled = false; render(); }, function (e) { add.disabled = false; flash(errText(e)); });
     }); dc.appendChild(add); dc.appendChild(list); D.panel.appendChild(dc); render();
+    function copyBtn(text) {
+      return button(t("dm.copy"), "line", "copy", function (ev) {
+        var b = ev.currentTarget, done = function () { b.lastChild.textContent = t("dm.copied"); setTimeout(function () { b.lastChild.textContent = t("dm.copy"); }, 1600); };
+        try { navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); }); } catch (e) { fallbackCopy(text); done(); }
+      });
+    }
+    function fallbackCopy(text) { var ta = el("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; doc.body.appendChild(ta); ta.select(); try { doc.execCommand("copy"); } catch (e) { } doc.body.removeChild(ta); }
+    function recBlock(title, name, value, valueLabel) {
+      var r = el("div", "bld-rec"); r.appendChild(el("h4", "", title));
+      var n = el("p"); n.appendChild(el("span", "", t("dm.name") + ": ")); n.appendChild(bdi(name)); r.appendChild(n); r.appendChild(copyBtn(name));
+      var v = el("p"); v.appendChild(el("span", "", valueLabel + ": ")); v.appendChild(bdi(value)); r.appendChild(v); r.appendChild(copyBtn(value)); return r;
+    }
+    function domCard(d, info, serving) {
+      var st = (info && info.status) || d.status, rec = el("div", "bld-dom"); rec.setAttribute("data-domain", d.host); rec.setAttribute("data-status", st);
+      var tp = el("div", "bld-card-top"); tp.appendChild(bdi(d.host)); tp.appendChild(pill(t("dm.st." + st) || st, st === "active" ? "ok" : st === "failed" ? "bad" : "warn")); rec.appendChild(tp);
+      var reason = (info && info.reason) || d.reason, nk = st === "verified" && !serving ? "verifiedOff" : st === "pending_dns" && reason === "claim_expired" ? "claimExpired" : st;
+      var nx = el("p", "bld-help", t("dm.next." + nk)); nx.setAttribute("data-next", nk); rec.appendChild(nx);
+      if (st === "failed" && reason) { var rs = t("dm.reason." + reason); if (rs) rec.appendChild(el("p", "bld-help", rs)); }
+      var dns = info && info.dns;
+      if (dns && st !== "active") {
+        var b = el("div", "bld-dns"); b.setAttribute("data-dns", "");
+        if (dns.txt && st === "pending_dns") b.appendChild(recBlock(t("dm.step1"), dns.txt.name, dns.txt.value, t("dm.value")));
+        if (dns.cname) { var cb = recBlock(t(serving ? "dm.step2" : "dm.step2opt"), dns.cname.name, dns.cname.target, t("dm.target")); b.appendChild(cb); }
+        rec.appendChild(b); if (st === "pending_dns") rec.appendChild(help(t("dm.propagation")));
+      }
+      if (st === "active") {
+        var live = el("div", "bld-actions"); live.appendChild(link(t("dm.open"), "https://" + d.host + "/", "primary", "globe", true)); rec.appendChild(live);
+        if (info && info.sslNotAfter) rec.appendChild(help(t("dm.expires", { d: new Date(info.sslNotAfter).toISOString().slice(0, 10) })));
+      }
+      var acts = el("div", "bld-actions"), msg = help(""); msg.setAttribute("role", "status");
+      if (st !== "active") acts.appendChild(button(t("dm.verify"), "line", "refresh", function () {
+        msg.textContent = t("dm.checking");
+        call("POST", P(D.id, "/domains/" + encodeURIComponent(d.host) + "/verify")).then(function (v) {
+          if (v && v.status === "pending_dns") msg.textContent = v.lookupFailed ? t("dm.lookupFailed") : t("dm.missing", { n: (v.missing || []).length }); else render();
+        }, function (e) { msg.textContent = ""; flash(errText(e)); });
+      }));
+      acts.appendChild(button(t("dm.remove"), "sec", "trash", function () { if (!confirmAsk(t("dm.confirmRemove"))) return; call("DELETE", P(D.id, "/domains/" + encodeURIComponent(d.host))).then(render, function (e) { flash(errText(e)); }); }));
+      rec.appendChild(acts); rec.appendChild(msg);
+      if (st === "ssl_pending") poll(rec, d.host, 0);
+      return rec;
+    }
+    function poll(rec, host, n) {
+      if (n >= 50) return;
+      setTimeout(function () {
+        if (!rec.isConnected) return;
+        call("GET", P(D.id, "/domains/" + encodeURIComponent(host))).then(function (v) { if (v && v.status === "ssl_pending") poll(rec, host, n + 1); else render(); }, function () { poll(rec, host, n + 1); });
+      }, 6000);
+    }
     function render() {
       call("GET", P(D.id, "/domains")).then(function (r) {
-        clear(list); var ds = (r.domains || []).filter(function (d) { return d.type === "custom"; }); if (!ds.length) { list.appendChild(help(t("dm.none"))); return; }
-        ds.forEach(function (d) {
-          var rec = el("div", "bld-dom"); rec.setAttribute("data-domain", d.host); var tp = el("div", "bld-card-top"); tp.appendChild(bdi(d.host)); tp.appendChild(pill(t("dm.st." + d.status) || d.status, d.status === "active" ? "ok" : "warn")); rec.appendChild(tp);
-          if (d.status !== "active") call("POST", P(D.id, "/domains"), { host: d.host }).then(function (a) { if (a && a.dns) rec.appendChild(dnsBlock(a.dns)); }, function () { });
-          var acts = el("div", "bld-actions"), msg = help("");
-          if (d.status !== "active") acts.appendChild(button(t("dm.verify"), "line", "refresh", function () {
-            call("POST", P(D.id, "/domains/" + encodeURIComponent(d.host) + "/verify")).then(function (v) { if (v && v.status === "pending_dns") msg.textContent = t("dm.missing", { n: (v.missing || []).length }); else render(); }, function (e) { flash(errText(e)); });
-          }));
-          acts.appendChild(button(t("dm.remove"), "sec", "trash", function () { if (!confirmAsk(t("dm.confirmRemove"))) return; call("DELETE", P(D.id, "/domains/" + encodeURIComponent(d.host))).then(render, function (e) { flash(errText(e)); }); }));
-          rec.appendChild(acts); rec.appendChild(msg); list.appendChild(rec);
+        var serving = !!r.servingEnabled, ds = (r.domains || []).filter(function (d) { return d.type === "custom"; });
+        if (!ds.length) { clear(list); list.appendChild(help(t("dm.none"))); return; }
+        return Promise.all(ds.map(function (d) { return call("GET", P(D.id, "/domains/" + encodeURIComponent(d.host))).then(function (i) { return [d, i]; }, function () { return [d, null]; }); })).then(function (rows) {
+          clear(list); rows.forEach(function (x) { list.appendChild(domCard(x[0], x[1], serving)); });
         });
-      }, function (e) { flash(errText(e)); });
+      }).catch(function (e) { flash(errText(e)); });
     }
   }
 

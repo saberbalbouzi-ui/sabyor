@@ -292,7 +292,35 @@
       "st": {
         "active": "Active",
         "pending_dns": "Waiting for DNS",
-        "ssl_pending": "Issuing certificate"
+        "ssl_pending": "Issuing certificate",
+        "verified": "Ownership verified",
+        "failed": "Needs attention"
+      },
+      "hostHint": "Use a subdomain such as www.example.com. A bare domain (example.com) needs a registrar that supports CNAME flattening.",
+      "target": "Points to",
+      "step1": "Step 1 — prove you own the domain (TXT record)",
+      "step2": "Step 2 — point the domain to your site (CNAME record)",
+      "step2opt": "Step 2 — point the domain to your site (CNAME record, needed once connecting is enabled)",
+      "propagation": "DNS changes can take from a few minutes up to an hour to spread. If verification fails right after you add the records, wait a little and try again.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "open": "Open the site",
+      "expires": "Certificate valid until %d (renews automatically).",
+      "checking": "Checking your DNS…",
+      "lookupFailed": "We could not query DNS right now. Try again in a moment.",
+      "next": {
+        "pending_dns": "Add the DNS records below at your domain provider, then press Verify.",
+        "claimExpired": "This request expired. Remove the domain and add it again to get a new window.",
+        "verified": "Ownership verified. Issuing the certificate…",
+        "verifiedOff": "Ownership verified. Connecting custom domains to live sites is not available yet; we will tell you when it is.",
+        "ssl_pending": "Add the CNAME record, then wait for the certificate (usually a few minutes). This page updates by itself.",
+        "active": "Your domain is live.",
+        "failed": "Connecting failed. Check your DNS records, then press Verify, or remove the domain and add it again."
+      },
+      "reason": {
+        "ssl_issue_failed": "The certificate could not be requested.",
+        "ssl_failed": "The certificate could not be issued.",
+        "ssl_expired": "The certificate expired and could not be renewed."
       }
     },
     "seo": {
@@ -361,7 +389,10 @@
       "unsupported_elements": "Some elements are not supported.",
       "import_failed": "This import failed and cannot be approved.",
       "url_import_disabled": "Importing from an address is not enabled yet. Upload the export file instead.",
-      "payload_too_large": "The file is too large."
+      "payload_too_large": "The file is too large.",
+      "domain_limit": "You reached the maximum number of domains for this site.",
+      "claim_expired": "This request expired. Remove the domain and add it again.",
+      "domain_claims_full": "Too many pending requests for this domain. Try again later."
     },
     "card": {
       "updated": "Updated %when",
@@ -665,7 +696,35 @@
       "st": {
         "active": "Actif",
         "pending_dns": "En attente du DNS",
-        "ssl_pending": "Émission du certificat"
+        "ssl_pending": "Émission du certificat",
+        "verified": "Propriété vérifiée",
+        "failed": "À corriger"
+      },
+      "hostHint": "Utilisez un sous-domaine comme www.exemple.com. Un domaine nu (exemple.com) exige un registraire qui gère l’aplatissement CNAME.",
+      "target": "Pointe vers",
+      "step1": "Étape 1 — prouvez que vous possédez le domaine (enregistrement TXT)",
+      "step2": "Étape 2 — dirigez le domaine vers votre site (enregistrement CNAME)",
+      "step2opt": "Étape 2 — dirigez le domaine vers votre site (enregistrement CNAME, requis dès l’activation de la connexion)",
+      "propagation": "Les changements DNS peuvent prendre de quelques minutes à une heure pour se propager. Si la vérification échoue juste après l’ajout des enregistrements, patientez un peu puis réessayez.",
+      "copy": "Copier",
+      "copied": "Copié",
+      "open": "Ouvrir le site",
+      "expires": "Certificat valable jusqu’au %d (renouvelé automatiquement).",
+      "checking": "Vérification de votre DNS…",
+      "lookupFailed": "Impossible d’interroger le DNS pour le moment. Réessayez dans un instant.",
+      "next": {
+        "pending_dns": "Ajoutez les enregistrements DNS ci-dessous chez votre fournisseur de domaine, puis appuyez sur Vérifier.",
+        "claimExpired": "Cette demande a expiré. Retirez le domaine et ajoutez-le de nouveau pour obtenir une nouvelle fenêtre.",
+        "verified": "Propriété vérifiée. Émission du certificat…",
+        "verifiedOff": "Propriété vérifiée. La connexion des domaines personnalisés aux sites en ligne n’est pas encore disponible ; nous vous préviendrons.",
+        "ssl_pending": "Ajoutez l’enregistrement CNAME, puis attendez le certificat (quelques minutes en général). Cette page se met à jour seule.",
+        "active": "Votre domaine est en ligne.",
+        "failed": "La connexion a échoué. Vérifiez vos enregistrements DNS puis appuyez sur Vérifier, ou retirez le domaine et ajoutez-le de nouveau."
+      },
+      "reason": {
+        "ssl_issue_failed": "Le certificat n’a pas pu être demandé.",
+        "ssl_failed": "Le certificat n’a pas pu être émis.",
+        "ssl_expired": "Le certificat a expiré et n’a pas pu être renouvelé."
       }
     },
     "seo": {
@@ -734,7 +793,10 @@
       "unsupported_elements": "Certains éléments ne sont pas pris en charge.",
       "import_failed": "Cet import a échoué et ne peut pas être approuvé.",
       "url_import_disabled": "L'import depuis une adresse n'est pas encore activé. Téléversez plutôt le fichier d'export.",
-      "payload_too_large": "Le fichier est trop volumineux."
+      "payload_too_large": "Le fichier est trop volumineux.",
+      "domain_limit": "Vous avez atteint le nombre maximal de domaines pour ce site.",
+      "claim_expired": "Cette demande a expiré. Retirez le domaine et ajoutez-le de nouveau.",
+      "domain_claims_full": "Trop de demandes en attente pour ce domaine. Réessayez plus tard."
     },
     "card": {
       "updated": "Mis à jour %when",
@@ -1038,7 +1100,35 @@
       "st": {
         "active": "نشط",
         "pending_dns": "بانتظار DNS",
-        "ssl_pending": "جارٍ إصدار الشهادة"
+        "ssl_pending": "جارٍ إصدار الشهادة",
+        "verified": "أُثبتت الملكية",
+        "failed": "يحتاج إلى معالجة"
+      },
+      "hostHint": "استعمل نطاقاً فرعياً مثل www.example.com. النطاق الجذر (example.com) يحتاج مزوّد نطاق يدعم تسطيح CNAME.",
+      "target": "يشير إلى",
+      "step1": "الخطوة 1: أثبت ملكيتك للنطاق بسجل TXT",
+      "step2": "الخطوة 2: وجّه النطاق إلى موقعك بسجل CNAME",
+      "step2opt": "الخطوة 2: وجّه النطاق إلى موقعك بسجل CNAME (يلزم عند تفعيل الربط)",
+      "propagation": "قد يستغرق انتشار تغييرات DNS من دقائق إلى ساعة. إن فشل التحقق مباشرة بعد إضافة السجلات فانتظر قليلاً ثم أعد المحاولة.",
+      "copy": "انسخ",
+      "copied": "نُسخ",
+      "open": "افتح الموقع",
+      "expires": "الشهادة صالحة حتى %d (تتجدد تلقائياً).",
+      "checking": "جارٍ فحص DNS…",
+      "lookupFailed": "تعذّر الاستعلام عن DNS الآن. أعد المحاولة بعد قليل.",
+      "next": {
+        "pending_dns": "أضف سجلات DNS التالية عند مزوّد نطاقك ثم اضغط تحقق.",
+        "claimExpired": "انتهت صلاحية هذا الطلب. أزل النطاق وأضفه من جديد لتحصل على مهلة جديدة.",
+        "verified": "أُثبتت الملكية. جارٍ إصدار الشهادة…",
+        "verifiedOff": "أُثبتت الملكية. ربط النطاقات الخاصة بالمواقع المنشورة غير متاح بعد؛ سنُعلمك عند توفره.",
+        "ssl_pending": "أضف سجل CNAME ثم انتظر إصدار الشهادة (دقائق عادةً). تتحدث الصفحة تلقائياً.",
+        "active": "نطاقك يعمل.",
+        "failed": "تعذّر الربط. تحقق من سجلات DNS ثم اضغط تحقق، أو أزل النطاق وأضفه من جديد."
+      },
+      "reason": {
+        "ssl_issue_failed": "تعذّر طلب الشهادة.",
+        "ssl_failed": "تعذّر إصدار الشهادة.",
+        "ssl_expired": "انتهت الشهادة وتعذّر تجديدها."
       }
     },
     "seo": {
@@ -1107,7 +1197,10 @@
       "unsupported_elements": "بعض العناصر غير مدعومة.",
       "import_failed": "فشل هذا الاستيراد ولا يمكن اعتماده.",
       "url_import_disabled": "الاستيراد من عنوان غير مفعّل بعد. ارفع ملف التصدير بدلاً منه.",
-      "payload_too_large": "الملف كبير جداً."
+      "payload_too_large": "الملف كبير جداً.",
+      "domain_limit": "بلغت الحد الأقصى لعدد النطاقات لهذا الموقع.",
+      "claim_expired": "انتهت صلاحية هذا الطلب. أزل النطاق وأضفه من جديد.",
+      "domain_claims_full": "طلبات كثيرة معلّقة لهذا النطاق. حاول لاحقاً."
     },
     "card": {
       "updated": "آخر تعديل %when",
