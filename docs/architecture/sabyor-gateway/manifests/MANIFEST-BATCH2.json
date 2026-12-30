@@ -1,8 +1,8 @@
 {
   "manifest": "batch-2",
-  "generatedAtUtc": "2026-12-30T20:15:02Z",
+  "generatedAtUtc": "2026-12-30T20:36:52Z",
   "supabaseProject": "qsbhblhzhjbyufnzqhqo",
-  "status": "PROPOSED — REQUIRES OWNER CONFIRMATION THAT ALL ARE TEST DATA — NOTHING DELETED",
+  "status": "PROPOSED v2 — REQUIRES OWNER CONFIRMATION — NOTHING DELETED",
   "scope": {
     "storage_objects": [
       {
@@ -937,7 +937,81 @@
         "createdAt": "2026-12-29 23:00:28.936396+00"
       }
     ],
-    "platform_core.edge_versions": [
+    "platform_core.edge_versions_TO_PURGE_not_delete": [
+      {
+        "project": "wt-hub-1",
+        "version": "vmy9c5jv7-2c2337d1",
+        "status": "staged",
+        "files": 4,
+        "bytes": 5703,
+        "createdAt": "2026-12-29 23:26:59.931297+00",
+        "purgedAt": null
+      },
+      {
+        "project": "wt-hub-1",
+        "version": "vmy9c9t6h-2c2337d1",
+        "status": "staged",
+        "files": 4,
+        "bytes": 5703,
+        "createdAt": "2026-12-29 23:30:18.607676+00",
+        "purgedAt": null
+      },
+      {
+        "project": "wt-hub-1",
+        "version": "vmy9caeqj-77ca7fd3",
+        "status": "staged",
+        "files": 4,
+        "bytes": 5703,
+        "createdAt": "2026-12-29 23:30:46.541408+00",
+        "purgedAt": null
+      },
+      {
+        "project": "wt-wp-a1",
+        "version": "vmy9arzrv-d772c59f",
+        "status": "staging",
+        "files": 14,
+        "bytes": 24760,
+        "createdAt": "2026-12-29 22:48:27.420691+00",
+        "purgedAt": null
+      },
+      {
+        "project": "wt-wp-a1",
+        "version": "vmy9avi84-3568e3b2",
+        "status": "staged",
+        "files": 23,
+        "bytes": 34896,
+        "createdAt": "2026-12-29 22:51:11.611565+00",
+        "purgedAt": null
+      },
+      {
+        "project": "wt-wp-a1",
+        "version": "vmy9b2vax-3568e3b2",
+        "status": "staged",
+        "files": 23,
+        "bytes": 34896,
+        "createdAt": "2026-12-29 22:56:54.857452+00",
+        "purgedAt": null
+      },
+      {
+        "project": "wt-wp-ui",
+        "version": "vmy9b5j9s-3568e3b2",
+        "status": "staged",
+        "files": 23,
+        "bytes": 34896,
+        "createdAt": "2026-12-29 22:58:59.234416+00",
+        "purgedAt": null
+      },
+      {
+        "project": "wt-wp-ui",
+        "version": "vmy9b7k8k-3568e3b2",
+        "status": "staged",
+        "files": 23,
+        "bytes": 34896,
+        "createdAt": "2026-12-29 23:00:33.785313+00",
+        "purgedAt": null
+      }
+    ],
+    "platform_core.edge_versions_ALREADY_PURGED_UNCHANGED": [
       {
         "project": "bk-09e499",
         "version": "vmy8baz1c-b482f6f5",
@@ -1254,33 +1328,6 @@
         "purgedAt": "2026-12-28 21:37:34.73834+00"
       },
       {
-        "project": "wt-hub-1",
-        "version": "vmy9c5jv7-2c2337d1",
-        "status": "staged",
-        "files": 4,
-        "bytes": 5703,
-        "createdAt": "2026-12-29 23:26:59.931297+00",
-        "purgedAt": null
-      },
-      {
-        "project": "wt-hub-1",
-        "version": "vmy9c9t6h-2c2337d1",
-        "status": "staged",
-        "files": 4,
-        "bytes": 5703,
-        "createdAt": "2026-12-29 23:30:18.607676+00",
-        "purgedAt": null
-      },
-      {
-        "project": "wt-hub-1",
-        "version": "vmy9caeqj-77ca7fd3",
-        "status": "staged",
-        "files": 4,
-        "bytes": 5703,
-        "createdAt": "2026-12-29 23:30:46.541408+00",
-        "purgedAt": null
-      },
-      {
         "project": "wt-proj-a1",
         "version": "vmy98vaty-958a73c4",
         "status": "purged",
@@ -1369,51 +1416,6 @@
         "bytes": 115382,
         "createdAt": "2026-12-29 21:59:27.813777+00",
         "purgedAt": "2026-12-29 22:01:28.521007+00"
-      },
-      {
-        "project": "wt-wp-a1",
-        "version": "vmy9arzrv-d772c59f",
-        "status": "staging",
-        "files": 14,
-        "bytes": 24760,
-        "createdAt": "2026-12-29 22:48:27.420691+00",
-        "purgedAt": null
-      },
-      {
-        "project": "wt-wp-a1",
-        "version": "vmy9avi84-3568e3b2",
-        "status": "staged",
-        "files": 23,
-        "bytes": 34896,
-        "createdAt": "2026-12-29 22:51:11.611565+00",
-        "purgedAt": null
-      },
-      {
-        "project": "wt-wp-a1",
-        "version": "vmy9b2vax-3568e3b2",
-        "status": "staged",
-        "files": 23,
-        "bytes": 34896,
-        "createdAt": "2026-12-29 22:56:54.857452+00",
-        "purgedAt": null
-      },
-      {
-        "project": "wt-wp-ui",
-        "version": "vmy9b5j9s-3568e3b2",
-        "status": "staged",
-        "files": 23,
-        "bytes": 34896,
-        "createdAt": "2026-12-29 22:58:59.234416+00",
-        "purgedAt": null
-      },
-      {
-        "project": "wt-wp-ui",
-        "version": "vmy9b7k8k-3568e3b2",
-        "status": "staged",
-        "files": 23,
-        "bytes": 34896,
-        "createdAt": "2026-12-29 23:00:33.785313+00",
-        "purgedAt": null
       }
     ]
   },
@@ -2069,9 +2071,9 @@
   ],
   "counts": {
     "storage_objects": 133,
-    "edge_versions": 53,
-    "edge_versions_already_purged_metadata_only": 45,
-    "edge_versions_with_files_in_storage": 8,
+    "edge_versions_to_purge": 8,
+    "edge_versions_already_purged_unchanged": 45,
+    "edge_versions_rows_deleted": 0,
     "projects": 27
   },
   "crossReference": {
@@ -2089,5 +2091,11 @@
     "buckets",
     "saas_sites rows",
     "anything not listed"
-  ]
+  ],
+  "revision": 2,
+  "revisionNote": "v1 قال «حذف صفوف edge_versions». خطأ: المشغّل edge_versions_guard يرفض DELETE («استعمل purge»). التصحيح: تُنظَّف عبر core_edge_purge (status→purged) وتبقى الصفوف. وحذف ملفات حاوية sites يُرفض من المشغّل _edge_object_guard ما لم يكن الإصدار purged، فالـpurge يسبق حذف الملفات.",
+  "expectedNewAuditRows": {
+    "purge": 8,
+    "total": 8
+  }
 }

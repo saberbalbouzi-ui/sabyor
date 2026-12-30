@@ -1,8 +1,8 @@
 {
   "manifest": "batch-1",
-  "generatedAtUtc": "2026-12-30T20:15:02Z",
+  "generatedAtUtc": "2026-12-30T20:36:52Z",
   "supabaseProject": "qsbhblhzhjbyufnzqhqo",
-  "status": "PROPOSED — NOT APPROVED — NOTHING DELETED",
+  "status": "PROPOSED v2 — NOT APPROVED — NOTHING DELETED",
   "scope": {
     "auth_users": [
       {
@@ -183,7 +183,7 @@
         "createdAt": "2026-12-30 14:48:46.069209+00"
       }
     ],
-    "platform_core.edge_versions": [
+    "platform_core.edge_versions_TO_PURGE_not_delete": [
       {
         "project": "wt-ctest",
         "version": "vmya6cwb0-060825f8",
@@ -229,12 +229,19 @@
     "web_projects": 1,
     "edge_bind": 1,
     "storage_objects": 20,
-    "edge_versions": 4
+    "edge_versions": "4 rows → purged (rows stay)"
   },
   "notDeleted": [
     "platform_core.edge_log rows (audit trail, outside the approved inventory)",
     "buckets themselves",
     "the 2 non-test rows of saas_sites",
     "anything not listed above"
-  ]
+  ],
+  "revision": 2,
+  "revisionNote": "v1 قال «حذف صفوف edge_versions». خطأ: المشغّل edge_versions_guard يرفض DELETE («استعمل purge»). التصحيح: تُنظَّف عبر core_edge_purge (status→purged) وتبقى الصفوف. وحذف ملفات حاوية sites يُرفض من المشغّل _edge_object_guard ما لم يكن الإصدار purged، فالـpurge يسبق حذف الملفات.",
+  "expectedNewAuditRows": {
+    "purge": 4,
+    "unbind": 1,
+    "total": 5
+  }
 }
