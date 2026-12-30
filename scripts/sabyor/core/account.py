@@ -17,7 +17,7 @@ ASSETS = {"assets/css/account.css": ("css", "account.css"), "assets/css/portal-n
           "assets/js/portal-auth.js": ("js", "portal-auth.js"), "assets/js/portal-account.js": ("js", "portal-account.js"),
           "assets/js/portal-nav.js": ("js", "portal-nav.js"), "assets/js/apps-card.js": ("js", "apps-card.js"),
           "assets/css/workspace.css": ("css", "workspace.css"), "assets/js/portal-sites.js": ("js", "portal-sites.js"), "assets/css/builder.css": ("css", "builder.css"), "assets/js/portal-builder.js": ("js", "portal-builder.js"), "assets/css/webspace.css": ("css", "webspace.css"), "assets/js/portal-web.js": ("js", "portal-web.js"), "assets/js/pb-host.js": ("js", "pb-host.js"), "assets/js/portal-editor.js": ("js", "portal-editor.js"), "assets/js/portal-theme.js": ("js", "portal-theme.js"),
-          "assets/img/acct-hero.webp": ("img", "acct-hero.webp"), "assets/img/acct-waves.svg": ("img", "acct-waves.svg"), "assets/img/hub-platform.svg": ("img", "hub-platform.svg"), "assets/img/plat-store.webp": ("img", "plat-store.webp"),
+          "assets/img/acct-hero.webp": ("img", "acct-hero.webp"), "assets/img/acct-hero-sabyor.webp": ("img", "acct-hero-sabyor.webp"), "assets/img/acct-waves.svg": ("img", "acct-waves.svg"), "assets/img/hub-platform.svg": ("img", "hub-platform.svg"), "assets/img/plat-store.webp": ("img", "plat-store.webp"),
           "assets/img/ecom-form.webp": ("img", "ecom/form.webp"), "assets/img/ecom-form-fr.webp": ("img", "ecom/form-fr.webp")}
 
 # رموز خطّية للقشرة (تُحقن مرة واحدة كـsprite وتُستدعى بـ<use>): حروف/ألوان بـcurrentColor كي يلوّنها CSS
@@ -229,7 +229,7 @@ def _hero(a, A):
     feats = "".join(f'<li>{_ic(ic, "fi")}<span>{esc(h[k])}</span></li>' for ic, k in (("bars", "f1"), ("layers", "f2"), ("bolt", "f3")))
     return (f'<div class="hcopy"><p class="hh" role="presentation"><span class="ha">{esc(h["a"])}</span> <span class="hb">{esc(h["b"])}</span> <em class="hc">{esc(h["c"])}</em></p>'
             f'<p class="hs">{esc(h["sub"])}</p></div>'
-            f'<figure class="afig"><img src="{A}img/acct-hero.webp" width="550" height="396" alt="{esc(h["alt"])}" decoding="async"></figure>'
+            f'<figure class="afig"><img src="{A}img/acct-hero-sabyor.webp" width="450" height="345" alt="{esc(h["alt"])}" decoding="async"></figure>'
             f'<ul class="feats">{feats}</ul>')
 
 def render_account_page(page, lang, ver_site, ver_acct):

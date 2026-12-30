@@ -56,7 +56,7 @@
       "orWith": "Or continue with"
     },
     "register": {
-      "lead": "Create your Sabyor account to build websites and online stores.",
+      "lead": "Create your Sabyor account.",
       "submit": "Sign up",
       "have": "Already have an account?",
       "signinLink": "Sign in",
@@ -302,14 +302,14 @@
       "paste": "Paste code"
     },
     "hero": {
-      "a": "One platform",
-      "b": "to build",
-      "c": "your website or online store",
-      "sub": "Create your site or your store, choose a template, and manage everything from one account.",
-      "f1": "Websites and online stores in one place",
-      "f2": "Professional responsive templates",
-      "f3": "Fast launch, no coding",
-      "alt": "A laptop showing an online store with a product page and sales chart",
+      "a": "One account",
+      "b": "for everything",
+      "c": "on Sabyor",
+      "sub": "Sign in once and reach all your Sabyor products and projects from one place.",
+      "f1": "One account, all your products",
+      "f2": "Your projects in one place",
+      "f3": "Secure sign-in",
+      "alt": "Sabyor on a laptop and a phone",
       "lang": "Language",
       "brand": "Sabyor"
     },
@@ -519,7 +519,7 @@
       "orWith": "Ou continuer avec"
     },
     "register": {
-      "lead": "Créez votre compte Sabyor pour construire des sites web et des boutiques en ligne.",
+      "lead": "Créez votre compte Sabyor.",
       "submit": "S'inscrire",
       "have": "Vous avez déjà un compte ?",
       "signinLink": "Connectez-vous",
@@ -765,14 +765,14 @@
       "paste": "Coller le code"
     },
     "hero": {
-      "a": "Une seule plateforme",
-      "b": "pour créer",
-      "c": "votre site ou votre boutique",
-      "sub": "Créez votre site ou votre boutique, choisissez un modèle et gérez tout depuis un seul compte.",
-      "f1": "Sites web et boutiques en ligne au même endroit",
-      "f2": "Modèles professionnels adaptatifs",
-      "f3": "Lancement rapide, sans code",
-      "alt": "Un ordinateur portable affichant une boutique en ligne avec une fiche produit et un graphique de ventes",
+      "a": "Un seul compte",
+      "b": "pour tout",
+      "c": "sur Sabyor",
+      "sub": "Connectez-vous une fois et retrouvez tous vos produits et projets Sabyor au même endroit.",
+      "f1": "Un compte, tous vos produits",
+      "f2": "Vos projets au même endroit",
+      "f3": "Connexion sécurisée",
+      "alt": "Sabyor sur un ordinateur portable et un téléphone",
       "lang": "Langue",
       "brand": "Sabyor"
     },
@@ -982,7 +982,7 @@
       "orWith": "أو تابع عبر"
     },
     "register": {
-      "lead": "أنشئ حساب Sabyor لبناء المواقع والمتاجر الإلكترونية.",
+      "lead": "أنشئ حساب Sabyor الخاص بك.",
       "submit": "إنشاء الحساب",
       "have": "هل لديك حساب؟",
       "signinLink": "سجّل دخولك",
@@ -1228,14 +1228,14 @@
       "paste": "لصق الرمز"
     },
     "hero": {
-      "a": "منصة واحدة",
-      "b": "لبناء",
-      "c": "موقعك أو متجرك الإلكتروني",
-      "sub": "أنشئ موقعك أو متجرك، اختر قالباً، وأدر كل شيء من حساب واحد.",
-      "f1": "مواقع ومتاجر إلكترونية في مكان واحد",
-      "f2": "قوالب احترافية متجاوبة",
-      "f3": "إطلاق سريع وبدون برمجة",
-      "alt": "حاسوب محمول يعرض متجراً إلكترونياً مع صفحة منتج ومخطط مبيعات",
+      "a": "حساب واحد",
+      "b": "لكل شيء",
+      "c": "على Sabyor",
+      "sub": "سجّل الدخول مرة واحدة وادخل إلى كل منتجات Sabyor ومشاريعك من مكان واحد.",
+      "f1": "حساب واحد لكل منتجاتك",
+      "f2": "مشاريعك في مكان واحد",
+      "f3": "دخول آمن",
+      "alt": "Sabyor على حاسوب محمول وهاتف",
       "lang": "اللغة",
       "brand": "Sabyor"
     },
