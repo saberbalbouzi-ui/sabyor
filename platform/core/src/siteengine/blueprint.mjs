@@ -45,7 +45,7 @@ export function sectionToDoc(s, { rng, dark = "#173f35", images = {} }) {
   const sec = (set, cols) => ({ id: id(), set: { layout: "boxed", cw: { d: 1140 }, pad: { d: [64, 20, 64, 20], m: [40, 16, 40, 16] }, gap: { d: 24 }, ...set }, cols });
   const h = (text, tag = "h2", extra = {}) => J(id(), "heading", { text, tag, fs: { d: tag === "h1" ? 44 : 32, m: tag === "h1" ? 28 : 24 }, fw: 800, ta: { d: "center" }, ...extra });
   const p = (text, extra = {}) => J(id(), "text", { html: `<p>${String(text).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`, fs: { d: 18, m: 16 }, ta: { d: "center" }, ...extra });
-  const btn = (c) => J(id(), "button", { text: c.label, link: c.href, fs: { d: 18 }, brad: { d: 12 } });
+  const btn = (c) => J(id(), "button", { text: c.label, link: c.href, fs: { d: 18 }, brad: { d: 12 }, ta: { d: "center" } });
   const img = images[s.image?.prompt] ? J(id(), "image", { src: images[s.image.prompt], alt: s.image.alt || s.heading || "" }) : null;
   if (s.kind === "hero") { const w = [h(s.heading, "h1", { color: "#ffffff" }), p(s.text, { color: "#f1f1f1" })]; if (s.cta) w.push(btn(s.cta)); if (img) w.push(img); return sec({ grad1: dark, grad2: "#2f5d4f", gradAng: 135, mh: { d: 420, m: 320 }, va: { d: "center" } }, [col(w)]); }
   if (s.kind === "features" || s.kind === "stats") {
@@ -59,9 +59,15 @@ export function sectionToDoc(s, { rng, dark = "#173f35", images = {} }) {
   const w = [h(s.heading), ...(s.text ? [p(s.text, { ta: { d: "start" } })] : [])]; if (img) w.push(img); return sec({}, [col(w)]);
 }
 /** مخطط → SiteDocument. images: {prompt → asset://id} (فارغة إن لم يتوفر Media Engine: لا صور مكسورة). */
+/** كل صفحة تحمل h1 واحداً بالضبط (SEO وقارئات الشاشة): صفحات بلا قسم hero يرفع أول عنوان فيها إلى h1 */
+function ensureH1(sections) {
+  const all = []; for (const s of sections) for (const c of s.cols || []) for (const w of c.widgets || []) if (w.type === "heading") all.push(w);
+  if (!all.length || all.some((w) => w.set.tag === "h1")) return sections;
+  all[0].set.tag = "h1"; all[0].set.fs = { d: 40, m: 28 }; return sections;
+}
 export function blueprintToDocument(bp, { rng = Math.random, images = {} } = {}) {
   const dark = bp.theme.dark || "#173f35";
-  const pages = bp.pages.map((p) => ({ v: 1, title: p.title, slug: p.slug, desc: p.desc, bg: "#ffffff", ff: "", header: true, footer: true, css: "", sections: p.sections.map((s) => sectionToDoc(s, { rng, dark, images })).filter(Boolean) }));
+  const pages = bp.pages.map((p) => ({ v: 1, title: p.title, slug: p.slug, desc: p.desc, bg: "#ffffff", ff: "", header: true, footer: true, css: "", sections: ensureH1(p.sections.map((s) => sectionToDoc(s, { rng, dark, images })).filter(Boolean)) }));
   const doc = newDocument({ name: bp.site.name, lang: bp.site.lang, theme: { primary: bp.theme.primary, accent: bp.theme.accent, dark: bp.theme.dark }, contact: bp.site.contact, pages });
   return validateDocument(doc);
 }

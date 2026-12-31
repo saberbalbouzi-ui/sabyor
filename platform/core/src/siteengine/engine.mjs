@@ -10,6 +10,7 @@ import { blueprintToDocument, validateBlueprint, sectionToDoc } from "./blueprin
 import { clone, documentFromFreeformPage, newDocument, validateDocument, LIMITS } from "./schema.mjs";
 import { localProvider } from "./llm.mjs";
 import { TEMPLATE_IDS, templateDocument } from "./templates.mjs";
+import { createArchitectService } from "./architect/service.mjs";
 
 const COL = "sitedocs", KEEP_SNAPSHOTS = 10, KEEP_HISTORY = 100, KEEP_UPLOADS = 5;
 /** صور المحرّر: png/jpeg/webp/gif فقط (بالتعرّف على البايتات لا بالامتداد)؛ SVG ممنوع (قد يحمل سكربتاً). */
@@ -25,7 +26,7 @@ export function sniffImage(b) {
 }
 const need = (c, code, msg, extra) => { if (!c) throw new CoreError(code, msg, extra); };
 
-export function createSiteEngine({ state, storage, jobs, publishFiles = null, llm = localProvider(), reader = null, images = null, mediaReady = false, now = () => Date.now(), rng = Math.random }) {
+export function createSiteEngine({ state, storage, jobs, publishFiles = null, llm = localProvider(), architect = createArchitectService({}), reader = null, images = null, mediaReady = false, now = () => Date.now(), rng = Math.random }) {
   const locks = new Map();
   const withLock = (id, fn) => { const prev = locks.get(id) || Promise.resolve(); const next = prev.catch(() => {}).then(fn); locks.set(id, next); next.finally(() => { if (locks.get(id) === next) locks.delete(id); }).catch(() => {}); return next; };
   const load = async (id, owner) => { need(SITE_RE.test(id), "not_found", "غير موجود"); const r = await state.get(COL, id); if (!r || r.owner !== owner) throw new CoreError("site_not_found", "لا موقع لهذا المشروع", {}); return r; };
@@ -63,9 +64,14 @@ export function createSiteEngine({ state, storage, jobs, publishFiles = null, ll
     async create(owner, project, o = {}) {
       return withLock(project, async () => {
         need(!(await state.get(COL, project)), "site_exists", "للمشروع موقع بالفعل");
-        const source = o.source; need(["ai", "template", "manual"].includes(source), "bad_request", "source يجب أن يكون ai أو template أو manual");
-        const language = ["ar", "fr", "en"].includes(o.language) ? o.language : "ar", name = String(o.name || "").trim().slice(0, 80); let doc, provider = null, notes = [], reference = null;
-        if (source === "ai") {
+        const source = o.source; need(["ai", "architect", "template", "manual"].includes(source), "bad_request", "source يجب أن يكون ai أو architect أو template أو manual");
+        const language = ["ar", "fr", "en"].includes(o.language) ? o.language : "ar", name = String(o.name || "").trim().slice(0, 80); let doc, provider = null, notes = [], reference = null, arch = null;
+        if (source === "architect") {      // From Description: التوليد كله على الخادم؛ الفشل ⇒ لا سجل ولا مسودة (يرمي architect_failed بتفاصيل آمنة)
+          const g = await architect.generate({ state: o.state, briefHash: o.briefHash, confirm: o.confirm, year: new Date(now()).getUTCFullYear(), seed: createHash("sha256").update(project).digest().readUInt32BE(0) });
+          doc = g.draft.document; provider = (g.provider.simulated ? "simulated:" : "architect:") + g.provider.id;
+          arch = { v: 1, pipeline: g.rec.pipelineVersion, provider: g.provider.id, simulated: g.provider.simulated, attempts: g.attempts, repaired: g.rec.repaired, outputHash: g.outputHash, specHash: g.specHash, briefHash: String(o.briefHash).slice(0, 64), needsReview: true, review: g.draft.review,
+            warnings: g.warnings.slice(0, 40).map((w) => ({ stage: w.stage, code: w.code, where: w.where })), corrections: g.corrections.slice(0, 40), blocksCorrected: g.blocksCorrected.slice(0, 40).map((b) => ({ where: b.where, reason: b.reason })), placeholders: g.placeholders.slice(0, 40), imageSlots: g.imageSlots.length, at: now() };
+        } else if (source === "ai") {
           const brief = String(o.brief || "").trim(); need(brief.length >= 8 && brief.length <= 2000, "bad_request", "الوصف مطلوب (8–2000 حرفاً)");
           reference = await refOf(o.referenceUrl); const raw = await llm.generateSite({ brief, language, reference }); const bp = validateBlueprint(raw); if (name) bp.site.name = name; bp.site.lang = language;
           const im = await imageMap(bp, project); notes = im.notes; doc = blueprintToDocument(bp, { rng, images: im.map }); provider = llm.id || "custom";
@@ -74,7 +80,7 @@ export function createSiteEngine({ state, storage, jobs, publishFiles = null, ll
           else { need(TEMPLATE_IDS.includes(o.template), "bad_template", "قالب غير معروف", { available: TEMPLATE_IDS }); doc = await templateDocument(o.template, { name: name || "موقعي", lang: language, rng }); }
           if (name) doc.site.name = name; provider = "template:" + (o.template || "freeform");
         } else { doc = newDocument({ name: name || "موقعي", lang: language }); provider = "manual"; }
-        doc = validateDocument(doc); const r = { project, owner, source, provider, doc, rev: 1, createdAt: now(), updatedAt: now(), history: [], snapshots: {}, publishes: [], notes, reference: reference ? { url: reference.url, title: reference.title, notice: reference.notice } : null };
+        doc = validateDocument(doc); const r = { project, owner, source, provider, doc, rev: 1, createdAt: now(), updatedAt: now(), history: [], snapshots: {}, publishes: [], notes, reference: reference ? { url: reference.url, title: reference.title, notice: reference.notice } : null, architect: arch };
         stamp(r, "create", `إنشاء (${source})`, owner); await save(r); return view(r);
       });
     },
@@ -124,6 +130,7 @@ export function createSiteEngine({ state, storage, jobs, publishFiles = null, ll
     async history(owner, project) { const r = await load(project, owner); return { history: r.history, snapshots: Object.keys(r.snapshots || {}).map(Number) }; },
     async remove(owner, project) { return withLock(project, async () => { await load(project, owner); await state.delete(COL, project); return { ok: true }; }); },
   };
-  const view = (r) => ({ rev: r.rev, source: r.source, provider: r.provider, doc: r.doc, notes: r.notes || [], reference: r.reference, publishedRev: r.publishes?.at(-1)?.rev ?? null, updatedAt: r.updatedAt });
+  const view = (r) => ({ rev: r.rev, source: r.source, provider: r.provider, doc: r.doc, notes: r.notes || [], reference: r.reference, publishedRev: r.publishes?.at(-1)?.rev ?? null, updatedAt: r.updatedAt, architect: r.architect || null });
+  api.architect = architect;
   return api;
 }

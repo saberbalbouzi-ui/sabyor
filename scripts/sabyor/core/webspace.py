@@ -23,5 +23,5 @@ def render_web_page(page, lang, ver_site, ver_acct):
     bar = (f'<a class="bi" href="{k["account"]}">{_w("user")}<span>{esc(k["w"]["bar"]["account"])}</span></a>'
            f'<a class="bi hot" href="{k["home_rel"]}">{_w("home")}<span>{esc(k["w"]["menu"]["home"])}</span></a>')
     return document(page, lang, ver_acct, main, page["id"], True, sub, "bld-page web-page", bar, csp=_csp(),
-                    scripts=("portal-auth.js", "portal-sites.js", "portal-web.js"), css_extra=("builder.css", "webspace.css"),
+                    scripts=("portal-auth.js", "portal-sites.js", "portal-describe.js", "portal-web.js"), css_extra=("builder.css", "webspace.css"),
                     i18n_extra={"builder": b, "web": w}, metas_extra={"sabyor-core": CORE_URL, "sabyor-core-caps": CORE_CAPS})

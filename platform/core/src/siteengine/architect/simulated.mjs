@@ -93,3 +93,14 @@ export const FAULTS = Object.freeze({
   anchor_missing: { expect: { outcome: "ok", warn: "anchor_missing" }, make: (v) => withText(v, (b) => { b.pages = b.pages.map((p) => ({ ...p, sections: p.sections.filter((s) => s.kind !== "contact") })).filter((p) => p.sections.length); b.pages[0].sections[0].cta.target = "contact"; }) },
   superlative: { expect: { outcome: "ok", warn: "superlative" }, make: (v) => withText(v, (b) => { b.pages[0].sections[1].text += " We are the best in town."; }) },
 });
+
+/** سكربت fixture تلقائي للمحاكاة: يقرأ لغة/اسم/عروض/صفحات الاستراتيجية من الطلب نفسه ويعيد مخططاً صالحاً من العقد (synthesizeValid).
+ *  للاختبار المحلي فقط (لا يعمل إلا عبر createSimulatedProvider المحروس)؛ ليس جودة نموذج. */
+export function fixtureScript({ manifest = DEFAULT_MANIFEST } = {}) {
+  const grab = (txt, tag) => { const m = new RegExp("<" + tag + ">\\s*([\\s\\S]*?)\\s*</" + tag + ">").exec(String(txt || "")); try { return m ? JSON.parse(m[1]) : null; } catch { return null; } };
+  return (n, req) => {
+    const d = grab(req.prompt, "customer_data") || {}, st = grab(req.prompt, "strategy") || {}, lang = ["ar", "fr", "en"].includes(d.language) ? d.language : "ar";
+    const pages = (st.pages || []).map((x) => x.id).filter(Boolean);
+    return { blueprint: synthesizeValid({ lang, name: d.business?.name || "Site", offerings: d.business?.offerings || [], pages: pages.length ? pages : ["index"] }, req.schema || null, manifest) };
+  };
+}

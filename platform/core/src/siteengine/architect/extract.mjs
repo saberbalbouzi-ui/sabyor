@@ -38,7 +38,7 @@ export function detectFields(text, { max = 2 } = {}) {
 const CUE = /(?:نقدّم|نقدم|نوفّر|نوفر|نبيع|نصنع|نختص في|نقوم ب|we offer|we sell|we provide|we make|we specialize in|we specialise in|offering|offers|providing|selling|specializing in|nous proposons|nous vendons|nous offrons|nous fabriquons|nous réalisons|proposant|propose|services?\s*:|produits?\s*:|products?\s*:|خدماتنا\s*:|منتجاتنا\s*:)\s*/iu;
 const BULLET = /^\s*(?:[-*•·–—]|\d+[.)])\s+/;
 const DET = /^(?:des|les|du|de la|de l'|d'|un|une|le|la|l'|the|a|an|some|our|nos|notre)\s+/iu;
-const cleanItem = (x) => cleanText(x.replace(BULLET, "").replace(/[.:!؟?]+$/u, "").trim().replace(DET, ""), 60);
+const cleanItem = (x) => cleanText(x.replace(BULLET, "").replace(/^[\s:：\-–—]+/u, "").replace(/[.:!؟?]+$/u, "").trim().replace(DET, ""), 60);
 /** عناصر قوائم محتملة: أسطر بنقاط، أو ما بعد عبارة عرض («نقدّم/we offer…») مفصولاً بفواصل/«و»/and/et. */
 export function extractOfferings(text) {
   const raw = String(text ?? ""), items = [];

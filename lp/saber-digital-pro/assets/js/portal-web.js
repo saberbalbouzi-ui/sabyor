@@ -212,9 +212,14 @@
       var cards = el("div", "web-mcs");
       [["ai", "wand"], ["template", "tpl"], ["manual", "blank"]].forEach(function (m) {
         var c = el("article", "web-mc"), r = el("div", "ring"); r.appendChild(ico(m[1])); c.appendChild(r); c.appendChild(el("h3", "", t("cr.m." + m[0]))); c.appendChild(el("p", "", t("cr.m." + m[0] + "_d")));
-        var b = button(t("cr.go." + m[0]), "primary", "send", function () { method = m[0]; stepTwo(); }); b.setAttribute("data-v", m[0]); c.appendChild(b); cards.appendChild(c);
+        var b = button(t("cr.go." + m[0]), "primary", "send", function () { method = m[0]; if (method === "ai") describeStart(); else stepTwo(); }); b.setAttribute("data-v", m[0]); c.appendChild(b); cards.appendChild(c);
       }); host.appendChild(cards);
       var im = el("p", "web-alt", t("cr.importHint") + " "); var a = el("a", "", t("cr.importLink")); a.href = "#import"; im.appendChild(a); host.appendChild(im);
+    }
+    function describeStart() {
+      if (!window.SabyorDescribe) { clear(host); host.appendChild(backLink()); host.appendChild(flashBox); flash(t("err.generic")); return; }
+      window.SabyorDescribe.start({ host: host, lang: lang, el: el, button: button, input: input, textarea: textarea, field: field, chips: chips, help: help, card: card, state: state, loading: loading, clear: clear, flash: flash, flashBox: flashBox, ico: ico,
+        t: t, call: call, errText: errText, P: P, editorHref: editorHref, slugify: slugify, SLUG_RE: SLUG_RE, onBack: stepOne, onTemplate: function () { method = "template"; stepTwo(); } });
     }
     function stepTwo() {
       clear(host); flash(""); host.appendChild(button(t("cr.change"), "sec", "chevi", stepOne)); host.appendChild(el("h2", "web-h1", t("cr.m." + method))); host.appendChild(help(t("cr.m." + method + "_d"))); host.appendChild(flashBox);
@@ -224,18 +229,15 @@
       form.appendChild(el("h3", "", t("cr.step2"))); form.appendChild(field("web-name", t("cr.name"), name)); form.appendChild(field("web-addr", t("cr.address"), addr, t("cr.addressHelp")));
       var lw = el("div", "bld-f"); lw.appendChild(el("p", "bld-lab", t("cr.lang")));
       lw.appendChild(chips([{ v: "ar", label: "AR" }, { v: "fr", label: "FR" }, { v: "en", label: "EN" }], lang, function (v) { lang = v; }, t("cr.lang"))); form.appendChild(lw);
-      var brief = textarea("", 5, 2000);
-      if (method === "ai") form.appendChild(field("web-brief", t("cr.brief"), brief, t("cr.briefHelp")));
       if (method === "template") { var tw = el("div", "bld-f"); tw.appendChild(el("p", "bld-lab", t("cr.template"))); tw.appendChild(chips(TEMPLATES.map(function (x) { return { v: x, label: t("cr.tpl." + x) }; }), tpl, function (v) { tpl = v; }, t("cr.template"))); form.appendChild(tw); }
       var submit = button(t("cr.submit"), "primary", "plus"); submit.type = "submit"; form.appendChild(submit);
       form.addEventListener("submit", function (ev) {
         ev.preventDefault(); if (sending) return; flash("");
-        var nm = name.value.trim(), id = addr.value.trim().toLowerCase(), bf = brief.value.trim();
+        var nm = name.value.trim(), id = addr.value.trim().toLowerCase();
         if (!nm) { flash(A.tr("builder.err.bad_request")); name.focus(); return; }
         if (!created && !SLUG_RE.test(id)) { flash(A.tr("builder.err.bad_project")); addr.focus(); return; }
-        if (method === "ai" && (bf.length < 8 || bf.length > 2000)) { flash(A.tr("builder.err.bad_request")); brief.focus(); return; }
         sending = true; submit.disabled = true; submit.lastChild.textContent = t("cr.creating");
-        var body = { source: method, language: lang, name: nm }; if (method === "ai") body.brief = bf; if (method === "template") body.template = tpl;
+        var body = { source: method, language: lang, name: nm }; if (method === "template") body.template = tpl;
         var step = created ? Promise.resolve() : call("POST", "/v1/projects", { name: nm, id: id }).then(function () { created = id; });
         step.then(function () { return call("POST", P(created, "/site"), body); }).then(function () { location.href = editorHref(created, "index"); }, function (e) {   /* الإنشاء ينتهي في SABYOR Builder للمعاينة والتعديل؛ لوحة الموقع تبقى متاحة من داخله */
           sending = false; submit.disabled = false; submit.lastChild.textContent = t("cr.submit"); if (created) addr.disabled = true; flash(errText(e));
@@ -351,7 +353,7 @@
   }
   function loadSite(id) {
     return Promise.all([call("GET", P(id)), siteOrNull(id)]).then(function (a) {
-      D = { id: id, project: a[0] && a[0].project ? a[0] : { project: a[0] || {} }, rev: a[1] && a[1].rev, updatedAt: a[1] && a[1].updatedAt, doc: a[1] && a[1].doc, status: a[1] && a[1].status, tab: dTab(), q: Promise.resolve() }; return D;
+      D = { id: id, project: a[0] && a[0].project ? a[0] : { project: a[0] || {} }, rev: a[1] && a[1].rev, updatedAt: a[1] && a[1].updatedAt, doc: a[1] && a[1].doc, status: a[1] && a[1].status, architect: a[1] && a[1].architect || null, tab: dTab(), q: Promise.resolve() }; return D;
     });
   }
   function pageOf(slug) { var ps = D.doc ? D.doc.pages : []; for (var i = 0; i < ps.length; i++) if (ps[i].slug === slug) return ps[i]; return null; }
@@ -412,6 +414,13 @@
     if (D.doc) { stat(t("ov.pages"), D.doc.pages.length); stat(t("ov.rev"), D.rev); }
     var vb = stat(t("d.vers"), "—"); D.panel.appendChild(stats);
     call("GET", P(D.id, "/versions")).then(function (r) { vb.textContent = String((r.versions || []).length); }, function () { });
+    if (D.doc && D.architect && D.architect.needsReview) {      /* مسودة مولَّدة من الوصف: تُراجَع قبل النشر؛ تُظهر ما ينقصها بصدق (لا اختلاق) */
+      var ac = card(t("ov.arch.title")); ac.setAttribute("data-draft-review", ""); ac.appendChild(help(t("ov.arch.body")));
+      var n = (D.architect.placeholders || []).length + ((D.architect.review && D.architect.review.items) || []).length;
+      ac.appendChild(el("p", "bld-help", n ? t("ov.arch.count", { n: n }) : t("ov.arch.none")));
+      if (D.architect.simulated) { var sm = el("p", "bld-flash warn", t("ov.arch.sim")); sm.setAttribute("data-simulated", ""); ac.appendChild(sm); }
+      var ab = el("div", "bld-actions"); ab.appendChild(link(t("ov.arch.open"), editorHref(D.id, "index"), "primary", "edit")); ac.appendChild(ab); D.panel.appendChild(ac);
+    }
     var hc = card(t("d.status")), hl = el("p", "web-health", ""); hc.appendChild(hl); D.panel.appendChild(hc);
     call("GET", P(D.id, "/health")).then(function (h) {
       if (!h || !h.live) { hl.textContent = t("d.health.none"); return; }

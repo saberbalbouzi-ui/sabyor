@@ -48,7 +48,7 @@ export const BRIEF_LABELS = Object.freeze({
   style: t("الطابع", "Style", "Style"), siteType: t("نوع الموقع", "Type de site", "Site type"), pages: t("الصفحات المقترحة", "Pages proposées", "Proposed pages"),
   details: t("تفاصيل إضافية", "Détails supplémentaires", "Extra details"), available: t("المعلومات المتوفرة", "Informations disponibles", "Information provided"),
   missing: t("المعلومات الناقصة", "Informations manquantes", "Missing information"), words: t("بكلماتك", "Avec vos mots", "In your words"),
-  notes: t("ملاحظات", "Remarques", "Notes"), none: t("غير محدد", "Non précisé", "Not specified"), suggested: t("مقترح", "suggéré", "suggested"), confirmed: t("مؤكَّد", "confirmé", "confirmed"), core: t("أساسية", "essentielle", "core"),
+  notes: t("ملاحظات", "Remarques", "Notes"), none: t("غير محدد", "Non précisé", "Not specified"), suggested: t("مقترح", "suggéré", "suggested"), confirmed: t("مؤكَّد", "confirmé", "confirmed"), core: t("أساسية", "essentielle", "required"),
 });
 export const DISCLOSURE = Object.freeze(t(
   "سيُرسَل هذا الوصف إلى مزوّد الذكاء الاصطناعي لتوليد موقعك. بيانات الاتصال التي أدخلتَها في خاناتها (الهاتف، البريد، العنوان…) لا تُرسَل؛ أما ما كتبتَه بحرّية في «بكلماتك» والملاحظات فيُرسَل كما هو، فلا تضع فيه بيانات خاصة.",

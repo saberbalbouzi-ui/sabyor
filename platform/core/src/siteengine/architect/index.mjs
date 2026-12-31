@@ -3,7 +3,7 @@ export { buildManifest, DEFAULT_MANIFEST, KIND_META, PRESETS, FACT_KEYS, SITE_TY
 export { runArchitect, evaluateOutput, seededRng, PIPELINE_VERSION, MAX_REPAIRS } from "./pipeline.mjs";
 export { checkSchema } from "./schema-check.mjs";
 export { buildContext, textNodes, v3Coverage, v4Links, v5Fabrication, v6Language, v7Quality } from "./validators.mjs";
-export { createSimulatedProvider, synthesizeValid, fillSchema, FAULTS, SIMULATED_ID, SIMULATED_BADGE } from "./simulated.mjs";
+export { createSimulatedProvider, fixtureScript, synthesizeValid, fillSchema, FAULTS, SIMULATED_ID, SIMULATED_BADGE } from "./simulated.mjs";
 export { buildOutputSchema, SCHEMA_KEYWORDS } from "./schema.mjs";
 export { validateBlueprintV2 } from "./blueprint-v2.mjs";
 export { validateProfile } from "./profile.mjs";
@@ -22,3 +22,5 @@ export { BRIEF_VERSION, composeBrief, confirmGeneration, sameHash, profileFor } 
 export { FACT_CLASSES, resolveFactRefs, resolveBlueprintFacts, provenanceMap, reviewReport, placeholderFor } from "./facts-policy.mjs";
 export { DIR, GOALS, PAGES, VISUAL_PAGES, PRESET_LABELS, SITE_TYPE_LABELS, FACT_LABELS, DISCLOSURE, BRIEF_LABELS } from "./vocab.mjs";
 export { sealSpec, isSealed, useSealed, leakCount, assertNoLeak, toClientBrief, confirmGenerationSealed } from "./sealed.mjs";
+
+export * from "./service.mjs";

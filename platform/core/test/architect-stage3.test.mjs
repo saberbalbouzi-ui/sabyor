@@ -74,7 +74,7 @@ test("3.6 لا شيء يصل المتصفح يحمل أسطر البرومبت �
   }
 });
 test("3.7 قائمة مستورِدي وحدات Architect مغلقة: لا مستورد خارج النواة واختباراتها (أي ربط خادمي لاحق يحدّث هذه القائمة عمداً)", () => {
-  const ALLOWED_PREFIX = ["platform/core/src/siteengine/", "platform/core/test/"], hits = [];
+  const ALLOWED_PREFIX = ["platform/core/src/siteengine/", "platform/core/test/", "platform/core/e2e/"], hits = [];
   for (const root of ["platform", "scripts", "lp", ".github"]) for (const f of walk(join(REPO, root), /\.(m?js|cjs|ts|py|ya?ml|html?)$/i)) {
     const rel = relative(REPO, f).split(sep).join("/"); if (ALLOWED_PREFIX.some((p) => rel.startsWith(p)) || rel.includes("node_modules")) continue;
     if (/siteengine\/architect/.test(readFileSync(f, "utf8"))) hits.push(rel);

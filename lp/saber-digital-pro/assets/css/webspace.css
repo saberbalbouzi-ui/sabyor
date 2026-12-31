@@ -113,3 +113,31 @@ input[type=color]{min-height:46px;padding:4px;cursor:pointer}
   .web-promo .wi{width:30px;height:30px;color:var(--accent)}
   .web-promo-go{color:var(--accent);font-weight:800;font-size:.875rem}
 }
+/* From Description: معالج الإنشاء من وصف النشاط */
+.fd-steps{flex-direction:row;flex-wrap:wrap;gap:8px 14px;margin:6px 0 2px}
+.fd-steps li{gap:8px;opacity:.6;font-size:.875rem}
+.fd-steps li.on{opacity:1;font-weight:800}
+.fd-steps li i{width:26px;height:26px;font-size:.8125rem}
+.bld-flash.warn{background:var(--warn-bg);color:var(--warn-tx)}
+.fd-count{text-align:end}
+.fd-tips{margin:0;padding-inline-start:20px;color:var(--mute);font-size:.9375rem;display:flex;flex-direction:column;gap:4px}
+.fd-tips:empty{display:none}
+.fd-helper{padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--fld)}
+.fd-helper>summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.fd-helper>.bld-f,.fd-helper>.btn{margin-top:10px}
+.fd-sug{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--lime-line2);border-radius:18px;background:var(--card)}
+.fd-sg,.fd-pg,.fd-skip,.fd-confirm{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.fd-sg input,.fd-pg input,.fd-skip input,.fd-confirm input{width:22px;height:22px;flex:none}
+.fd-sgk{color:var(--mute);font-size:.8125rem;min-width:84px}
+.fd-sugb{font-style:normal;font-size:.8125rem;padding:2px 10px;border-radius:999px;background:var(--btn2);color:var(--mute)}
+.fd-skip{color:var(--mute);font-size:.9375rem}
+.fd-prog{height:8px;border-radius:999px;background:var(--btn2);overflow:hidden}
+.fd-prog i{display:block;height:100%;background:linear-gradient(var(--lime-a),var(--lime-b));transition:width .2s}
+.fd-row{display:flex;flex-direction:column;gap:10px}
+.fd-brief{display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere;line-height:1.7}
+.fd-kv{margin:0}.fd-kv b{font-weight:800;margin-inline-end:4px}
+.fd-bl{margin:0;padding-inline-start:22px}
+.fd-quote{margin:4px 0 0;padding:8px 14px;border-inline-start:3px solid var(--lime-line2);color:var(--mute);font-style:italic}
+.fd-pages,.fd-missing{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fd-missing{list-style:disc;padding-inline-start:20px;color:var(--mute)}
+@media(min-width:640px){.fd-row{flex-direction:row;flex-wrap:wrap}.fd-row .btn{flex:0 0 auto}}

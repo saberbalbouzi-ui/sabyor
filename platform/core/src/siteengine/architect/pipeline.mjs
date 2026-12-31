@@ -11,7 +11,7 @@ import { checkSchema } from "./schema-check.mjs";
 import { buildContext, v3Coverage, v4Links, v5Fabrication, v6Language, v7Quality } from "./validators.mjs";
 import { SIMULATED_BADGE, SIMULATED_ID } from "./simulated.mjs";
 import { DEFAULT_MANIFEST } from "./manifest.mjs";
-import { sha256, stable } from "./util.mjs";
+import { sha256, stable, cleanText } from "./util.mjs";
 import { blueprintToDocument } from "../blueprint.mjs";
 
 export const PIPELINE_VERSION = "0.6.0";
@@ -66,6 +66,8 @@ export async function runArchitect({ sealed, rawInput, strategyPages = [], provi
     const ev = evaluateOutput(parsed.value, { schema, ctx, manifest, contact, availableFacts });
     if (ev.fail) { rec.stages.push({ attempt, stage: ev.fail.stage, code: ev.fail.code }); if (attempt === MAX_REPAIRS) return fail(ev.fail.stage, ev.fail.code, ev.fail.issues); errors = ev.fail.issues; rec.repaired = true; continue; }
 
+    /* اسم النشاط ولغة الموقع من العميل لا من النموذج (حقيقة يملكها العميل) */
+    { const nm = cleanText(rawInput?.business?.name, 80); if (nm) ev.bp.site.name = nm; ev.bp.site.lang = lang; }
     /* نجاح V1–V4/V6: حلّ الحقائق من بيانات العميل (الخادم) ثم المستند */
     const factVals = {}; for (const k of availableFacts) factVals[k] = String(rawInput.facts[k]);
     const rf = resolveBlueprintFacts(ev.bp, factVals, { lang });
