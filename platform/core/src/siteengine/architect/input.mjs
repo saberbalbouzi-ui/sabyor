@@ -18,7 +18,7 @@ export function normalizeInput(raw, manifest = DEFAULT_MANIFEST) {
   const facts = { ...contact, address: cleanText(f.address, 160), hours: cleanText(f.hours, 120), founded_year: /^\d{4}$/.test(String(f.founded_year ?? "")) ? String(f.founded_year) : "" };
   for (const k of Object.keys(facts)) if (!facts[k]) delete facts[k];
   const det = isObj(b.details) ? b.details : {}, details = {};
-  for (const k of Object.keys(det).sort().slice(0, 8)) { if (!/^[a-z][a-z0-9_]{1,30}$/.test(k)) continue; const v = Array.isArray(det[k]) ? det[k].slice(0, 6).map((x) => cleanText(x, 60)).filter(Boolean).join(", ") : cleanText(det[k], 200); if (v) details[k] = v; }
+  for (const k of Object.keys(det).sort().slice(0, 8)) { if (!/^[a-z][a-z0-9_]{1,30}$/.test(k) || k in Object.prototype || k === "prototype") continue; const v = Array.isArray(det[k]) ? det[k].slice(0, 6).map((x) => cleanText(x, 60)).filter(Boolean).join(", ") : cleanText(det[k], 200); if (v) details[k] = v; }
   const data = {
     language: lang,
     business: { name, field: cleanText(b.field, 40), subtype: cleanText(b.subtype, 40), summary: cleanText(b.summary, 600), offerings: list(b.offerings, 8, 80), audience: cleanText(b.audience, 200), region: cleanText(b.region, 120), goal: cleanText(b.goal, 60), ...(Object.keys(details).length ? { details } : {}) },

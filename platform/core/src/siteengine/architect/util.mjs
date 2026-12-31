@@ -15,5 +15,6 @@ export const deepFreeze = (o) => { if (o && typeof o === "object" && !Object.isF
 const HIDDEN = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb]/g;
 /** نص عميل → نص عادي آمن للتضمين كبيانات: بلا وسوم/أقواس زاوية، بلا محارف مخفية، بلا {{ }}، مسافات مطبّعة، مقتطع. */
 export function cleanText(v, n) {
-  return String(v ?? "").normalize("NFKC").replace(HIDDEN, " ").replace(/[<>]/g, " ").replace(/\{\{|\}\}/g, " ").replace(/`{3,}/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+  const raw = typeof v === "string" ? v : typeof v === "number" && Number.isFinite(v) ? String(v) : ""; /* كائن/مصفوفة/دالة/قيمة منطقية ⇒ فارغ، لا «[object Object]» في الموجّه */
+  return raw.normalize("NFKC").replace(HIDDEN, " ").replace(/[<>]/g, " ").replace(/\{\{|\}\}/g, " ").replace(/`{3,}/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 }
