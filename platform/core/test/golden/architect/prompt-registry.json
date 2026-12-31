@@ -1,0 +1,147 @@
+{
+  "registryVersion": 1,
+  "note": "بصمات SHA-256 فقط، بلا نص برومبت. الإصدار المسجَّل لا يُعدَّل: أي تغيير في النص يستلزم رفع PROMPT_VERSION وإضافة مدخل جديد.",
+  "versions": {
+    "0.1.0": {
+      "layerVersions": {
+        "platform": "1.1.0",
+        "capabilities": "1.0.0",
+        "profile": "1.0.0",
+        "customer": "1.0.0",
+        "strategy": "1.0.0",
+        "design": "1.0.0",
+        "content": "1.0.0",
+        "output": "1.0.0"
+      },
+      "manifest": "63a9220de593f37e940d3ca9baa85382ec04179d209a84511ecab4f8329c8860",
+      "entries": {
+        "generic/ar": {
+          "specHash": "a62adbb5a3b2bcab1f8d4f667ec9cb27c0d80141a0d6a35cabe0426d24af1a93",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "db95e1c68942e54ce1062e73bb67a947fd57d3f4f598f02cb99dc2ed39209e02",
+          "prompt": "7d7a87457fc68bc13f252a4a658c6b865b1b32306785c4f21a4eb750c519e502",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "generic/fr": {
+          "specHash": "99ab7ad7f73c89f4c1e1225b79be3f75392696d90defcb79e1808aa3e98ed0d7",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "db95e1c68942e54ce1062e73bb67a947fd57d3f4f598f02cb99dc2ed39209e02",
+          "prompt": "0ecac64debe098a51e297c643b4a48fe2f357e218113f127748572e40a6067e5",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "generic/en": {
+          "specHash": "6f85c53a3fb9a59ff28c832c45a948eedd9b34a2d7f8079c36bce83a1d692243",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "db95e1c68942e54ce1062e73bb67a947fd57d3f4f598f02cb99dc2ed39209e02",
+          "prompt": "42bac9e47d527ebf081a1a3b50da65b8e022502196b642a2e62516d5d58ce860",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "restaurants/ar": {
+          "specHash": "35695aeb5b2fd45ddfa9eac80b38c2db2cd27dec9f300c6eeeb1e4fef28d341c",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "d3b681238c53cf33d20b44c1077708f3e1db390915d8ced0f18618250b518098",
+          "prompt": "38da1abc8d569121a0bafe007a4ce597e0e7523255ca3528350a2ab17cefa713",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "restaurants/fr": {
+          "specHash": "0eb54b43528f69223df8e1868549efda51b1fc9bcb891b3aa2ecc51ae296e344",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "d3b681238c53cf33d20b44c1077708f3e1db390915d8ced0f18618250b518098",
+          "prompt": "ce62722f7d72ffb51f5dd4bed6021a80ff9144485dcb72864c4545fc6780eb61",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "restaurants/en": {
+          "specHash": "d6b9ecb1e14e335d632f4b81a9af09d763c280471548ff12b8f229e423e577c1",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "d3b681238c53cf33d20b44c1077708f3e1db390915d8ced0f18618250b518098",
+          "prompt": "d0f54f68a056dafcb1d0fa7a77b38baac3f3353a50052768e2da20a4f6bbb327",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "professional-services/ar": {
+          "specHash": "76cfdd1642f43487b6238e3b1c344046391857dbf953c805bd7f0d03e997d52f",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "58e2e6261b027f102d24d28721009fa66a18a11309944c0ea6cce54b24b30799",
+          "prompt": "f16e6b2cb9824b7448c1292188678b3e544ed7c56ef35b2b85ac361b202bd1f5",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "professional-services/fr": {
+          "specHash": "dc421e76a7f4e7c25c817b3af5c43f3841ebc824977d92ab7f842912b22e9bd1",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "58e2e6261b027f102d24d28721009fa66a18a11309944c0ea6cce54b24b30799",
+          "prompt": "251fce68071a4b2c58cddf70f7ccfbe4f4a601d7c7ad98a13203bd9427863a05",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "professional-services/en": {
+          "specHash": "6c4aad4d52ee6fe993abb54668dd5aeb2e5723e509024a02560a19d3fb124ec8",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "58e2e6261b027f102d24d28721009fa66a18a11309944c0ea6cce54b24b30799",
+          "prompt": "04d4573ae9832b37eda322c644629d48cdad384f5ea2a2ce1d8a81d49d825966",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "health-beauty/ar": {
+          "specHash": "33b5091e20bc6c94986dec31dcf4eb31dd47d5c1004dac020ea1b65d4a65859a",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "40d7b0dc914b773b9cc1f84731d30724e870acd842bf61986e28bfbb2c1318e7",
+          "prompt": "aec9320925ac0d26a86c5dbad2ef5cb56d02d6fb39068490fe1eb695a7711f51",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "health-beauty/fr": {
+          "specHash": "2d8ca10a719d15777fd75c381596d3f591566357f72ff051440fe099320a7d70",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "40d7b0dc914b773b9cc1f84731d30724e870acd842bf61986e28bfbb2c1318e7",
+          "prompt": "5ddaf1a5ccbab0c217a502ab69f7e271fcd675ae696b85b749d78e771bca6542",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "health-beauty/en": {
+          "specHash": "88cfcf0e7b55b3763d75abd22f5acd46bfc23a891fd5d8a01f7f524adfb410a8",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "40d7b0dc914b773b9cc1f84731d30724e870acd842bf61986e28bfbb2c1318e7",
+          "prompt": "d811667ec961bc1ec0ddaa5543d4e55ec0dc852bb01b3c5d77f9c675d38c98a8",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "engineering/ar": {
+          "specHash": "5811baf4c83e6d2789348dde43c20996ab9f8cfdedbb238d0089271253d26e47",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "95d1761092dad09e71117643c0b46efd5b9dcc265567f36d4ee8cbce7eb19f86",
+          "prompt": "016dd330e5506b08eb1c3f0e118bfc15560653341a4cce942ce428892f11e0e2",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "engineering/fr": {
+          "specHash": "8782cf5f051c70aebe23dddf69d99427ae1f9c8d4cc420a2ba8b5f2842157ea3",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "95d1761092dad09e71117643c0b46efd5b9dcc265567f36d4ee8cbce7eb19f86",
+          "prompt": "085891ea2542ffb434050a7a3ec864eef7a5d0837a8b26eba393265c283343ea",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "engineering/en": {
+          "specHash": "e626e1cb721a0b836938b4c125f474981989b5984fb7118680adab4d670c490e",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "95d1761092dad09e71117643c0b46efd5b9dcc265567f36d4ee8cbce7eb19f86",
+          "prompt": "b6e9590cbd569427bc621ea24a60c0354556edb410c12b0f1348dc14f21fcd26",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "stores/ar": {
+          "specHash": "19ca5e53c0157206f21129b22d5a5fb0314acaff89c52343b3290aa74e932f7a",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "753177d577e0584fbb2401ef7537faca25dc1cb4a210049a2adc6e38d8b2b5e1",
+          "prompt": "85610dae370d38bb4b5f01bb4e8a68dde0f423d35fea4b52dbe5db58377422cf",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "stores/fr": {
+          "specHash": "1466251cc977ab4626578ade2c0d0c5c60432195e22464a082a22ba41bbe38bf",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "753177d577e0584fbb2401ef7537faca25dc1cb4a210049a2adc6e38d8b2b5e1",
+          "prompt": "24b88a5c36ab0a6f45208fda144328e5788a7f3d607e82d61340cd46b7e34b64",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        },
+        "stores/en": {
+          "specHash": "1b7d0965168615c65b5f6f68201e6c45fc6a78d468b44d747d3b0e19f3799295",
+          "fingerprint": "841ad6db93c4b9f0550044cdf086e72e1430dfcaf29ff308c355d6e32c8eecf8",
+          "system": "753177d577e0584fbb2401ef7537faca25dc1cb4a210049a2adc6e38d8b2b5e1",
+          "prompt": "0d4127444afd2e1334383d789ad62ae5ac4fa5d3ebbe3ff4813dc83ae1bf3b78",
+          "schema": "1f35b369b44f77db967c1ccc49d89449a33588e94a2e4acc49bcc4a0705fd5ca"
+        }
+      }
+    }
+  }
+}

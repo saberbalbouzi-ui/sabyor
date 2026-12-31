@@ -17,3 +17,4 @@ export { draftStrategy, toPromptStrategy } from "./strategy.mjs";
 export { BRIEF_VERSION, composeBrief, confirmGeneration, sameHash, profileFor } from "./brief.mjs";
 export { FACT_CLASSES, resolveFactRefs, resolveBlueprintFacts, provenanceMap, reviewReport, placeholderFor } from "./facts-policy.mjs";
 export { DIR, GOALS, PAGES, VISUAL_PAGES, PRESET_LABELS, SITE_TYPE_LABELS, FACT_LABELS, DISCLOSURE, BRIEF_LABELS } from "./vocab.mjs";
+export { sealSpec, isSealed, useSealed, leakCount, assertNoLeak, toClientBrief, confirmGenerationSealed } from "./sealed.mjs";
