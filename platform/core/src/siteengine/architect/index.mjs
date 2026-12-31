@@ -1,5 +1,9 @@
 export { buildSpec } from "./spec.mjs";
 export { buildManifest, DEFAULT_MANIFEST, KIND_META, PRESETS, FACT_KEYS, SITE_TYPES, LANGS, IMAGE_POLICY, MANIFEST_VERSION } from "./manifest.mjs";
+export { runArchitect, evaluateOutput, seededRng, PIPELINE_VERSION, MAX_REPAIRS } from "./pipeline.mjs";
+export { checkSchema } from "./schema-check.mjs";
+export { buildContext, textNodes, v3Coverage, v4Links, v5Fabrication, v6Language, v7Quality } from "./validators.mjs";
+export { createSimulatedProvider, synthesizeValid, fillSchema, FAULTS, SIMULATED_ID, SIMULATED_BADGE } from "./simulated.mjs";
 export { buildOutputSchema, SCHEMA_KEYWORDS } from "./schema.mjs";
 export { validateBlueprintV2 } from "./blueprint-v2.mjs";
 export { validateProfile } from "./profile.mjs";
