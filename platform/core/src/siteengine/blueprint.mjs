@@ -6,8 +6,8 @@ import { cleanColor, cleanHref, newDocument, validateDocument, rid } from "./sch
 
 export const SECTION_KINDS = Object.freeze(["hero", "features", "about", "stats", "faq", "cta", "contact", "list", "text"]);
 export const BP_LIMITS = Object.freeze({ pages: 8, sections: 12, items: 8, text: 600, head: 120 });
-const plain = (v, n) => String(v ?? "").replace(/<[^>]*>/g, " ").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
-const slugOf = (s, fb) => { const x = String(s ?? "").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40); return x || fb; };
+export const plain = (v, n) => String(v ?? "").replace(/<[^>]*>/g, " ").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+export const slugOf = (s, fb) => { const x = String(s ?? "").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40); return x || fb; };
 
 function cleanSection(s) {
   if (!s || typeof s !== "object") return null; const kind = SECTION_KINDS.includes(s.kind) ? s.kind : "text";
@@ -16,10 +16,18 @@ function cleanSection(s) {
   const image = s.image && typeof s.image === "object" ? { prompt: plain(s.image.prompt, 300), alt: plain(s.image.alt, 120) } : null;
   return { kind, heading: plain(s.heading, BP_LIMITS.head), text: plain(s.text, BP_LIMITS.text), items, cta: cta && cta.label ? cta : null, image: image && image.prompt ? image : null };
 }
-/** ينقّي مخرجات المزوّد. يرمي bad_blueprint إن لم يبقَ ما يُبنى عليه. */
-export function validateBlueprint(raw) {
+/** بيانات الاتصال حقائق يملكها العميل: لا تُقبل من مخرجات النموذج أبداً، وتُمرَّر هنا من مدخلاته الموثوقة فقط (واتساب/هاتف/بريد، منقّاة). */
+export function cleanContact(c) {
+  c = c && typeof c === "object" && !Array.isArray(c) ? c : {}; const o = {}, num = (v) => String(v ?? "").replace(/[^\d+]/g, "").slice(0, 20), ok = (v) => v.replace(/\D/g, "").length >= 6;
+  const wa = num(c.whatsapp), ph = num(c.phone), em = String(c.email ?? "").trim();
+  if (ok(wa)) o.whatsapp = wa; if (ok(ph)) o.phone = ph;
+  if (em.length <= 254 && /^[^\s@<>"'`,;]{1,64}@[^\s@<>"'`,;]{1,190}\.[A-Za-z]{2,}$/.test(em)) o.email = em;
+  return o;
+}
+/** ينقّي مخرجات المزوّد. يرمي bad_blueprint إن لم يبقَ ما يُبنى عليه. opts.contact = بيانات اتصال العميل الموثوقة (اختيارية)؛ site.contact القادم من النموذج يُهمَل دائماً. */
+export function validateBlueprint(raw, { contact = null } = {}) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new CoreError("bad_blueprint", "مخرجات الذكاء ليست مخططاً صالحاً");
-  const site = { name: plain(raw.site?.name, 80), tagline: plain(raw.site?.tagline, 160), lang: ["ar", "fr", "en"].includes(raw.site?.lang) ? raw.site.lang : "ar", contact: raw.site?.contact && typeof raw.site.contact === "object" ? raw.site.contact : {} };
+  const site = { name: plain(raw.site?.name, 80), tagline: plain(raw.site?.tagline, 160), lang: ["ar", "fr", "en"].includes(raw.site?.lang) ? raw.site.lang : "ar", contact: cleanContact(contact) };
   const theme = { primary: cleanColor(raw.theme?.primary), accent: cleanColor(raw.theme?.accent), dark: cleanColor(raw.theme?.dark) };
   const used = new Set(); let n = 0;
   const pages = (Array.isArray(raw.pages) ? raw.pages : []).slice(0, BP_LIMITS.pages).map((p, i) => {
