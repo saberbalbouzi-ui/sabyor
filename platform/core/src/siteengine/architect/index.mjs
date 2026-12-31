@@ -10,3 +10,10 @@ export { classifyProviderOutcome, parseModelJson } from "./provider-contract.mjs
 export { PROMPT_VERSION, LAYER_VERSIONS } from "./layers.mjs";
 export { stable, sha256 } from "./util.mjs";
 export { default as GENERIC_PROFILE } from "./profiles/generic.mjs";
+export { PROFILES, GENERIC, PROFILE_IDS, resolveProfiles, mergeProfiles } from "./profiles/index.mjs";
+export { CORE_QUESTIONS, REQUIRED_IDS, STATE_VERSION, STEP_SIZE, newState, questionsFor, nextQuestions, applyAnswer, skipQuestion, setWantedPages, stateToInput } from "./questionnaire.mjs";
+export { detectLanguage, detectFields, extractOfferings, extractContacts, analyzeDescription, acceptSuggestions } from "./extract.mjs";
+export { draftStrategy, toPromptStrategy } from "./strategy.mjs";
+export { BRIEF_VERSION, composeBrief, confirmGeneration, sameHash, profileFor } from "./brief.mjs";
+export { FACT_CLASSES, resolveFactRefs, resolveBlueprintFacts, provenanceMap, reviewReport, placeholderFor } from "./facts-policy.mjs";
+export { DIR, GOALS, PAGES, VISUAL_PAGES, PRESET_LABELS, SITE_TYPE_LABELS, FACT_LABELS, DISCLOSURE, BRIEF_LABELS } from "./vocab.mjs";

@@ -16,7 +16,7 @@ export function buildSpec(rawInput, { profile = GENERIC, manifest = DEFAULT_MANI
   const prompt = [layerCustomer(norm.data, norm.availableFacts, norm.missingFacts), layerStrategy(strategy), layerDesign(norm.data), layerContent(norm.data, prof, norm.availableFacts), layerOutput()].filter(Boolean).join(DELIM);
   const fingerprint = sha256(stable({ promptVersion: PROMPT_VERSION, layers: LAYER_VERSIONS, staticSystem, schema }));
   const meta = {
-    promptVersion: PROMPT_VERSION, layerVersions: { ...LAYER_VERSIONS }, fingerprint, profile: { id: prof.id, version: prof.version }, manifest: { version: manifest.version, hash: manifest.hash },
+    promptVersion: PROMPT_VERSION, layerVersions: { ...LAYER_VERSIONS }, fingerprint, profile: { id: prof.id, version: prof.version, ...(prof.parts ? { parts: prof.parts } : {}) }, manifest: { version: manifest.version, hash: manifest.hash },
     language: norm.data.language, inputHash: sha256(stable({ data: norm.data, available: norm.availableFacts })), specHash: sha256(stable({ system, prompt, schema })),
     builtBy: "architect-offline",
   };

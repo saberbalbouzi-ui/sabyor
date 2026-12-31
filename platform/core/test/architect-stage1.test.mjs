@@ -18,7 +18,7 @@ const allText = (out) => files(out).filter(([p]) => /\.(html|css)$/.test(p)).map
 
 test("1.1 النقاء: لا شبكة ولا بيئة ولا وقت ولا عشوائية ولا مزوّد في وحدات Architect", () => {
   const forbidden = /\bfetch\s*\(|process\.env|Deno\.env|Date\.now|new Date\(|Math\.random|XMLHttpRequest|WebSocket|node:(?:http|https|net|tls|dns|child_process|fs|worker_threads)|generativelanguage|GEMINI|site-ai/;
-  const imp = /from\s+"([^"]+)"/g, okImports = /^(?:node:crypto|\.\/[\w-]+\.mjs|\.\/profiles\/[\w-]+\.mjs|\.\.\/(?:blueprint|schema|errors)\.mjs|\.\.\/errors\.mjs)$/;
+  const imp = /from\s+"([^"]+)"/g, okImports = /^(?:node:crypto|\.\/[\w-]+\.mjs|\.\/profiles\/[\w-]+\.mjs|\.\.\/(?:blueprint|schema|errors|vocab|profile|manifest)\.mjs)$/;
   const list = [...readdirSync(SRC), ...readdirSync(join(SRC, "profiles")).map((f) => "profiles/" + f)].filter((f) => f.endsWith(".mjs")); assert.ok(list.length >= 12, list.join());
   for (const f of list) { const src = readFileSync(join(SRC, f), "utf8"); assert.doesNotMatch(src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, ""), forbidden, f); for (const m of src.matchAll(imp)) assert.match(m[1], okImports, `${f} يستورد ${m[1]}`); }
 });
