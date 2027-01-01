@@ -38,7 +38,7 @@ function boxCss(set, dev) {
 
 /** يبني الصفحة الواحدة: {html, css rules, report}. */
 function renderPage(doc, page, ctx) {
-  const rules = []; let seq = 0, firstImg = true;
+  const rules = []; let seq = 0, firstImg = true, firstSrc = "";
   const css = (sel, set, extra = []) => { for (const dev of DEV) { const d = boxCss(set, dev).concat(dev === "d" ? extra : []); if (d.length) rules.push({ dev, text: `${sel}{${d.join(";")}}` }); } };
   const rep = ctx.report;
   const widget = (w, pgslug) => {
@@ -51,14 +51,33 @@ function renderPage(doc, page, ctx) {
     if (t === "html") { const r = sanitize(s.code ?? ""); tally(rep, r.removed); return `<div ${open}>${r.html}</div>`; }
     if (t === "image") {
       const src = imgSrc(s.src, rep); if (!src) { rep.warnings.push(`صورة بلا مصدر صالح في ${pgslug}`); return ""; }
-      const eager = firstImg; firstImg = false; const wd = num(s.w ?? s.width), ht = num(s.h ?? s.height);
-      return `<img ${open} src="${esc(src)}" alt="${esc(String(s.alt ?? ""))}"${eager ? "" : ' loading="lazy"'} decoding="async"${wd && ht ? ` width="${clamp(wd, 1, 5000)}" height="${clamp(ht, 1, 5000)}"` : ""}>`;
+      const eager = firstImg; if (firstImg) firstSrc = src; firstImg = false; const wd = num(s.w ?? s.width), ht = num(s.h ?? s.height);
+      return `<img ${open} src="${esc(src)}" alt="${esc(String(s.alt ?? ""))}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${wd && ht ? ` width="${clamp(wd, 1, 5000)}" height="${clamp(ht, 1, 5000)}"` : ""}>`;
     }
     if (t === "button") { const href = cleanHref(s.link) || "#"; const bgc = cleanColor(s.bgc) || ctx.theme.primary, col = cleanColor(s.color) || "#ffffff"; rules.push({ dev: "d", text: `.${cls}{display:inline-block;background:${bgc};color:${col};text-decoration:none}` }); const rowCls = cls + "r"; for (const dv of ["d", "t", "m"]) { const ta = own(s, "ta", dv); if (["start", "center", "end", "left", "right"].includes(ta)) rules.push({ dev: dv, text: `.${rowCls}{text-align:${ta}}` }); } return `<div class="btnrow ${rowCls}"><a ${open} href="${esc(href)}"${/^https?:/i.test(href) ? ' rel="noopener noreferrer"' : ""}>${esc(String(s.text ?? ""))}</a></div>`; }
     if (t === "iconbox") { const ic = String(s.icon ?? ""), icon = ic && !/^(ic|img):/.test(ic) && [...ic].length <= 4 ? `<div class="ico">${esc(ic)}</div>` : ""; return `<div ${open}>${icon}<h3>${esc(String(s.title ?? ""))}</h3><p>${esc(String(s.text ?? ""))}</p></div>`; }
     if (t === "bullets") { const items = String(s.items ?? "").split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 40); return `<ul ${open}>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`; }
     if (t === "accordion") { const its = (Array.isArray(s.items) ? s.items : []).slice(0, 40); return `<div ${open}>${its.map((x, i) => `<details${s.first && i === 0 ? " open" : ""}><summary>${esc(String(x?.q ?? ""))}</summary><p>${esc(String(x?.a ?? ""))}</p></details>`).join("")}</div>`; }
     if (t === "counter") return `<div ${open}><div class="num">${esc(String(s.pre ?? ""))}${esc(String(num(s.n) ?? 0))}${esc(String(s.suf ?? ""))}</div><div class="lbl">${esc(String(s.label ?? ""))}</div></div>`;
+    if (t === "testimonial") {
+      const n = clamp(Math.round(num(s.stars) ?? 0), 0, 5), im = s.img ? imgSrc(s.img, rep) : "", tb = cleanColor(s.tbg); if (tb) rules.push({ dev: "d", text: `.${cls}{background:${tb}}` });
+      return `<figure ${open}>${n ? `<div class="stars" role="img" aria-label="${n}/5">${"★".repeat(n)}</div>` : ""}<blockquote><p>${esc(String(s.text ?? ""))}</p></blockquote><figcaption>${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async" width="48" height="48">` : ""}<span><b>${esc(String(s.name ?? ""))}</b>${s.role ? `<small>${esc(String(s.role))}</small>` : ""}</span></figcaption></figure>`;
+    }
+    if (t === "gallery") {
+      const list = String(s.imgs ?? "").split("\n").map((x) => imgSrc(x.trim(), rep)).filter(Boolean).slice(0, 24);
+      if (!list.length) { rep.warnings.push(`معرض بلا صور في ${pgslug}: أُخفي من النشر حتى تُضاف صور في Builder`); rep.a11y.emptyGalleries++; return ""; }
+      const cd = clamp(Math.round(num(own(s, "cols", "d")) ?? 3), 1, 6), ct = own(s, "cols", "t"), cm = own(s, "cols", "m"), gp = clamp(num(own(s, "gap", "d")) ?? 8, 0, 60), ratio = /^\d{1,2}\/\d{1,2}$/.test(String(s.ratio ?? "")) ? s.ratio : "4/3";
+      rules.push({ dev: "d", text: `.${cls}{display:grid;grid-template-columns:repeat(${cd},1fr);gap:${gp}px}.${cls} img{width:100%;aspect-ratio:${ratio};object-fit:cover}` });
+      if (num(ct)) rules.push({ dev: "t", text: `.${cls}{grid-template-columns:repeat(${clamp(Math.round(num(ct)), 1, 6)},1fr)}` }); if (num(cm)) rules.push({ dev: "m", text: `.${cls}{grid-template-columns:repeat(${clamp(Math.round(num(cm)), 1, 6)},1fr)}` });
+      rep.a11y.imagesNoAlt += list.length;
+      return `<div ${open}>${list.map((u) => `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`).join("")}</div>`;
+    }
+    if (t === "table") {
+      const R = String(s.tbl ?? "").split("\n").map((r) => r.trim()).filter(Boolean).slice(0, 40).map((r) => r.split("|").slice(0, 8).map((x) => esc(x.trim())));
+      if (!R.length) return ""; const hd = s.thead !== false, c1 = cleanColor(s.thbg) || ctx.theme.dark, c2 = cleanColor(s.thc) || "#ffffff", bd = cleanColor(s.tbd) || "#d9d9d9";
+      rules.push({ dev: "d", text: `.${cls} th{background:${c1};color:${c2}}.${cls} th,.${cls} td{border:1px solid ${bd}}${s.tzb !== false ? `.${cls} tbody tr:nth-child(even){background:rgba(0,0,0,.035)}` : ""}` });
+      return `<div ${open} role="region" tabindex="0" aria-label="${esc(String(ctx.t.table))}"><table>${hd ? `<thead><tr>${R[0].map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead>` : ""}<tbody>${R.slice(hd ? 1 : 0).map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    }
     if (t === "spacer") return `<div ${open}></div>`;
     if (t === "divider") return `<hr ${open}>`;
     if (t === "anchor") { const id = String(s.id ?? s.name ?? "").replace(/[^\w\u0600-\u06ff-]+/gu, "-").slice(0, 40); return id ? `<a id="${esc(id)}"></a>` : ""; }
@@ -78,19 +97,31 @@ function renderPage(doc, page, ctx) {
     if (Array.isArray(sec.free) && sec.free.length) for (const f of sec.free) { rep.unsupported["free:" + f.type] = (rep.unsupported["free:" + f.type] || 0) + 1; rep.dropped.push({ page: page.slug, type: "free:" + f.type, where: "free" }); }
     return `<section class="${cls}"><div class="in">${cols}</div></section>`;
   }).join("\n");
-  return { body: secs, rules };
+  if (!/<h1[\s>]/.test(secs)) rep.a11y.pagesWithoutH1++;
+  return { body: secs, rules, firstSrc };
 }
 const tally = (rep, rm) => { for (const [k, v] of Object.entries(rm || {})) if (v) rep.sanitized[k] = (rep.sanitized[k] || 0) + v; };
 function imgSrc(v, rep) {
   v = String(v ?? "").trim(); if (!v) return "";
   const a = /^asset:\/\/([A-Za-z0-9_-]{3,64})$/.exec(v); if (a) { rep.assetRefs.add(v); return v; }
+  if (/^assets\/img\/pages\/m[0-9a-f]{16}\.(?:png|jpg|webp|gif)$/.test(v)) return "/" + v;      // المرجع القانوني لصور المشروع (يُلحَق ملفها عند النشر): جذري كي يصلح من أي صفحة
   if (/^\/(?!\/)[\w\u0600-\u06ff\-./%]+$/u.test(v)) return v;
   if (/^https:\/\/[^\s"'<>]+$/i.test(v)) return v;
   return "";
 }
-const I18N = { ar: { wa: "واتساب", call: "اتصال", mail: "بريد", contact: "تواصل معنا", home: "الرئيسية", nf: "الصفحة غير موجودة", back: "العودة للرئيسية", rights: "جميع الحقوق محفوظة" }, fr: { wa: "WhatsApp", call: "Appeler", mail: "E-mail", contact: "Contactez-nous", home: "Accueil", nf: "Page introuvable", back: "Retour à l'accueil", rights: "Tous droits réservés" }, en: { wa: "WhatsApp", call: "Call", mail: "Email", contact: "Contact us", home: "Home", nf: "Page not found", back: "Back to home", rights: "All rights reserved" } };
+/** og:image فقط لصورة بمسار مطلق يُعرَف عنوانه الكامل؛ مراجع asset:// تُحلّ عند النشر فلا نخمّن عنوانها. */
+const ogImage = (src, base) => { const u = /^https:\/\//i.test(src) ? src : base && /^\/(?!\/)/.test(src) ? base + src : ""; return u ? `<meta property="og:image" content="${esc(u)}">` : ""; };
+/** بيانات منظَّمة أساسية (WebSite + Organization) من حقائق يملكها العميل فقط: الاسم واللغة والرابط والهاتف المُدخَل. كتلة بيانات لا تنفَّذ (ليست سكربتاً)؛ "<" مهرَّبة. */
+function jsonLd(doc, url) {
+  const c = doc.site.contact || {}, org = { "@type": "Organization", name: doc.site.name, ...(url ? { url } : {}), ...(c.phone ? { telephone: c.phone } : {}), ...(c.email ? { email: c.email } : {}) };
+  const j = { "@context": "https://schema.org", "@graph": [{ "@type": "WebSite", name: doc.site.name, inLanguage: doc.site.lang, ...(url ? { url } : {}) }, org] };
+  return `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`;
+}
+/** ميزانية أداء مبدئية (مرجعية لا بوابة قبول؛ تُعتمد أرقامها النهائية في V8 بعد قياس D22). الأساس: صفحة HTML ثابتة بلا JS وCSS واحد مشترك. */
+export const PERF_BUDGET = Object.freeze({ provisional: true, pageHtmlBytes: 150 * 1024, cssBytes: 60 * 1024, jsBytes: 0, imagesNote: "الصور تُقاس عند النشر (لا ضغط ولا srcset بعد)" });
+const I18N = { ar: { wa: "واتساب", call: "اتصال", mail: "بريد", contact: "تواصل معنا", home: "الرئيسية", nf: "الصفحة غير موجودة", back: "العودة للرئيسية", rights: "جميع الحقوق محفوظة", table: "جدول", skip: "تخطَّ إلى المحتوى", menu: "القائمة الرئيسية" }, fr: { wa: "WhatsApp", call: "Appeler", mail: "E-mail", contact: "Contactez-nous", home: "Accueil", nf: "Page introuvable", back: "Retour à l'accueil", rights: "Tous droits réservés", table: "Tableau", skip: "Aller au contenu", menu: "Menu principal" }, en: { wa: "WhatsApp", call: "Call", mail: "Email", contact: "Contact us", home: "Home", nf: "Page not found", back: "Back to home", rights: "All rights reserved", table: "Table", skip: "Skip to content", menu: "Main menu" } };
 
-const BASE_CSS = (th, font) => `*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:${th.bg};color:${th.text};font-family:${font};line-height:1.7}img{max-width:100%;height:auto;display:block}a{color:${th.primary}}.in{margin:0 auto;display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}.col{flex:1 1 280px;min-width:0}.col.wide{flex-basis:100%}section{padding:48px 20px}.hdr{background:${th.dark};color:#fff}.hdr .in{align-items:center;justify-content:space-between;padding:14px 20px;max-width:1140px;gap:12px}.hdr a{color:#fff;text-decoration:none;font-weight:700}.hdr nav{display:flex;gap:16px;flex-wrap:wrap}.ftr{background:${th.dark};color:#ddd;text-align:center;padding:24px 20px;font-size:14px}.btnrow{margin:8px 0}.btnrow a{padding:14px 32px;border-radius:12px;font-weight:800}.ico{font-size:40px}.num{font-size:44px;font-weight:800;color:${th.accent}}details{border:1px solid #0002;border-radius:10px;padding:10px 14px;margin:8px 0}summary{cursor:pointer;font-weight:700}.cls{display:flex;gap:10px;flex-wrap:wrap}.cl{padding:10px 18px;border-radius:10px;background:${th.primary};color:#fff;text-decoration:none}`;
+const BASE_CSS = (th, font) => `*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:${th.bg};color:${th.text};font-family:${font};line-height:1.7}img{max-width:100%;height:auto;display:block}a{color:${th.primary}}.in{margin:0 auto;display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}.col{flex:1 1 280px;min-width:0}.col.wide{flex-basis:100%}section{padding:48px 20px}.hdr{background:${th.dark};color:#fff}.hdr .in{align-items:center;justify-content:space-between;padding:14px 20px;max-width:1140px;gap:12px}.hdr a{color:#fff;text-decoration:none;font-weight:700}.hdr nav{display:flex;gap:16px;flex-wrap:wrap}.ftr{background:${th.dark};color:#ddd;text-align:center;padding:24px 20px;font-size:14px}.btnrow{margin:8px 0}.btnrow a{padding:14px 32px;border-radius:12px;font-weight:800}.ico{font-size:40px}.num{font-size:44px;font-weight:800;color:${th.accent}}details{border:1px solid #0002;border-radius:10px;padding:10px 14px;margin:8px 0}summary{cursor:pointer;font-weight:700}.cls{display:flex;gap:10px;flex-wrap:wrap}.cl{padding:10px 18px;border-radius:10px;background:${th.primary};color:#fff;text-decoration:none}figure{margin:0;padding:20px;border-radius:16px;background:#fff;border:1px solid #0001}blockquote{margin:0 0 12px}blockquote p{margin:0}figcaption{display:flex;gap:10px;align-items:center}figcaption small{display:block;opacity:.75}figcaption img{width:48px;height:48px;border-radius:50%;object-fit:cover}.stars{color:${th.accent};letter-spacing:2px}.tb,[role=region]{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:.6em .9em;text-align:start}.skip{position:absolute;inset-inline-start:8px;top:-60px;background:#fff;color:#000;padding:10px 16px;border-radius:8px;z-index:9;text-decoration:none}.skip:focus{top:8px}a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid ${th.accent};outline-offset:2px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}`;
 
 
 /* ───── صفحات المحرّر (pb:true): تُصرَّف بشيفرة المحرّر نفسها (pb.mjs) فيطابق المنشور ما يصدّره المحرّر. ───── */
@@ -114,10 +145,10 @@ function pbPageHtml(doc, pg, rep, navLinks) {
 export function compileSite(input, { baseUrl = "" } = {}) {
   const doc = validateDocument(input), th = doc.site.theme, T = I18N[doc.site.lang], dir = doc.site.dir, font = FONTS[th.font] || FONTS.system;
   const base = String(baseUrl || "").replace(/\/+$/, ""); if (base && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(base)) throw new CoreError("bad_request", "baseUrl غير صالح");
-  const report = { pages: doc.pages.length, files: 0, bytes: 0, unsupported: {}, dropped: [], unsupportedTotal: 0, warnings: [], sanitized: {}, assetRefs: new Set() };
+  const report = { pages: doc.pages.length, files: 0, bytes: 0, unsupported: {}, dropped: [], unsupportedTotal: 0, warnings: [], sanitized: {}, assetRefs: new Set(), a11y: { emptyGalleries: 0, imagesNoAlt: 0, pagesWithoutH1: 0 } };
   const files = new Map(), allRules = [];
   const nav = (doc.site.nav.length ? doc.site.nav : doc.pages.filter((p) => p.header !== false).slice(0, 8).map((p) => ({ label: p.slug === "index" ? T.home : p.title.slice(0, 30), href: pathOf(p.slug) })));
-  const hdr = `<header class="hdr"><div class="in"><a href="/">${esc(doc.site.name)}</a><nav>${nav.map((n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`).join("")}</nav></div></header>`;
+  const hdr = `<header class="hdr"><div class="in"><a href="/">${esc(doc.site.name)}</a><nav aria-label="${esc(T.menu)}">${nav.map((n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`).join("")}</nav></div></header>`;
   const ftr = `<footer class="ftr">© ${esc(doc.site.name)} — ${T.rights}</footer>`;
   const used = new Set();
   doc.pages.forEach((pg, pi) => {
@@ -126,7 +157,7 @@ export function compileSite(input, { baseUrl = "" } = {}) {
     const scope = `.p${pi} `; const sc = (txt) => txt.replace(/(^|\})([.][A-Za-z0-9]+)/g, (m, a, b) => a + scope + b);
     const own = { d: [], t: [], m: [] }; for (const x of r.rules) own[x.dev].push(sc(x.text)); allRules.push(own);
     const title = esc(pg.seoTitle || pg.title) + (pg.slug === "index" || (pg.seoTitle || pg.title) === doc.site.name ? "" : " — " + esc(doc.site.name)), url = base ? base + pathOf(pg.slug) : "";
-    const html = `<!doctype html>\n<html lang="${doc.site.lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>${pg.desc ? `<meta name="description" content="${esc(pg.desc)}">` : ""}${url ? `<link rel="canonical" href="${esc(url)}"><meta property="og:url" content="${esc(url)}">` : ""}<meta property="og:title" content="${esc(pg.seoTitle || pg.title)}">${pg.desc ? `<meta property="og:description" content="${esc(pg.desc)}">` : ""}<meta property="og:type" content="website"><meta name="theme-color" content="${esc(th.primary)}"><link rel="stylesheet" href="/assets/site.css"></head><body class="p${pi}" style="background:${esc(cleanColor(pg.bg) || th.bg)}">${pg.header !== false ? hdr : ""}<main>${r.body}</main>${pg.footer !== false ? ftr : ""}</body></html>\n`;
+    const html = `<!doctype html>\n<html lang="${doc.site.lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>${pg.desc ? `<meta name="description" content="${esc(pg.desc)}">` : ""}${url ? `<link rel="canonical" href="${esc(url)}"><meta property="og:url" content="${esc(url)}">` : ""}<meta property="og:title" content="${esc(pg.seoTitle || pg.title)}">${pg.desc ? `<meta property="og:description" content="${esc(pg.desc)}">` : ""}<meta property="og:type" content="website"><meta name="theme-color" content="${esc(th.primary)}">${ogImage(r.firstSrc, base)}${jsonLd(doc, url)}<link rel="stylesheet" href="/assets/site.css"></head><body class="p${pi}" style="background:${esc(cleanColor(pg.bg) || th.bg)}"><a class="skip" href="#main">${esc(T.skip)}</a>${pg.header !== false ? hdr : ""}<main id="main">${r.body}</main>${pg.footer !== false ? ftr : ""}</body></html>\n`;
     if (html.length > MAX_PAGE) throw new CoreError("page_too_large", "ناتج الصفحة أكبر من الحد", { page: pg.slug, bytes: html.length });
     const f = fileOf(pg.slug); if (used.has(f)) throw new CoreError("bad_document", "تعارض مسارات", { path: f }); used.add(f); files.set(f, enc.encode(html));
   });
@@ -136,6 +167,8 @@ export function compileSite(input, { baseUrl = "" } = {}) {
   files.set("404.html", enc.encode(`<!doctype html><html lang="${doc.site.lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404 — ${esc(doc.site.name)}</title><link rel="stylesheet" href="/assets/site.css"></head><body><section><div class="in"><div class="col"><h1>404</h1><p>${T.nf}</p><p><a href="/">${T.back}</a></p></div></div></section></body></html>\n`));
   files.set("robots.txt", enc.encode(`User-agent: *\nAllow: /\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ""}`));
   if (base) files.set("sitemap.xml", enc.encode(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${doc.pages.map((p) => `<url><loc>${esc(base + pathOf(p.slug))}</loc></url>`).join("\n")}\n</urlset>\n`));
+  { const sizes = [...files].filter(([f]) => f.endsWith(".html") && f !== "404.html").map(([f, b]) => ({ file: f, bytes: b.length })), css = files.get("assets/site.css")?.length || 0, largest = sizes.reduce((a, b) => (b.bytes > a.bytes ? b : a), { file: "", bytes: 0 });
+      report.budget = { ...PERF_BUDGET, measured: { largestHtml: largest, cssBytes: css, jsBytes: 0 }, exceeded: [...(largest.bytes > PERF_BUDGET.pageHtmlBytes ? ["pageHtml:" + largest.file] : []), ...(css > PERF_BUDGET.cssBytes ? ["css"] : [])] }; }
   report.unsupportedTotal = report.dropped.length; report.dropped = report.dropped.slice(0, 200); report.files = files.size; report.bytes = [...files.values()].reduce((a, b) => a + b.length, 0); report.assetRefs = [...report.assetRefs];
   return { files, report, doc };
 }

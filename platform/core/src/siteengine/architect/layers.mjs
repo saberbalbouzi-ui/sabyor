@@ -3,7 +3,7 @@ import { stable } from "./util.mjs";
 import { IMAGE_FIXED_CONSTRAINTS } from "./image-brief.mjs";
 
 export const LAYER_VERSIONS = Object.freeze({ platform: "1.1.0", capabilities: "1.0.0", profile: "1.0.0", customer: "1.0.0", strategy: "1.0.0", design: "1.0.0", content: "1.0.0", output: "1.0.0" });
-export const PROMPT_VERSION = "0.1.0";
+export const PROMPT_VERSION = "0.2.0";
 
 export const layerPlatform = () => `You are SABYOR Website Architect. Output exactly ONE JSON object that matches the provided response schema, and nothing else.
 RULES

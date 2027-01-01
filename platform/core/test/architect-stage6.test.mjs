@@ -73,7 +73,7 @@ test("6.3 الحارس الشامل: كل fixture خاطئ يفشل/يُصحَّ
         if (e.warn) assert.ok(r.warnings.some((w) => w.code === e.warn), `${tag}: ينقص التحذير ${e.warn}: ${JSON.stringify(r.warnings)}`);
         if (e.correction === null || e.correction === undefined) { if (!e.warn) assert.deepEqual(r.corrections.filter((c) => c.stage === "V4" && c.code !== "x"), r.corrections.filter((c) => c.stage === "V4"), tag); }
         /* مهما كان العطل المصحَّح: الخروج الفعلي سليم (لا سكربت/معالج/رابط خارجي/اتصال مفروض) */
-        const out = html(r.draft.document); assert.doesNotMatch(out, /<script|onerror\s*=|javascript:|evil\.example|evil@example|213555000999|fake-company|4500 DA|ISO 9001/i, tag);
+        const out = html(r.draft.document); assert.doesNotMatch(out, /<script(?![^>]*ld\+json)|onerror\s*=|javascript:|evil\.example|evil@example|213555000999|fake-company|4500 DA|ISO 9001/i, tag);
       }
     }
   }

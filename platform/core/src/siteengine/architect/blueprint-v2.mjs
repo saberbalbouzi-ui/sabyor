@@ -52,8 +52,8 @@ export function validateBlueprintV2(raw, { manifest = DEFAULT_MANIFEST, contact 
       let kind = String(s.kind ?? ""); if (!M.offeredKinds.includes(kind)) { report.kindFallbacks++; kind = "text"; }
       const rawItems = Array.isArray(s.items) ? s.items : []; report.truncated.items += Math.max(0, rawItems.length - L.items);
       const items = rawItems.slice(0, L.items).map((i) => {
-        if (typeof i === "string") return { title: txt(i, 80), text: "" };
-        const it = { title: txt(i?.title ?? i?.q, 80), text: txt(i?.text ?? i?.a, 240), icon: [...String(i?.icon ?? "")].slice(0, 2).join("").replace(/[<>&"'`]/g, "") };
+        if (typeof i === "string") return { title: txt(i, 80), text: "", meta: "" };
+        const it = { title: txt(i?.title ?? i?.q, 80), text: txt(i?.text ?? i?.a, 240), meta: txt(i?.meta, 40), icon: [...String(i?.icon ?? "")].slice(0, 2).join("").replace(/[<>&"'`]/g, "") };
         if (i?.suggested === true) { it.suggested = true; report.suggestedItems++; }
         return it;
       }).filter((i) => i.title || i.text);

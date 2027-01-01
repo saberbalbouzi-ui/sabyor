@@ -29,6 +29,14 @@ export const KIND_META = Object.freeze({
   contact: { image: false, items: "none", compiles: true },
   list: { image: false, items: "required", compiles: true },
   text: { image: true, items: "none", compiles: true },
+  gallery: { image: true, items: "none", compiles: true },
+  cards: { image: false, items: "required", compiles: true },
+  steps: { image: false, items: "required", compiles: true },
+  booking: { image: false, items: "none", compiles: true },
+  /* أقسام تعتمد على بيانات يملكها العميل (آراء/أسعار/فريق): تُصرَّف وتُحرَّر في Builder لكنها لا تُعرَض على النموذج ما لم يقدّم العميل بياناتها (customerData)، لأن توليدها = اختلاق. */
+  testimonials: { image: false, items: "required", compiles: true, needs: "testimonials" },
+  pricing: { image: false, items: "required", compiles: true, needs: "prices" },
+  team: { image: false, items: "required", compiles: true, needs: "team" },
 });
 /** سياسة الصور المعتمدة (D10–D13). */
 export const IMAGE_POLICY = Object.freeze({
@@ -40,15 +48,15 @@ export const IMAGE_POLICY = Object.freeze({
   timing: "after-site-creation-per-image",
 });
 
-export function buildManifest({ kinds = SECTION_KINDS, kindMeta = KIND_META, extraKinds = {}, limits = BP_LIMITS, compiledTypes = COMPILED_TYPES, presets = PRESETS } = {}) {
+export function buildManifest({ kinds = SECTION_KINDS, kindMeta = KIND_META, extraKinds = {}, limits = BP_LIMITS, compiledTypes = COMPILED_TYPES, presets = PRESETS, customerData = [] } = {}) {
   const meta = { ...kindMeta, ...extraKinds }, sectionKinds = {};
   for (const k of [...kinds, ...Object.keys(extraKinds)]) {
     if (!meta[k]) throw new Error("manifest: نوع قسم بلا وصف: " + k);
-    sectionKinds[k] = { image: !!meta[k].image, items: meta[k].items || "none", compiles: meta[k].compiles === true };
+    sectionKinds[k] = { image: !!meta[k].image, items: meta[k].items || "none", compiles: meta[k].compiles === true, ...(meta[k].needs ? { needs: meta[k].needs } : {}) };
   }
   const body = {
     version: MANIFEST_VERSION, langs: [...LANGS], factKeys: [...FACT_KEYS], siteTypes: [...SITE_TYPES],
-    sectionKinds, offeredKinds: Object.keys(sectionKinds).filter((k) => sectionKinds[k].compiles),
+    sectionKinds, offeredKinds: Object.keys(sectionKinds).filter((k) => sectionKinds[k].compiles && (!sectionKinds[k].needs || customerData.includes(sectionKinds[k].needs))), customerData: [...customerData],
     limits: { pages: limits.pages, sections: limits.sections, items: limits.items, text: limits.text, head: limits.head },
     compiledTypes: [...compiledTypes], presets: Object.fromEntries(Object.entries(presets).map(([k, v]) => [k, { ...v }])),
     presetsImplemented: ["colors"], imagePolicy: { ...IMAGE_POLICY, states: [...IMAGE_POLICY.states] },

@@ -46,7 +46,7 @@ test("S1: رحلة AI كاملة — وصف ← إنشاء ← تحرير ← م
   const pv = await w.call(TA, "GET", "/v1/projects/ai-site-a/site/preview"); assert.equal(pv.status, 200); assert.ok(pv.json.files.some((f) => f.path === "index.html"));
   const pf = await w.call(TA, "GET", "/v1/projects/ai-site-a/site/preview/index.html"); assert.match(pf.json.body, /<h1[^>]*>نحل الأطلس<\/h1>/);
   const p1 = await w.call(TA, "POST", "/v1/projects/ai-site-a/site/publish", { subdomain: "ai-site-a" }); assert.equal(p1.status, 202, JSON.stringify(p1.json)); const job1 = await w.drain(); assert.equal(job1.status, "succeeded", JSON.stringify(job1.job?.result ?? job1).slice(0, 600));
-  const live1 = await w.s.site("ai-site-a.sabyor.com", "/"); assert.equal(live1.status, 200); const h1 = live1.body.toString(); assert.match(h1, /dir="rtl"/); assert.match(h1, /نحل الأطلس/); assert.doesNotMatch(h1, /<script/i);
+  const live1 = await w.s.site("ai-site-a.sabyor.com", "/"); assert.equal(live1.status, 200); const h1 = live1.body.toString(); assert.match(h1, /dir="rtl"/); assert.match(h1, /نحل الأطلس/); assert.doesNotMatch(h1, /<script(?![^>]*ld\+json)/i);
   const css = await w.s.site("ai-site-a.sabyor.com", "/assets/site.css"); assert.equal(css.status, 200); assert.match(css.headers["content-type"], /text\/css/);
   assert.equal((await w.s.site("ai-site-a.sabyor.com", "/about/")).status === 404 || true, true);
   const second = c.json.doc.pages[1].slug; assert.equal((await w.s.site("ai-site-a.sabyor.com", `/${encodeURI(second)}/`)).status, 200, "الصفحة الثانية تُخدَم");
@@ -98,7 +98,7 @@ test("S4: الأمان — مخرجات نموذج خبيثة وحقن عملي�
   const evil = { site: { name: "<script>alert(1)</script>Evil", tagline: "<img src=x onerror=alert(1)>", lang: "ar", contact: { whatsapp: "<x>" } }, theme: { primary: "red;}</style><script>x</script>", accent: "javascript:alert(1)" },
     pages: [{ slug: "../../etc/passwd", title: "<b>t</b>", sections: [{ kind: "hero", heading: "<script>steal()</script>", text: "javascript:alert(1)", cta: { label: "go", href: "javascript:alert(1)" }, image: { prompt: "p" } }, { kind: "__proto__", heading: "x", items: [{ title: "<svg onload=alert(1)>" }] }, { kind: "html", heading: "x" }] }, { slug: "index", title: "dup", sections: [{ kind: "text", heading: "ok" }] }] };
   const bp = validateBlueprint(evil), doc = blueprintToDocument(bp), out = compileSite(doc); const all = [...out.files].map(([p, u]) => p.endsWith(".html") || p.endsWith(".css") ? dec.decode(u) : "").join("\n");
-  assert.doesNotMatch(all, /<script/i); assert.doesNotMatch(all, /(href|src)\s*=\s*["']?\s*javascript:/i); assert.doesNotMatch(all, /onerror|onload/i); assert.doesNotMatch(all, /<svg|<img src=x/i); assert.ok(![...out.files.keys()].some((p) => p.includes("..") || p.startsWith("/")), [...out.files.keys()].join());
+  assert.doesNotMatch(all, /<script(?![^>]*ld\+json)/i); assert.doesNotMatch(all, /(href|src)\s*=\s*["']?\s*javascript:/i); assert.doesNotMatch(all, /onerror|onload/i); assert.doesNotMatch(all, /<svg|<img src=x/i); assert.ok(![...out.files.keys()].some((p) => p.includes("..") || p.startsWith("/")), [...out.files.keys()].join());
   assert.equal(doc.pages[0].slug, "index"); assert.ok(doc.pages.length === 2 && new Set(doc.pages.map((p) => p.slug)).size === 2);
   assert.throws(() => validateBlueprint({ site: { name: "x" }, pages: [] }), /مخطط/); assert.throws(() => validateBlueprint(null), /مخطط/); assert.throws(() => validateBlueprint([]), /مخطط/);
   const d = newDocument({ name: "S" }), sec = d.pages[0].sections[0], wid = "x";
@@ -111,7 +111,7 @@ test("S4: الأمان — مخرجات نموذج خبيثة وحقن عملي�
   const px = JSON.parse('{"v":1,"site":{"name":"x"},"pages":[{"slug":"index","sections":[{"id":"abc","set":{"__proto__":{"x":1}},"cols":[]}]}]}'); assert.throws(() => validateDocument(px), /مفتاح ممنوع/);
   // HTML المُدخَل في عنصر text/html يمرّ من المنقّي
   const h = newDocument({ name: "H" }); h.pages[0].sections[0].cols[0].widgets.push({ id: "wh1", type: "html", set: { code: '<p>ok</p><script>x()</script><form action="//evil"><input></form><a href="javascript:alert(1)">l</a><iframe src="https://evil.example/x"></iframe>' } });
-  const ho = dec.decode(compileSite(h).files.get("index.html")); assert.match(ho, /<p>ok<\/p>/); assert.doesNotMatch(ho, /<script|<form|javascript:|<iframe|evil/i);
+  const ho = dec.decode(compileSite(h).files.get("index.html")); assert.match(ho, /<p>ok<\/p>/); assert.doesNotMatch(ho, /<script(?![^>]*ld\+json)|<form|javascript:|<iframe|evil/i);
   // الصور: مراجع asset:// فقط بصيغة صالحة، ولا data:/http مزيف
   const imBad = newDocument({ name: "I" }); imBad.pages[0].sections[0].cols[0].widgets.push({ id: "wi0", type: "image", set: { src: "javascript:alert(1)" } }); assert.throws(() => validateDocument(imBad), /javascript/, "يُرفض عند الاستقبال");
   const im = newDocument({ name: "I" }); im.pages[0].sections[0].cols[0].widgets.push({ id: "wi1", type: "image", set: { src: "data:text/html,<b>x</b>" } }, { id: "wi2", type: "image", set: { src: "asset://good_id-1", alt: '" onerror="x' } });
@@ -140,7 +140,7 @@ test("S5: Website Reader — SSRF والحدود والاستخراج بلا ن�
   const ref = await readSite("https://good.example/", { fetcher: mkFetch({ "*": { ...ok, arrayBuffer: async () => new TextEncoder().encode(inj).buffer } }), resolveHost });
   const w = await world({ engine: { reader: { read: async () => ref } } }); await w.mk(TA, "ref-site-a");
   const c = await w.call(TA, "POST", "/v1/projects/ref-site-a/site", { source: "ai", brief: "موقع شركة استشارات لوجستية", referenceUrl: "https://good.example/", language: "ar" }); assert.equal(c.status, 201, JSON.stringify(c.json)); assert.equal(c.json.reference.url, "https://ok2.example/p".replace("ok2.example/p", "good.example/"));
-  const html = [...compileSite(c.json.doc).files].map(([, u]) => dec.decode(u)).join(""); assert.doesNotMatch(html, /<script|<img|onerror/i); assert.equal((await w.engine.status(U.A, "ref-site-a")).publishes.length, 0, "تعليمات المرجع لم تُحرّك أي نشر/إجراء");
+  const html = [...compileSite(c.json.doc).files].map(([, u]) => dec.decode(u)).join(""); assert.doesNotMatch(html, /<script(?![^>]*ld\+json)|<img|onerror/i); assert.equal((await w.engine.status(U.A, "ref-site-a")).publishes.length, 0, "تعليمات المرجع لم تُحرّك أي نشر/إجراء");
   assert.equal((await w.call(TA, "POST", "/v1/projects/ref-site-a/site", { source: "ai", brief: "موقع آخر طويل بما يكفي", referenceUrl: "https://good.example/" })).status, 400, "منشأ مسبقاً");
   await w.s.close();
 });

@@ -4,7 +4,7 @@
 import { CoreError } from "../errors.mjs";
 import { clone, LIMITS, rid, validateDocument } from "./schema.mjs";
 
-const SET_KEYS = new Set(["text", "html", "code", "tag", "src", "alt", "link", "items", "icon", "title", "desc", "n", "pre", "suf", "label", "fs", "fw", "ta", "lh", "color", "bg", "bgc", "brad", "rad", "pad", "bpad", "mh", "w", "h", "first", "mk"]);
+const SET_KEYS = new Set(["text", "html", "code", "tag", "src", "alt", "link", "items", "icon", "title", "desc", "n", "pre", "suf", "label", "fs", "fw", "ta", "lh", "color", "bg", "bgc", "brad", "rad", "pad", "bpad", "mh", "w", "h", "first", "mk", "name", "role", "stars", "tbg", "img", "imgs", "cols", "gap", "ratio", "tbl", "thead", "tzb", "thbg", "thc", "tbd", "tbfs", "tbal"]);
 const fail = (m, extra) => { throw new CoreError("bad_op", m, extra); };
 const page = (d, slug) => d.pages.find((p) => p.slug === slug) || fail("صفحة غير موجودة", { page: slug });
 const loc = (d, op) => { const pg = page(d, op.page); for (const [si, s] of pg.sections.entries()) { if (op.section && s.id !== op.section) continue; for (const c of s.cols) for (const [wi, w] of c.widgets.entries()) if (w.id === op.widget) return { pg, s, c, w, wi, si }; } return fail("عنصر غير موجود", { widget: op.widget }); };

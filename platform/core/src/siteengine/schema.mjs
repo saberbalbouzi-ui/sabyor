@@ -7,7 +7,7 @@ import { sanitizePbPage } from "./pb.mjs";
 
 export const LIMITS = Object.freeze({ pages: 30, sections: 60, cols: 12, widgets: 40, text: 120000, title: 200, items: 40, docBytes: 2 * 1024 * 1024, ops: 50, depth: 24 });
 /** الأنواع التي يُصرِّفها المُصرِّف الثابت هنا (من أنواع المطوّر الفعلية). غيرها يُقبَل في المستند (مفتوح في المحرّر) ويُسجَّل «غير مدعوم في النشر الثابت». */
-export const COMPILED_TYPES = Object.freeze(["heading", "text", "image", "button", "iconbox", "bullets", "accordion", "counter", "spacer", "divider", "html", "contact", "anchor"]);
+export const COMPILED_TYPES = Object.freeze(["heading", "text", "image", "button", "iconbox", "bullets", "accordion", "counter", "spacer", "divider", "html", "contact", "anchor", "testimonial", "gallery", "table"]);
 /** أنواع المطوّر المعروفة (من WIDGETS في scripts/pagebuilder.js) — أي نوع خارجها يُرفَض. */
 export const KNOWN_TYPES = Object.freeze(["heading", "text", "image", "button", "spacer", "divider", "video", "shape", "html", "iconlist", "iconbox", "bullets", "social", "pprice", "poffers", "pgallery", "tbadges", "shopcats", "herow", "sfoot", "sbar", "shdr", "pgal", "contact", "accordion", "counter", "countdown", "testimonial", "gallery", "slider", "products", "orderorig", "anchor", "shortcode", "map", "marquee", "progress", "beforeafter", "view360", "table", "pcard", "addcart", "stock", "coupon"]);
 const SLUG = /^[a-z0-9\u0600-\u06ff]+(?:-[a-z0-9\u0600-\u06ff]+)*$/u, FORBID_KEYS = new Set(["__proto__", "constructor", "prototype"]);

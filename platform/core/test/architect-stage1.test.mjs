@@ -51,7 +51,7 @@ for (const [name, input, opts] of [["ar-generic", INPUT_AR, {}], ["fr-strategy",
 }
 
 test("1.4 السجل مطابق للكود الفعلي: الأنواع والحدود والأنواع المُصرَّفة", () => {
-  assert.deepEqual(Object.keys(DEFAULT_MANIFEST.sectionKinds), [...SECTION_KINDS]); assert.deepEqual(DEFAULT_MANIFEST.offeredKinds, [...SECTION_KINDS]);
+  assert.deepEqual(Object.keys(DEFAULT_MANIFEST.sectionKinds), [...SECTION_KINDS]); assert.deepEqual(DEFAULT_MANIFEST.offeredKinds, SECTION_KINDS.filter((k) => !KIND_META[k].needs), "المعروض للنموذج = كل الأنواع عدا ما يتطلب بيانات عميل (آراء/أسعار/فريق)");
   for (const k of ["pages", "sections", "items", "text", "head"]) assert.equal(DEFAULT_MANIFEST.limits[k], BP_LIMITS[k], k);
   assert.deepEqual(DEFAULT_MANIFEST.compiledTypes, [...COMPILED_TYPES]);
 });
@@ -61,7 +61,7 @@ test("1.4b ادّعاءات السجل تطابق المُصيِّر والمُ�
     const sec = { kind, heading: "H", text: "T", items: [{ title: "1", text: "a" }, { title: "2", text: "b" }], cta: null, image: { prompt: "P", alt: "a" } };
     const bp = { site: { name: "N", tagline: "", lang: "ar", contact: {} }, theme: { primary: "#157a55", accent: "#c8963e", dark: "#173f35" }, pages: [{ slug: "index", title: "t", desc: "", sections: [sec] }] };
     const doc = blueprintToDocument(bp, { images: { P: "assets/img/pages/m0123456789abcdef.png" } });
-    const hasImg = JSON.stringify(doc).includes('"type":"image"');
+    const hasImg = JSON.stringify(doc).includes('"type":"image"') || JSON.stringify(doc).includes('"imgs":"assets/img/pages/m0123456789abcdef.png"');
     assert.equal(hasImg, meta.image, `${kind}: image=${meta.image} لكن المُصيِّر ${hasImg ? "يرسم" : "لا يرسم"} صورة`);
     const out = compileSite(doc); assert.equal(out.report.unsupportedTotal, 0, `${kind}: عناصر غير مُصرَّفة`);
   }
@@ -149,7 +149,7 @@ test("1.9 لا HTML ولا سكربت ولا روابط من النموذج: ح�
     pages: [{ title: X, purpose: X, sections: [{ kind: "hero", heading: X, text: X, href: "javascript:alert(1)", url: "https://evil.example", cta: { label: X, href: "javascript:alert(1)", target: "javascript:alert(1)" }, items: [{ title: X, text: X, icon: "<b>" }], imageBrief: { subject: X + " a calm kitchen", alt: X } }, { kind: "html", heading: "x", text: "<iframe src=//evil>" }, { kind: "__proto__", heading: "y" }] }],
     strategy: { siteType: "<script>", goals: [X], tone: X, rationale: X }, suggestions: [{ where: "<script>", text: X, reason: X }] };
   const { blueprint: bp, report } = A.validateBlueprintV2(raw); const out = compileSite(blueprintToDocument(bp)), all = allText(out), j = JSON.stringify(bp);
-  assert.doesNotMatch(all, /<script|<iframe|\sonerror\s*=|(?:href|src)\s*=\s*["']?\s*javascript:|evil\.example/i, "لا وسوم ولا معالجات ولا روابط خطرة في أي ملف مُصرَّف"); assert.doesNotMatch(j, /<[a-z\/!]/i, "لا وسوم في المخطط المنقّى"); assert.match(all, /alert\(1\)/, "النص الحقن يبقى نصاً مُهرَّباً لا شيفرة");
+  assert.doesNotMatch(all, /<script(?![^>]*ld\+json)|<iframe|\sonerror\s*=|(?:href|src)\s*=\s*["']?\s*javascript:|evil\.example/i, "لا وسوم ولا معالجات ولا روابط خطرة في أي ملف مُصرَّف"); assert.doesNotMatch(j, /<[a-z\/!]/i, "لا وسوم في المخطط المنقّى"); assert.match(all, /alert\(1\)/, "النص الحقن يبقى نصاً مُهرَّباً لا شيفرة");
   assert.equal(report.modelContactIgnored, true); assert.deepEqual(bp.site.contact, {}); assert.ok(report.urlsIgnored >= 1); assert.equal(report.kindFallbacks, 2);
   assert.equal(bp.pages[0].sections[0].cta.href, "#contact"); assert.equal(bp.design.preset, null); assert.equal(report.designFallback, true); assert.equal(bp.strategy.siteType, null); assert.equal(bp.suggestions[0].where, "");
 });

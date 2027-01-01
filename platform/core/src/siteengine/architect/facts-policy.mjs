@@ -26,7 +26,7 @@ const textFields = (bp) => {
   bp.pages.forEach((p, i) => { out.push([`pages[${i}].title`, (v) => (p.title = v), p.title], [`pages[${i}].desc`, (v) => (p.desc = v), p.desc]);
     p.sections.forEach((s, j) => { const at = `pages[${i}].sections[${j}]`; out.push([`${at}.heading`, (v) => (s.heading = v), s.heading], [`${at}.text`, (v) => (s.text = v), s.text]);
       if (s.cta) out.push([`${at}.cta.label`, (v) => (s.cta.label = v), s.cta.label]);
-      s.items.forEach((it, k) => out.push([`${at}.items[${k}].title`, (v) => (it.title = v), it.title], [`${at}.items[${k}].text`, (v) => (it.text = v), it.text])); }); });
+      s.items.forEach((it, k) => out.push([`${at}.items[${k}].title`, (v) => (it.title = v), it.title], [`${at}.items[${k}].text`, (v) => (it.text = v), it.text], [`${at}.items[${k}].meta`, (v) => (it.meta = v), it.meta])); }); });
   return out;
 };
 /** يحلّ كل مراجع الحقائق في Blueprint v2 (نسخة جديدة)، ويعيد سجل الحلّ والنواقص. لا يبقى أي {{ }} في الناتج. */

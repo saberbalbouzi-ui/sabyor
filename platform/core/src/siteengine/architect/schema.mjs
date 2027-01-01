@@ -8,7 +8,7 @@ export function buildOutputSchema(manifest = DEFAULT_MANIFEST) {
   const s = (description) => ({ type: "string", description });
   const e = (list, description) => ({ type: "string", enum: [...list], ...(description ? { description } : {}) });
   const L = manifest.limits;
-  const item = { type: "object", properties: { title: s("short title"), text: s("short plain text"), icon: s("one emoji or empty"), suggested: { type: "boolean", description: "true if the customer did not provide this item" } }, required: ["title"] };
+  const item = { type: "object", properties: { title: s("short title"), text: s("short plain text"), meta: s("very short label such as a duration; never a price, rating or person name"), icon: s("one emoji or empty"), suggested: { type: "boolean", description: "true if the customer did not provide this item" } }, required: ["title"] };
   const imageBrief = { type: "object", description: "only for sections that support an image", properties: { purpose: e(IMAGE_PURPOSES), subject: s("what the picture shows; no real people, logos, brands or text"), look: e(IMAGE_STYLES), aspect: e(IMAGE_ASPECTS), alt: s("alt text in the site language"), avoid: { type: "array", maxItems: 5, items: { type: "string" } } }, required: ["subject", "alt"] };
   const section = { type: "object", properties: {
     kind: e(manifest.offeredKinds, "section kind"), heading: s("section heading"), text: s("plain text, no HTML"), suggested: { type: "boolean", description: "true if the customer did not ask for this section" },

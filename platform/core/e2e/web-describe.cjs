@@ -23,7 +23,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   for (const d of ["assets/fonts", "assets/img", "assets/brand"]) { try { fs.cpSync(path.join(ROOT, require("../../../scripts/sabyor/cfg").out_dir, d), path.join(OUT, d), { recursive: true }); } catch (e) { /* قد لا يوجد */ } }
   fs.writeFileSync(path.join(OUT, "admin.html"), "<!doctype html><title>panel</title><p>panel stub</p>");
   const srv = await start({ apiPort: API, webPort: WEB, root: OUT });
-  const core = cp.spawn("node", [path.join(__dirname, "web-core.mjs"), String(CORE), BASE, DATA], { cwd: ROOT, env: Object.assign({}, process.env, { SABYOR_E2E_SIM_ARCHITECT: "1", SABYOR_E2E_SIM_FAIL: "2" }), stdio: ["ignore", "pipe", "pipe"] });
+  const core = cp.spawn("node", [path.join(__dirname, "web-core.mjs"), String(CORE), BASE, DATA], { cwd: ROOT, env: Object.assign({}, process.env, { SABYOR_E2E_SIM_ARCHITECT: "1", SABYOR_E2E_SIM_FAIL: "2", SABYOR_E2E_SIM_KINDS: "1" }), stdio: ["ignore", "pipe", "pipe"] });
   let coreErr = ""; core.stderr.on("data", (d) => { coreErr += d; });
   await new Promise((res, rej) => { const to = setTimeout(() => rej(new Error("Core لم يبدأ: " + coreErr)), 20000); core.stdout.on("data", (d) => { if (/READY/.test(String(d))) { clearTimeout(to); res(); } }); });
   const wxrFile = path.join(DATA, "blog.xml"), zipFile = path.join(DATA, "site.zip");
@@ -99,6 +99,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await p.click("[data-fd-failed] .btn.primary"); await p.waitForURL(/account\/editor\/\?id=dar-nour/, { timeout: 40000 }); ok(true, "إعادة المحاولة تنجح وتفتح SABYOR Builder على الموقع نفسه");
     await p.waitForSelector("#pb-app", { timeout: 25000 }).catch(() => {}); await p.waitForTimeout(1200); await sh("fd-7-builder-en");
     ok(await p.$("#pb-app") !== null || await p.$("#pb-editor-root") !== null, "Builder: يفتح المحرّر الحقيقي");
+    /* 8A: الأقسام الجديدة (بطاقات/خطوات/معرض/حجز) تُعرَض في Builder الحقيقي كعناصره الأصلية ولا تُسقَط */
+    { const probe = async () => { const all = [p, ...p.frames()]; let r = { gal: 0, icon: 0, btn: 0, txt: "" }; for (const f of all) { try { const x = await f.evaluate(() => ({ gal: document.querySelectorAll(".pb-gal, .pb-ph").length, icon: document.querySelectorAll(".pb-ib, .pb-iconbox, [data-type=iconbox]").length, txt: document.body.innerText })); r = { gal: Math.max(r.gal, x.gal), icon: Math.max(r.icon, x.icon), txt: r.txt.length > x.txt.length ? r.txt : x.txt }; } catch (e) { /* إطار غير متاح */ } } return r; };
+      await p.waitForTimeout(1500); const r = await probe();
+      ok(/Couscous/.test(r.txt) && /How to order/.test(r.txt) && /Reserve a table/.test(r.txt), "8A Builder: نصوص البطاقات والخطوات والحجز ظاهرة في المحرّر", r.txt.slice(0, 120));
+      ok(r.gal >= 1, "8A Builder: عنصر المعرض ظاهر (صور أو خانة رفع قابلة للتحرير)", JSON.stringify({ gal: r.gal })); await sh("fd-7b-builder-8a-en"); }
     const site = await coreGet(A1.tok, "/v1/projects/dar-nour/site"); ok(site.source === "architect" && site.architect && site.architect.simulated === true && site.architect.needsReview === true, "المستند: مصدر architect موسوم محاكاة ويحتاج مراجعة");
     ok(site.doc.site.name === "Dar Nour" && site.doc.site.lang === "en" && site.doc.pages.length >= 2, "المستند: الاسم واللغة من العميل وأكثر من صفحة");
     /* تعديل وحفظ مسودة ثم إعادة الفتح */

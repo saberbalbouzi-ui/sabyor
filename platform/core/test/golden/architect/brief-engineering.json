@@ -1,6 +1,6 @@
 {
   "text": "# Description du projet\nActivité: Bureau Exemple\nDomaine: Ingénierie et architecture\nCe qu'il propose: Conception\nPublic: Non précisé\nZone: Non précisé\nObjectif: Recevoir des demandes de devis\nStyle: Précis, solide, professionnel\nType de site: Présentation de services\nPages proposées:\n- Accueil (essentielle)\n- Services (suggéré)\n- À propos (suggéré)\n- Contact (essentielle)\nDétails supplémentaires:\n- Quels types de projets réalisez-vous ? résidentiel\nInformations disponibles: le téléphone\nInformations manquantes: l'e-mail, l'adresse, Public, Zone\nAvec vos mots:\n\"Bureau d'études pour projets résidentiels.\"",
-  "briefHash": "c1614af7625153f4caa2c836a5b618811aae52bc02632298c1ec923b50272915",
+  "briefHash": "d69f0d026d8183c093a839463c4eaeee74c521153f1f40b0c13ef3b2259116df",
   "missing": [
     {
       "id": "fact:email",
@@ -61,5 +61,5 @@
     "profile",
     "no_images"
   ],
-  "specHash": "7e1104286da58494ae257a7a753dc0dc88fd994bff0ecd25dc99ccf21da67e31"
+  "specHash": "d2405bb8ccb2bff1b0fe223033a940cd7feb9f631e939cf221fbf0f482450bae"
 }
