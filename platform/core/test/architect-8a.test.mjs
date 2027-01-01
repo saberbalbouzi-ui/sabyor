@@ -90,7 +90,7 @@ test("8A.5 الأمان: حقن في كل حقول الأقسام الجديدة
 test("8A.6 أساس الوصول وSEO: تخطَّ للمحتوى، main، nav مسمّاة، تركيز مرئي، تقليل الحركة، h1 واحد، JSON-LD كتلة بيانات فقط", () => {
   for (const lang of ["ar", "fr", "en"]) {
     const out = compileSite(docOf(NEW, lang), { baseUrl: "https://dar.sabyor.com" }), h = dec.decode(out.files.get("index.html")), css = dec.decode(out.files.get("assets/site.css"));
-    assert.match(h, /<a class="skip" href="#main">/); assert.match(h, /<main id="main">/); assert.match(h, /<nav aria-label="[^"]+">/); assert.equal((h.match(/<h1[\s>]/g) || []).length, 1, "h1 واحد");
+    assert.match(h, /<a class="skip" href="#main">/); assert.match(h, /<main id="main">/); assert.match(h, /<nav aria-label="[^"]+"[^>]*>/); assert.equal((h.match(/<h1[\s>]/g) || []).length, 1, "h1 واحد");
     assert.match(css, /:focus-visible\{outline/); assert.match(css, /prefers-reduced-motion:reduce/); assert.match(h, /<html lang="(ar|fr|en)" dir="(rtl|ltr)"/);
     const ld = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]; assert.equal(ld.length, 1); const j = JSON.parse(ld[0][1]); assert.equal(j["@graph"][0]["@type"], "WebSite"); assert.equal(j["@graph"][0].inLanguage, lang);
     assert.equal(j["@graph"][1].telephone, "+213555123456"); assert.equal(j["@graph"][1].url, "https://dar.sabyor.com/");

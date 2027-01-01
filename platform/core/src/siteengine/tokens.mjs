@@ -25,7 +25,7 @@ export const contrast = (a, b) => { const la = luminance(a), lb = luminance(b); 
 
 /** متغيّر كل نوع قسم (القيمة الأولى هي الافتراضية). «auto» = الترتيب الطبيعي بلا عرض أعمدة مفروض (سلوك ما قبل 8C). */
 export const VARIANTS = Object.freeze({
-  hero: ["centered", "split", "band"],
+  hero: ["centered", "split", "band", "light"],
   features: ["auto", "grid3", "grid2", "list"], cards: ["auto", "grid3", "grid2", "list"], testimonials: ["auto", "grid3", "grid2", "list"], team: ["auto", "grid3", "grid2", "list"],
   steps: ["auto", "row", "stack"],
   gallery: ["grid3", "grid2", "wide"],

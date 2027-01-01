@@ -1,16 +1,27 @@
 {
- "runs": 232,
- "combos": 24,
- "failures": [],
- "viewports": [
-  "phone 390",
-  "desktop 1280"
- ],
+ "ar": {
+  "runs": 232,
+  "combos": 24,
+  "failures": 0,
+  "headerChecks": 48,
+  "headerOk": 48,
+  "maxPhoneCollapsedHeaderPx": 72
+ },
+ "en": {
+  "runs": 232,
+  "combos": 24,
+  "failures": 0,
+  "headerChecks": 48,
+  "headerOk": 48,
+  "maxPhoneCollapsedHeaderPx": 72
+ },
  "checks": [
-  "horizontal overflow",
+  "overflow",
   "broken images",
-  "h1 count == 1",
+  "h1==1",
   "page errors",
-  "HTTP >= 400 (favicon ignored)"
+  "HTTP>=400",
+  "phone: header<=76px, nav hidden, toggle opens panel in view, hero top unchanged (overlay), closes again",
+  "desktop: no toggle, nav single row"
  ]
 }

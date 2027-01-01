@@ -1,198 +1,250 @@
 {
- "corporate__classic": {
+ "ar/corporate__classic": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "corporate__editorial": {
+ "ar/corporate__editorial": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "education__modern": {
+ "ar/education__modern": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "education__soft": {
+ "ar/education__soft": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "engineering__bold": {
+ "ar/engineering__bold": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "engineering__classic": {
+ "ar/engineering__classic": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "generic__classic": {
+ "ar/generic__classic": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "generic__modern": {
+ "ar/generic__modern": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "health-beauty__editorial": {
+ "ar/health-beauty__editorial": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "health-beauty__soft": {
+ "ar/health-beauty__soft": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "hotel__editorial": {
+ "ar/hotel__editorial": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "hotel__soft": {
+ "ar/hotel__soft": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "portfolio__bold": {
+ "ar/portfolio__bold": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
   "limits": [
    "gallery-images-without-alt"
-  ],
-  "simulated": true
+  ]
  },
- "portfolio__editorial": {
+ "ar/portfolio__editorial": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
   "limits": [
    "gallery-images-without-alt"
-  ],
-  "simulated": true
+  ]
  },
- "professional-services__classic": {
+ "ar/professional-services__classic": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "professional-services__modern": {
+ "ar/professional-services__modern": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "real-estate__classic": {
+ "ar/real-estate__classic": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "real-estate__modern": {
+ "ar/real-estate__modern": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "restaurants__bold": {
+ "ar/restaurants__bold": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "restaurants__soft": {
+ "ar/restaurants__soft": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "stores__bold": {
+ "ar/stores__bold": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "stores__modern": {
+ "ar/stores__modern": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "travel__bold": {
+ "ar/travel__bold": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
  },
- "travel__editorial": {
+ "ar/travel__editorial": {
   "status": "draft-ready-for-review",
-  "A_passed": 12,
   "A_failed": [],
-  "A_notRun": [],
-  "limits": [],
-  "simulated": true
+  "limits": []
+ },
+ "en/corporate__classic": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/corporate__editorial": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/education__modern": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/education__soft": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/engineering__bold": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/engineering__classic": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/generic__classic": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/generic__modern": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/health-beauty__editorial": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/health-beauty__soft": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/hotel__editorial": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/hotel__soft": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/portfolio__bold": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": [
+   "gallery-images-without-alt"
+  ]
+ },
+ "en/portfolio__editorial": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": [
+   "gallery-images-without-alt"
+  ]
+ },
+ "en/professional-services__classic": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/professional-services__modern": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/real-estate__classic": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/real-estate__modern": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/restaurants__bold": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/restaurants__soft": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/stores__bold": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/stores__modern": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/travel__bold": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
+ },
+ "en/travel__editorial": {
+  "status": "draft-ready-for-review",
+  "A_failed": [],
+  "limits": []
  }
 }

@@ -52,7 +52,7 @@ export function sectionToDoc(s, { rng, dark = "#173f35", images = {}, lang = "ar
   const p = (text, extra = {}) => J(id(), "text", { html: `<p>${String(text).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`, fs: { d: SC.body, m: SC.body - 2 }, ta: { d: "center" }, ...extra });
   const btn = (c, extra = {}) => J(id(), "button", { text: c.label, link: c.href, fs: { d: 18 }, brad: { d: Math.round(RAD * 0.75) }, ta: { d: "center" }, ...extra });
   const img = images[s.image?.prompt] ? J(id(), "image", { src: images[s.image.prompt], alt: s.image.alt || s.heading || "" }) : null;
-  const card = { bg: "#ffffff", rad: { d: RAD }, pad: { d: [20, 16, 20, 16], m: [16, 12, 16, 12] }, al: { d: "center" }, ...(SH ? { shadow: SH } : {}) };
+  const card = { bg: PAL && !SH ? TINT : "#ffffff", rad: { d: RAD }, pad: { d: [20, 16, 20, 16], m: [16, 12, 16, 12] }, al: { d: "center" }, ...(SH ? { shadow: SH } : {}) };
   /** عرض الأعمدة حسب المتغيّر: نسبة مئوية أصلية في المحرّر (w)؛ auto = بلا فرض (الترتيب الطبيعي). */
   const cw = (kind, n, fb = "auto") => { const v = variant(kind, fb); return v === "grid3" ? { w: 33.33 } : v === "grid2" ? { w: 50 } : v === "list" || v === "stack" ? { w: 100 } : v === "row" ? { w: Math.max(20, Math.floor(100 / Math.max(1, Math.min(n, 4)))) } : {}; };
   const listy = (kind) => ["list", "stack"].includes(variant(kind, "auto")), alS = (kind) => (listy(kind) ? { al: { d: "start" } } : {});
@@ -68,6 +68,10 @@ export function sectionToDoc(s, { rng, dark = "#173f35", images = {}, lang = "ar
     if (hv === "split" && img) {          // نص + صورة متجاوران؛ بلا صورة ⇒ يسقط إلى centered صراحةً (لا عمود فارغ)
       const w = [h(s.heading, "h1", { ta: { d: "start" } }), p(s.text, { ta: { d: "start" } })]; if (s.cta) w.push(btn(s.cta, { ta: { d: "start" } }));
       return sec({ bg: TINT, mh: { d: 460, m: 0 }, va: { d: "center" } }, [col(w, { w: 50 }), col([img], { w: 50 })]);
+    }
+    if (hv === "light") {                 // هادئ: خلفية فاتحة بلا قشرة داكنة؛ نص داكن متمركز وتنفّس واسع (اتجاه soft)
+      const w = [h(s.heading, "h1"), p(s.text)]; if (s.cta) w.push(btn(s.cta)); if (img) w.push(img);
+      return sec({ bg: TINT, mh: { d: 400, m: 0 }, va: { d: "center" }, pad: { d: [DEN.pad + 24, 20, DEN.pad + 24, 20], m: [DEN.padM + 16, 16, DEN.padM + 16, 16] } }, [col(w)]);
     }
     if (hv === "band") { const w = [h(s.heading, "h1", { color: "#ffffff", fs: { d: Math.round(SC.h1 * 0.8), m: Math.round(SC.h1 * 0.55) } }), p(s.text, { color: "#f1f1f1" })]; if (s.cta) w.push(btn(s.cta)); return sec({ ...heroDark, mh: { d: 260, m: 220 }, va: { d: "center" } }, [col(w)]); }
     const w = [h(s.heading, "h1", { color: "#ffffff" }), p(s.text, { color: "#f1f1f1" })]; if (s.cta) w.push(btn(s.cta)); if (img) w.push(img); return sec({ ...heroDark, mh: { d: 420, m: 320 }, va: { d: "center" } }, [col(w)]);

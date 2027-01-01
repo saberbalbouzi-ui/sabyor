@@ -673,6 +673,8 @@ Architect يقرّر **كيف يُبنى الموقع** لا يكتفي باخت
 | 8E | IMPLEMENTED + TESTED (محاكى موسوم) | 9 اختبارات، commit `76b663b`؛ توليد حقيقي = المرحلة 9 |
 | 8F | IMPLEMENTED + TESTED | 6 اختبارات؛ أُصلح خلل «صفحة بلا h1» الذي كشفه التقرير |
 | 8G | حزمة المراجعة جاهزة؛ **الحكم البشري (H) بانتظارك** | `evidence/architect-8g/`، `ARCHITECT-8G-REVIEW-MINUTES.md`، 232 تشغيل متصفح بلا فشل |
+| 8H | تعديلان معتمدان: ترويسة الهاتف الـResponsive + تمييز Classic/Soft — IMPLEMENTED + TESTED (441/441، 464 تشغيل متصفح ع/إ) | §7 في التقرير الموحّد |
+| 8I (مقترح) | محرك تصميم مولِّد (Design Brief + Synthesizer + تخطيط لكل صفحة) — **DESIGNED فقط، غير مأذون** | §8 في التقرير الموحّد |
 | 9 | **غير مأذونة** | — |
 
 التقرير الموحّد: `ARCHITECT-8B-8G-CLOSURE-REPORT.md` (يشمل ما لم يُجرَّب: Gemini الحقيقي، CWV/Lighthouse، الحكم البشري، الفتح في Builder لكل عيّنة).
