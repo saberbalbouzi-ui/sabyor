@@ -1,0 +1,350 @@
+{
+ "meta": {
+  "date": "2027-01-01T23:00:35.336Z",
+  "note": "تحقق واجهة Builder (vendor/pb بلا تعديل). FREE_ONLY=true في المحرّر: الأقسام/الأعمدة تُحرَّر بالزر الأيمن على الخلفية لا بالتحديد."
+ },
+ "tools": {
+  "addImage": "clicked",
+  "tabsSeen": [
+   "تحميل صورة",
+   "محتوى",
+   "تنسيق",
+   "متقدم",
+   "↥ أمام",
+   "↧ خلف",
+   "↺",
+   "↻",
+   "⟲",
+   "↔ أفقياً",
+   "↕ عمودياً",
+   "🔗",
+   "− 10%",
+   "+ 10%",
+   "⇤",
+   "↔",
+   "⇥",
+   "↑",
+   "←",
+   "↓",
+   "→",
+   "المكتب",
+   "التابلت",
+   "الهاتف",
+   "⬆ رفع",
+   "📚",
+   "GIF"
+  ],
+  "image_محتوى": {
+   "src": {
+    "type": "input:text",
+    "value": ""
+   },
+   "link": {
+    "type": "input:text",
+    "value": ""
+   }
+  },
+  "image_تنسيق": {
+   "bg": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "bga": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bgrad": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bgImg": {
+    "type": "input:text",
+    "value": ""
+   },
+   "bgSize": {
+    "type": "select:select-one",
+    "value": "cover",
+    "opts": [
+     "cover=تغطية",
+     "contain=احتواء",
+     "auto=أصلي"
+    ]
+   },
+   "bgPos": {
+    "type": "select:select-one",
+    "value": "center",
+    "opts": [
+     "center=وسط",
+     "top=أعلى",
+     "bottom=أسفل",
+     "left=يسار",
+     "right=يمين"
+    ]
+   },
+   "bgFixed": {
+    "type": "input:checkbox",
+    "value": "on"
+   },
+   "op": {
+    "type": "input:number",
+    "value": ""
+   },
+   "fit": {
+    "type": "select:select-one",
+    "value": "cover",
+    "opts": [
+     "cover=تغطية (cover)",
+     "contain=احتواء (contain)",
+     "fill=تمديد"
+    ]
+   },
+   "fwd": {
+    "type": "input:number",
+    "value": "30"
+   },
+   "fh": {
+    "type": "input:number",
+    "value": "280"
+   },
+   "mar": {
+    "type": "input:number",
+    "value": ""
+   },
+   "pad": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bw": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bws": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bs": {
+    "type": "select:select-one",
+    "value": "solid",
+    "opts": [
+     "solid=متصل",
+     "dashed=متقطع",
+     "dotted=نقطي",
+     "double=مزدوج",
+     "groove=محفور",
+     "ridge=بارز",
+     "inset=غائر",
+     "outset=ناتئ"
+    ]
+   },
+   "bc": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "bco": {
+    "type": "input:number",
+    "value": ""
+   },
+   "rad": {
+    "type": "input:number",
+    "value": ""
+   },
+   "radc": {
+    "type": "input:number",
+    "value": ""
+   },
+   "ianim": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=بدون",
+     "zin=تقريب للأمام (Zoom In)",
+     "zout=ابتعاد للخلف (Zoom Out)",
+     "pulse=نبض (تقريب وابتعاد)",
+     "kb=كين بيرنز (تقريب مع انزياح)",
+     "float=طفو للأعلى والأسفل",
+     "sway=تأرجح",
+     "spin=دوران مستمر",
+     "blink=وميض",
+     "shake=اهتزاز"
+    ]
+   },
+   "shadow": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=بدون",
+     "sm=خفيف",
+     "md=متوسط",
+     "lg=كبير",
+     "glow=توهج"
+    ]
+   }
+  },
+  "image_متقدم": {
+   "alt": {
+    "type": "input:text",
+    "value": ""
+   },
+   "rot": {
+    "type": "input:number",
+    "value": ""
+   },
+   "fx": {
+    "type": "input:number",
+    "value": "6"
+   },
+   "fy": {
+    "type": "input:number",
+    "value": "11"
+   },
+   "fwd": {
+    "type": "input:number",
+    "value": "30"
+   },
+   "fh": {
+    "type": "input:number",
+    "value": "280"
+   },
+   "zi": {
+    "type": "input:number",
+    "value": "1"
+   },
+   "wsc": {
+    "type": "input:number",
+    "value": ""
+   },
+   "anim": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=بدون",
+     "fadeIn=ظهور تدريجي",
+     "fadeUp=صعود",
+     "fadeDown=نزول",
+     "zoomIn=تكبير",
+     "slideStart=انزلاق من الجانب",
+     "slideEnd=انزلاق من الجانب الآخر",
+     "zoomOut=تصغير من حجم كبير",
+     "rotateIn=دوران مع ظهور",
+     "flipX=قلب ثلاثي الأبعاد (أفقي)",
+     "flipY=قلب ثلاثي الأبعاد (عمودي)",
+     "blurIn=ظهور من ضبابية",
+     "riseBlur=صعود مع ضبابية",
+     "skewUp=صعود مائل",
+     "pop=قفزة نابضة",
+     "wipeR=كشف من اليمين",
+     "wipeL=كشف من اليسار",
+     "wipeUp=كشف من الأسفل",
+     "curtain=ستارة من الوسط",
+     "words=كلمة كلمة (للنصوص)",
+     "chars=حرفاً حرفاً (نص لاتيني)"
+    ]
+   },
+   "animDur": {
+    "type": "input:number",
+    "value": ""
+   },
+   "animDelay": {
+    "type": "input:number",
+    "value": ""
+   },
+   "z": {
+    "type": "input:number",
+    "value": ""
+   },
+   "cls": {
+    "type": "input:text",
+    "value": ""
+   },
+   "cid": {
+    "type": "input:text",
+    "value": ""
+   },
+   "css": {
+    "type": "textarea:textarea",
+    "value": ""
+   }
+  }
+ },
+ "edits": {
+  "fit": "contain"
+ },
+ "roundtrip": {
+  "savedImageSet": {
+   "src": "",
+   "alt": "",
+   "fit": "contain",
+   "fx": {
+    "d": 6
+   },
+   "fy": {
+    "d": 11
+   },
+   "fwd": {
+    "d": 30
+   },
+   "fh": {
+    "d": 280
+   },
+   "zi": 1
+  },
+  "imageInFreeList": true
+ },
+ "checks": [
+  {
+   "ok": true,
+   "name": "مفتاح fit ظاهر في مفتّش الصورة",
+   "extra": "[\"تنسيق\"]"
+  },
+  {
+   "ok": false,
+   "name": "مفتاح mh ظاهر في مفتّش الصورة (الوضع الحر الافتراضي)",
+   "extra": "[]"
+  },
+  {
+   "ok": true,
+   "name": "fit المحفوظ في Core",
+   "extra": "{\"src\":\"\",\"alt\":\"\",\"fit\":\"contain\",\"fx\":{\"d\":6},\"fy\":{\"d\":11},\"fwd\":{\"d\":30},\"fh\":{\"d\":280},\"zi\":1}"
+  }
+ ],
+ "presence": {
+  "fit": [
+   "تنسيق"
+  ],
+  "mh": [],
+  "fh": [
+   "تنسيق",
+   "متقدم"
+  ],
+  "fwd": [
+   "تنسيق",
+   "متقدم"
+  ],
+  "hauto": [],
+  "ratio": [],
+  "w": [],
+  "h": [],
+  "op": [
+   "تنسيق"
+  ],
+  "rad": [
+   "تنسيق"
+  ]
+ },
+ "editor": {
+  "before": {
+   "w": 342,
+   "h": 280,
+   "objectFit": null,
+   "cls": "pb-fz"
+  },
+  "afterMh": {
+   "w": 342,
+   "h": 280,
+   "objectFit": null,
+   "cls": "pb-fz"
+  },
+  "fhControlPresent": true,
+  "mhControlPresent": false
+ }
+}
