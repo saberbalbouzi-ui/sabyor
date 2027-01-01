@@ -10,6 +10,6 @@ export default {
   ],
   needs: ["phone", "email"],
   conversionGoals: ["contact", "inquiry"],
-  design: { presets: ["calm", "corporate", "minimal"] },
+  design: { presets: ["calm", "corporate", "minimal"], directions: ["classic", "modern"] },
   content: { tone: "clear and trustworthy", forbiddenClaims: ["guaranteed results", "official certification unless provided", "awards unless provided"] },
 };

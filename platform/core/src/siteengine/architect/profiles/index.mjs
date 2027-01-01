@@ -32,7 +32,7 @@ export function mergeProfiles(list) {
     id: `${a.id}+${b.id}`, version: 1, label: { ar: `${a.label.ar} + ${b.label.ar}`, fr: `${a.label.fr} + ${b.label.fr}`, en: `${a.label.en} + ${b.label.en}` },
     subtypes: uniq([...a.subtypes, ...b.subtypes].map((s) => s.id)).map((id) => [...a.subtypes, ...b.subtypes].find((s) => s.id === id)), signals: sig,
     siteTypes: uniq([...a.siteTypes, ...b.siteTypes]).slice(0, 4), pages: pages.slice(0, 8), needs: uniq([...a.needs, ...b.needs]).slice(0, 6), conversionGoals: uniq([...a.conversionGoals, ...b.conversionGoals]).slice(0, 6),
-    design: { presets: uniq([...a.design.presets, ...b.design.presets]).slice(0, 6) },
+    design: { presets: uniq([...a.design.presets, ...b.design.presets]).slice(0, 6), directions: uniq([...a.design.directions, ...b.design.directions]).slice(0, 4) },
     content: { tone: `${a.content.tone}; ${b.content.tone}`.slice(0, 60), toneLabel: { ar: `${a.content.toneLabel.ar}؛ ${b.content.toneLabel.ar}`.slice(0, 60), fr: `${a.content.toneLabel.fr} ; ${b.content.toneLabel.fr}`.slice(0, 60), en: `${a.content.toneLabel.en}; ${b.content.toneLabel.en}`.slice(0, 60) }, forbiddenClaims: uniq([...a.content.forbiddenClaims, ...b.content.forbiddenClaims]).slice(0, 12) },
     questions: [], parts: [{ id: a.id, version: a.version }, { id: b.id, version: b.version }],
   }, DEFAULT_MANIFEST);

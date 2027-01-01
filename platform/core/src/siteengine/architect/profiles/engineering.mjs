@@ -22,7 +22,7 @@ export default {
   ],
   needs: ["phone", "email", "address"],
   conversionGoals: ["quote", "contact", "inquiry"],
-  design: { presets: ["corporate", "minimal", "bold"] },
+  design: { presets: ["corporate", "minimal", "bold"], directions: ["classic", "bold", "modern"] },
   content: {
     tone: "precise, solid, professional", toneLabel: t("دقيق ومتين ومهني", "Précis, solide, professionnel", "Precise, solid and professional"),
     forbiddenClaims: ["licenses, accreditations or certifications unless provided", "project names, clients or project counts unless provided", "safety or code-compliance claims unless provided", "years of experience unless provided", "guaranteed deadlines or budgets", "awards unless provided"],

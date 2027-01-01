@@ -22,7 +22,7 @@ export default {
   ],
   needs: ["phone", "address", "hours"],
   conversionGoals: ["booking", "contact", "visit", "inquiry"],
-  design: { presets: ["calm", "elegant", "minimal"] },
+  design: { presets: ["calm", "elegant", "minimal"], directions: ["soft", "editorial"] },
   content: {
     tone: "calm, caring, trustworthy, never medical-promising", toneLabel: t("هادئ ومهتم وموثوق بلا وعود علاجية", "Calme, attentionné, fiable, sans promesse thérapeutique", "Calm, caring and trustworthy, with no treatment promises"),
     forbiddenClaims: ["cures or guaranteed treatment results", "medical qualifications, licenses or certifications unless provided", "before-and-after or outcome claims", "health benefit claims", "prices unless provided", "opening hours unless provided", "awards unless provided"],

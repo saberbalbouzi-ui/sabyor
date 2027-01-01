@@ -22,7 +22,7 @@ export default {
   ],
   needs: ["phone", "email", "address"],
   conversionGoals: ["inquiry", "booking", "quote", "contact"],
-  design: { presets: ["corporate", "minimal", "elegant"] },
+  design: { presets: ["corporate", "minimal", "elegant"], directions: ["classic", "modern"] },
   content: {
     tone: "professional, clear, reassuring without overpromising", toneLabel: t("مهني وواضح ومطمئن بلا وعود مبالغ فيها", "Professionnel, clair, rassurant sans promesses excessives", "Professional, clear and reassuring without overpromising"),
     forbiddenClaims: ["guaranteed outcomes or results", "licenses, bar admissions or certifications unless provided", "client names or case results unless provided", "years of experience unless provided", "fees or prices unless provided", "awards unless provided"],

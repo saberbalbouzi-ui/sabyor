@@ -22,7 +22,7 @@ export default {
   ],
   needs: ["phone", "address", "hours"],
   conversionGoals: ["visit", "booking", "order", "contact"],
-  design: { presets: ["elegant", "playful", "bold", "calm"] },
+  design: { presets: ["elegant", "playful", "bold", "calm"], directions: ["soft", "bold", "editorial"] },
   content: {
     tone: "warm, appetizing, welcoming", toneLabel: t("دافئ ومشهٍّ ومرحّب", "Chaleureux, appétissant, accueillant", "Warm, appetizing and welcoming"),
     forbiddenClaims: ["health or diet benefits", "halal or organic certification unless provided", "awards or ratings unless provided", "prices unless provided", "opening hours unless provided", "ingredients origin claims unless provided"],

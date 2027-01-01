@@ -2,7 +2,8 @@
    فلا يمكن لأي تسلسل عمليات أن يُنتج مستنداً غير صالح أو يتجاوز الحدود. أهداف العمليات تُحدَّد بمعرّفات (page=slug، section/widget=id) لا بالمواضع،
    فتبقى العمليات صحيحة بعد إعادة الترتيب. set_widget يقبل مفاتيح set فقط من قائمة بيضاء. */
 import { CoreError } from "../errors.mjs";
-import { clone, LIMITS, rid, validateDocument } from "./schema.mjs";
+import { clone, LIMITS, rid, validateDocument, THEME_KEYS } from "./schema.mjs";
+import { badTokens } from "./tokens.mjs";
 
 const SET_KEYS = new Set(["text", "html", "code", "tag", "src", "alt", "link", "items", "icon", "title", "desc", "n", "pre", "suf", "label", "fs", "fw", "ta", "lh", "color", "bg", "bgc", "brad", "rad", "pad", "bpad", "mh", "w", "h", "first", "mk", "name", "role", "stars", "tbg", "img", "imgs", "cols", "gap", "ratio", "tbl", "thead", "tzb", "thbg", "thc", "tbd", "tbfs", "tbal"]);
 const fail = (m, extra) => { throw new CoreError("bad_op", m, extra); };
@@ -13,7 +14,7 @@ const pickSet = (set) => { const o = {}; for (const [k, v] of Object.entries(set
 
 export const OPS = Object.freeze({
   set_meta(d, o) { const pg = page(d, o.page); for (const k of ["title", "desc", "seoTitle"]) if (o[k] !== undefined) pg[k] = String(o[k]); },
-  set_site(d, o) { if (o.name !== undefined) d.site.name = String(o.name); if (o.lang !== undefined) d.site.lang = o.lang; if (o.theme) d.site.theme = { ...d.site.theme, ...o.theme }; if (o.contact) d.site.contact = { ...d.site.contact, ...o.contact }; if (o.nav) d.site.nav = o.nav; },
+  set_site(d, o) { if (o.name !== undefined) d.site.name = String(o.name); if (o.lang !== undefined) d.site.lang = o.lang; if (o.theme) { if (typeof o.theme !== "object" || Array.isArray(o.theme)) fail("theme غير صالح"); const unk = Object.keys(o.theme).filter((k) => !THEME_KEYS.includes(k)), bt = badTokens(o.theme.tokens); if (unk.length || bt.length) fail("مفاتيح/قيم theme غير معروفة: تُرفَض بدل إسقاطها بصمت", { keys: unk.slice(0, 8), tokens: bt.slice(0, 8) }); d.site.theme = { ...d.site.theme, ...o.theme, ...(o.theme.tokens ? { tokens: { ...d.site.theme.tokens, ...o.theme.tokens } } : {}) }; } if (o.contact) d.site.contact = { ...d.site.contact, ...o.contact }; if (o.nav) d.site.nav = o.nav; },
   add_page(d, o) { if (d.pages.length >= LIMITS.pages) fail("صفحات أكثر من الحد"); d.pages.push({ v: 1, title: String(o.title || "صفحة"), slug: String(o.slug), desc: String(o.desc || ""), bg: "#ffffff", ff: "", header: true, footer: true, css: "", sections: Array.isArray(o.sections) ? o.sections : [] }); },
   remove_page(d, o) { if (d.pages.length <= 1) fail("لا يمكن حذف الصفحة الوحيدة"); const i = d.pages.findIndex((p) => p.slug === o.page); if (i < 0) fail("صفحة غير موجودة"); if (o.page === "index") fail("لا يمكن حذف الصفحة الرئيسية"); d.pages.splice(i, 1); },
   add_section(d, o, ctx) { const pg = page(d, o.page); const s = o.section ? clone(o.section) : { id: rid(ctx.rng), set: { layout: "boxed" }, cols: [{ id: rid(ctx.rng), set: {}, widgets: [] }] }; const at = Number.isInteger(o.index) ? Math.max(0, Math.min(pg.sections.length, o.index)) : pg.sections.length; pg.sections.splice(at, 0, s); },

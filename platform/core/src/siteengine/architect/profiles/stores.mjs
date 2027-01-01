@@ -22,7 +22,7 @@ export default {
   ],
   needs: ["phone", "whatsapp", "email"],
   conversionGoals: ["order", "contact", "visit", "inquiry"],
-  design: { presets: ["bold", "playful", "minimal", "elegant"] },
+  design: { presets: ["bold", "playful", "minimal", "elegant"], directions: ["modern", "bold", "soft"] },
   content: {
     tone: "friendly, direct, product-focused", toneLabel: t("ودّي ومباشر ومركّز على المنتجات", "Amical, direct, centré sur les produits", "Friendly, direct and product-focused"),
     forbiddenClaims: ["prices, discounts or promotions unless provided", "stock availability unless provided", "delivery times or free shipping unless provided", "customer reviews or ratings unless provided", "online checkout or payment on this site (not supported; contact-based ordering only)", "brand authenticity or warranty claims unless provided"],

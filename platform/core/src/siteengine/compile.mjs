@@ -6,6 +6,7 @@ import { CoreError } from "../errors.mjs";
 import { escapeHtml as esc, sanitize } from "../wordpress/html.mjs";
 import { cleanColor, cleanHref, COMPILED_TYPES, validateDocument } from "./schema.mjs";
 import { renderPbPage } from "./pb.mjs";
+import { SHADOW_CSS, TOKEN_VALUES } from "./tokens.mjs";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -27,12 +28,13 @@ function boxCss(set, dev) {
   const fs = px(own(set, "fs", dev), 8, 200); if (fs !== null) o.push(`font-size:${fs}px`);
   const fw = num(own(set, "fw", dev)); if (fw !== null && fw >= 100 && fw <= 900) o.push(`font-weight:${Math.round(fw / 100) * 100}`);
   const lh = num(own(set, "lh", dev)); if (lh !== null && lh >= 0.8 && lh <= 4) o.push(`line-height:${lh}`);
-  const ta = own(set, "ta", dev); if (["start", "center", "end", "left", "right", "justify"].includes(ta)) o.push(`text-align:${ta}`);
+  const ta = own(set, "ta", dev) ?? own(set, "al", dev); if (["start", "center", "end", "left", "right", "justify"].includes(ta)) o.push(`text-align:${ta}`);
   if (dev === "d" ? set.color : isObj(set.color) && set.color[dev]) { const col = cleanColor(dev === "d" ? (isObj(set.color) ? set.color.d : set.color) : set.color[dev]); if (col) o.push(`color:${col}`); }
   const bg = cleanColor(dev === "d" ? (isObj(set.bg) ? set.bg.d : set.bg) : (isObj(set.bg) ? set.bg[dev] : undefined)); if (bg) o.push(`background:${bg}`);
   const rad = px(own(set, "rad", dev) ?? own(set, "brad", dev), 0, 200); if (rad !== null) o.push(`border-radius:${rad}px`);
   const pad = own(set, "pad", dev) ?? own(set, "bpad", dev); if (Array.isArray(pad) && pad.length === 4 && pad.every((x) => num(x) !== null)) o.push(`padding:${pad.map((x) => clamp(num(x), 0, 400) + "px").join(" ")}`);
   const mh = px(own(set, "mh", dev), 0, 2000); if (mh !== null) o.push(`min-height:${mh}px`);
+  const sh = SHADOW_CSS[own(set, "shadow", dev)]; if (sh) o.push(`box-shadow:${sh}`);
   return o;
 }
 
@@ -91,9 +93,18 @@ function renderPage(doc, page, ctx) {
   const secs = page.sections.map((sec, si) => {
     const s = sec.set || {}, cls = "s" + si, full = s.layout === "full"; let extra = [];
     const g1 = cleanColor(s.grad1), g2 = cleanColor(s.grad2); if (g1 && g2) extra.push(`background:linear-gradient(${clamp(num(s.gradAng) ?? 180, 0, 360)}deg,${g1},${g2})`);
-    const cw = clamp(num(isObj(s.cw) ? s.cw.d : s.cw) ?? 1140, 280, 2400); if (sec.cols.length) rules.push({ dev: "d", text: `.${cls}>.in{max-width:${full ? "none" : cw + "px"}}` });
+    const cw = clamp(num(isObj(s.cw) ? s.cw.d : s.cw) ?? 1140, 280, 2400); if (sec.cols.length) { rules.push({ dev: "d", text: `.${cls}>.in{max-width:${full ? "none" : cw + "px"}}` }); if (!full && cw === 1140) rules.push({ dev: "x", text: `.${cls}>.in{max-width:1320px}` }); }
     css("." + cls, s, extra);
-    const cols = sec.cols.map((c) => `<div class="col${c.set && c.set.w === 100 ? " wide" : ""}">${(c.widgets || []).map((w) => widget(w, page.slug)).join("")}</div>`).join("");
+    /* خصائص التخطيط الأصلية في المحرّر (تُجسَّد فيها المتغيّرات والرموز): مسافة الأعمدة، محاذاتها العمودية، عكس الترتيب، عرض العمود بالنسبة المئوية */
+    const gp = (dev) => { const n = num(own(s, "gap", dev)); return n === null ? null : clamp(n, 0, 120); }, gD = gp("d") ?? 20;
+    for (const dev of DEV) { const o = []; const g = gp(dev); if (g !== null) o.push(`gap:${g}px`); const va = own(s, "va", dev); if (["flex-start", "center", "flex-end", "stretch"].includes(va)) o.push(`align-items:${va}`); if (dev === "d" && s.rev === true) o.push("flex-direction:row-reverse"); if (o.length) rules.push({ dev, text: `.${cls}>.in{${o.join(";")}}` }); }
+    let partial = false;
+    const cols = sec.cols.map((c, ci) => {
+      const cs = c.set || {}, w = num(own(cs, "w", "d")), cc = `c${si}x${ci}`;
+      if (w !== null && w >= 5 && w < 100) { partial = true; const b = (v, dv) => `calc(${clamp(v, 5, 100)}% - ${Math.round(((gp(dv) ?? gD) * (1 - clamp(v, 5, 100) / 100)) * 10) / 10}px)`; rules.push({ dev: "d", text: `.${cc}{flex:0 1 ${b(w, "d")}}` }); const wt = num(own(cs, "w", "t")), wm = num(own(cs, "w", "m")); rules.push({ dev: "t", text: `.${cc}{flex:0 1 ${wt !== null ? b(wt, "t") : w < 50 ? "calc(50% - 12px)" : "100%"}}` }); rules.push({ dev: "m", text: `.${cc}{flex:0 1 ${wm !== null ? b(wm, "m") : "100%"}}` }); }
+      return `<div class="col ${cc}${w === 100 ? " wide" : ""}">${(c.widgets || []).map((wd) => widget(wd, page.slug)).join("")}</div>`;
+    }).join("");
+    if (partial) rules.push({ dev: "d", text: `.${cls}>.in{justify-content:center}` });
     if (Array.isArray(sec.free) && sec.free.length) for (const f of sec.free) { rep.unsupported["free:" + f.type] = (rep.unsupported["free:" + f.type] || 0) + 1; rep.dropped.push({ page: page.slug, type: "free:" + f.type, where: "free" }); }
     return `<section class="${cls}"><div class="in">${cols}</div></section>`;
   }).join("\n");
@@ -121,7 +132,7 @@ function jsonLd(doc, url) {
 export const PERF_BUDGET = Object.freeze({ provisional: true, pageHtmlBytes: 150 * 1024, cssBytes: 60 * 1024, jsBytes: 0, imagesNote: "الصور تُقاس عند النشر (لا ضغط ولا srcset بعد)" });
 const I18N = { ar: { wa: "واتساب", call: "اتصال", mail: "بريد", contact: "تواصل معنا", home: "الرئيسية", nf: "الصفحة غير موجودة", back: "العودة للرئيسية", rights: "جميع الحقوق محفوظة", table: "جدول", skip: "تخطَّ إلى المحتوى", menu: "القائمة الرئيسية" }, fr: { wa: "WhatsApp", call: "Appeler", mail: "E-mail", contact: "Contactez-nous", home: "Accueil", nf: "Page introuvable", back: "Retour à l'accueil", rights: "Tous droits réservés", table: "Tableau", skip: "Aller au contenu", menu: "Menu principal" }, en: { wa: "WhatsApp", call: "Call", mail: "Email", contact: "Contact us", home: "Home", nf: "Page not found", back: "Back to home", rights: "All rights reserved", table: "Table", skip: "Skip to content", menu: "Main menu" } };
 
-const BASE_CSS = (th, font) => `*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:${th.bg};color:${th.text};font-family:${font};line-height:1.7}img{max-width:100%;height:auto;display:block}a{color:${th.primary}}.in{margin:0 auto;display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}.col{flex:1 1 280px;min-width:0}.col.wide{flex-basis:100%}section{padding:48px 20px}.hdr{background:${th.dark};color:#fff}.hdr .in{align-items:center;justify-content:space-between;padding:14px 20px;max-width:1140px;gap:12px}.hdr a{color:#fff;text-decoration:none;font-weight:700}.hdr nav{display:flex;gap:16px;flex-wrap:wrap}.ftr{background:${th.dark};color:#ddd;text-align:center;padding:24px 20px;font-size:14px}.btnrow{margin:8px 0}.btnrow a{padding:14px 32px;border-radius:12px;font-weight:800}.ico{font-size:40px}.num{font-size:44px;font-weight:800;color:${th.accent}}details{border:1px solid #0002;border-radius:10px;padding:10px 14px;margin:8px 0}summary{cursor:pointer;font-weight:700}.cls{display:flex;gap:10px;flex-wrap:wrap}.cl{padding:10px 18px;border-radius:10px;background:${th.primary};color:#fff;text-decoration:none}figure{margin:0;padding:20px;border-radius:16px;background:#fff;border:1px solid #0001}blockquote{margin:0 0 12px}blockquote p{margin:0}figcaption{display:flex;gap:10px;align-items:center}figcaption small{display:block;opacity:.75}figcaption img{width:48px;height:48px;border-radius:50%;object-fit:cover}.stars{color:${th.accent};letter-spacing:2px}.tb,[role=region]{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:.6em .9em;text-align:start}.skip{position:absolute;inset-inline-start:8px;top:-60px;background:#fff;color:#000;padding:10px 16px;border-radius:8px;z-index:9;text-decoration:none}.skip:focus{top:8px}a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid ${th.accent};outline-offset:2px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}`;
+const BASE_CSS = (th, font) => `*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:${th.bg};color:${th.text};font-family:${font};font-size:${th.direction ? TOKEN_VALUES.scale[th.tokens?.scale]?.body ?? 16 : 16}px;line-height:1.7}img{max-width:100%;height:auto;display:block}a{color:${th.primary}}.in{margin:0 auto;display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}.col{flex:1 1 280px;min-width:0}.col.wide{flex-basis:100%}section{padding:48px 20px}.hdr{background:${th.dark};color:#fff}.hdr .in{align-items:center;justify-content:space-between;padding:14px 20px;max-width:1140px;gap:12px}.hdr a{color:#fff;text-decoration:none;font-weight:700}.hdr nav{display:flex;gap:16px;flex-wrap:wrap}.ftr{background:${th.dark};color:#ddd;text-align:center;padding:24px 20px;font-size:14px}.btnrow{margin:8px 0}.btnrow a{padding:14px 32px;border-radius:12px;font-weight:800}.ico{font-size:40px}.num{font-size:44px;font-weight:800;color:${th.accent}}details{border:1px solid #0002;border-radius:10px;padding:10px 14px;margin:8px 0}summary{cursor:pointer;font-weight:700}.cls{display:flex;gap:10px;flex-wrap:wrap}.cl{padding:10px 18px;border-radius:10px;background:${th.primary};color:#fff;text-decoration:none}figure{margin:0;padding:20px;border-radius:16px;background:#fff;border:1px solid #0001}blockquote{margin:0 0 12px}blockquote p{margin:0}figcaption{display:flex;gap:10px;align-items:center}figcaption small{display:block;opacity:.75}figcaption img{width:48px;height:48px;border-radius:50%;object-fit:cover}.stars{color:${th.accent};letter-spacing:2px}.tb,[role=region]{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{padding:.6em .9em;text-align:start}.skip{position:absolute;inset-inline-start:8px;top:-60px;background:#fff;color:#000;padding:10px 16px;border-radius:8px;z-index:9;text-decoration:none}.skip:focus{top:8px}a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid ${th.accent};outline-offset:2px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}@media(prefers-reduced-motion:no-preference){.btnrow a,.hdr a{transition:transform .15s ease,opacity .15s ease}.btnrow a:hover{transform:translateY(-1px)}.hdr a:hover{opacity:.85}}`;
 
 
 /* ───── صفحات المحرّر (pb:true): تُصرَّف بشيفرة المحرّر نفسها (pb.mjs) فيطابق المنشور ما يصدّره المحرّر. ───── */
@@ -152,16 +163,16 @@ export function compileSite(input, { baseUrl = "" } = {}) {
   const ftr = `<footer class="ftr">© ${esc(doc.site.name)} — ${T.rights}</footer>`;
   const used = new Set();
   doc.pages.forEach((pg, pi) => {
-    if (pg.pb) { const html = pbPageHtml(doc, pg, report, nav); if (html.length > MAX_PAGE) throw new CoreError("page_too_large", "ناتج الصفحة أكبر من الحد", { page: pg.slug, bytes: html.length }); const f = fileOf(pg.slug); if (used.has(f)) throw new CoreError("bad_document", "تعارض مسارات", { path: f }); used.add(f); files.set(f, enc.encode(html)); allRules.push({ d: [], t: [], m: [] }); return; }
+    if (pg.pb) { const html = pbPageHtml(doc, pg, report, nav); if (html.length > MAX_PAGE) throw new CoreError("page_too_large", "ناتج الصفحة أكبر من الحد", { page: pg.slug, bytes: html.length }); const f = fileOf(pg.slug); if (used.has(f)) throw new CoreError("bad_document", "تعارض مسارات", { path: f }); used.add(f); files.set(f, enc.encode(html)); allRules.push({ d: [], t: [], m: [], x: [] }); return; }
     const ctx = { report, theme: th, t: T }; const r = renderPage(doc, pg, ctx);
     const scope = `.p${pi} `; const sc = (txt) => txt.replace(/(^|\})([.][A-Za-z0-9]+)/g, (m, a, b) => a + scope + b);
-    const own = { d: [], t: [], m: [] }; for (const x of r.rules) own[x.dev].push(sc(x.text)); allRules.push(own);
+    const own = { d: [], t: [], m: [], x: [] }; for (const x of r.rules) own[x.dev].push(sc(x.text)); allRules.push(own);
     const title = esc(pg.seoTitle || pg.title) + (pg.slug === "index" || (pg.seoTitle || pg.title) === doc.site.name ? "" : " — " + esc(doc.site.name)), url = base ? base + pathOf(pg.slug) : "";
     const html = `<!doctype html>\n<html lang="${doc.site.lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>${pg.desc ? `<meta name="description" content="${esc(pg.desc)}">` : ""}${url ? `<link rel="canonical" href="${esc(url)}"><meta property="og:url" content="${esc(url)}">` : ""}<meta property="og:title" content="${esc(pg.seoTitle || pg.title)}">${pg.desc ? `<meta property="og:description" content="${esc(pg.desc)}">` : ""}<meta property="og:type" content="website"><meta name="theme-color" content="${esc(th.primary)}">${ogImage(r.firstSrc, base)}${jsonLd(doc, url)}<link rel="stylesheet" href="/assets/site.css"></head><body class="p${pi}" style="background:${esc(cleanColor(pg.bg) || th.bg)}"><a class="skip" href="#main">${esc(T.skip)}</a>${pg.header !== false ? hdr : ""}<main id="main">${r.body}</main>${pg.footer !== false ? ftr : ""}</body></html>\n`;
     if (html.length > MAX_PAGE) throw new CoreError("page_too_large", "ناتج الصفحة أكبر من الحد", { page: pg.slug, bytes: html.length });
     const f = fileOf(pg.slug); if (used.has(f)) throw new CoreError("bad_document", "تعارض مسارات", { path: f }); used.add(f); files.set(f, enc.encode(html));
   });
-  const cssText = BASE_CSS(th, font) + "\n" + allRules.map((o) => o.d.join("\n")).join("\n") + `\n@media(max-width:1024px){${allRules.map((o) => o.t.join("")).join("")}}\n@media(max-width:720px){${allRules.map((o) => o.m.join("")).join("")}.in{gap:14px}section{padding:32px 16px}}\n`;
+  const cssText = BASE_CSS(th, font) + "\n" + allRules.map((o) => o.d.join("\n")).join("\n") + `\n@media(min-width:1600px){${allRules.map((o) => o.x.join("")).join("")}}\n@media(max-width:1024px){${allRules.map((o) => o.t.join("")).join("")}}\n@media(max-width:720px){${allRules.map((o) => o.m.join("")).join("")}.in{gap:14px}section{padding:32px 16px}}\n`;
   files.set("assets/site.css", enc.encode(cssText));
   if (report.pbPages) files.set("assets/fonts/cairo-arabic.woff2", FONT_FILE);
   files.set("404.html", enc.encode(`<!doctype html><html lang="${doc.site.lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404 — ${esc(doc.site.name)}</title><link rel="stylesheet" href="/assets/site.css"></head><body><section><div class="in"><div class="col"><h1>404</h1><p>${T.nf}</p><p><a href="/">${T.back}</a></p></div></div></section></body></html>\n`));

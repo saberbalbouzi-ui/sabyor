@@ -4,6 +4,7 @@
 import { CoreError } from "../errors.mjs";
 import { safeUrl } from "../wordpress/html.mjs";
 import { sanitizePbPage } from "./pb.mjs";
+import { cleanTokens } from "./tokens.mjs";
 
 export const LIMITS = Object.freeze({ pages: 30, sections: 60, cols: 12, widgets: 40, text: 120000, title: 200, items: 40, docBytes: 2 * 1024 * 1024, ops: 50, depth: 24 });
 /** الأنواع التي يُصرِّفها المُصرِّف الثابت هنا (من أنواع المطوّر الفعلية). غيرها يُقبَل في المستند (مفتوح في المحرّر) ويُسجَّل «غير مدعوم في النشر الثابت». */
@@ -79,7 +80,9 @@ function uniq(id, seen) { let x = ID.test(String(id || "")) ? String(id) : "x" +
 const NAMED = new Set(["transparent", "white", "black", "red", "green", "blue", "gray", "grey", "orange", "yellow", "purple", "pink", "brown", "currentcolor"]);
 export const cleanColor = (c) => { c = String(c ?? "").trim(); return /^#[0-9a-f]{3,8}$/i.test(c) || /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\)$/i.test(c) || NAMED.has(c.toLowerCase()) ? c : ""; };
 export function cleanHref(h) { h = String(h ?? "").trim(); if (!h) return ""; if (/^(#|\/(?!\/))[\w\u0600-\u06ff\-./?=&%#]*$/u.test(h)) return h; const u = safeUrl(h); return u || ""; }
-function cleanTheme(t) { t = isObj(t) ? t : {}; return { primary: cleanColor(t.primary) || "#157a55", accent: cleanColor(t.accent) || "#c8963e", bg: cleanColor(t.bg) || "#ffffff", text: cleanColor(t.text) || "#1f2123", dark: cleanColor(t.dark) || "#173f35", font: ["cairo", "tajawal", "system"].includes(t.font) ? t.font : "cairo" }; }
+function cleanTheme(t) { t = isObj(t) ? t : {}; return { primary: cleanColor(t.primary) || "#157a55", accent: cleanColor(t.accent) || "#c8963e", bg: cleanColor(t.bg) || "#ffffff", text: cleanColor(t.text) || "#1f2123", dark: cleanColor(t.dark) || "#173f35", font: ["cairo", "tajawal", "system"].includes(t.font) ? t.font : "cairo", tokens: cleanTokens(t.tokens), direction: /^[a-z][a-z0-9-]{0,24}$/.test(String(t.direction ?? "")) ? t.direction : "" }; }
+/** مفاتيح theme المعروفة: غيرها يُرفَض في العمليات (set_site) بدل أن يُسقَط بصمت في cleanTheme. */
+export const THEME_KEYS = Object.freeze(["primary", "accent", "bg", "text", "dark", "font", "tokens", "direction"]);
 /** مفاتيح تُسقَط دائماً من set: أي معالج/سكربت/تنفيذ. القيم الأخرى تُنقَّى عند التصريف (لا ثقة بالمدخل هنا). */
 const DROP = /^(on[a-z]+|js|script|eval|fn|handler|href_js|exec)$/i;
 function scrubSet(set, where) { for (const k of Object.keys(set)) { if (DROP.test(k)) delete set[k]; else if (URLISH.has(k) && typeof set[k] === "string" && /^[\s\u0000-\u001f]*(java|vb)script:/i.test(set[k].replace(/[\u0000-\u0020]+/g, ""))) bad("قيمة javascript: ممنوعة في رابط", { where, key: k }); } }
