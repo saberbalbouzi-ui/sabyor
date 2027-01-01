@@ -24,3 +24,6 @@ export { DIR, GOALS, PAGES, VISUAL_PAGES, PRESET_LABELS, SITE_TYPE_LABELS, FACT_
 export { sealSpec, isSealed, useSealed, leakCount, assertNoLeak, toClientBrief, confirmGenerationSealed } from "./sealed.mjs";
 
 export * from "./service.mjs";
+
+export { IMAGE_SET_VERSION, GALLERY_DEFAULT_COUNT, MAX_IMAGE_BYTES, deriveImageStyle, composeSlotPrompt, planImageSet, bindClientImages, createMemoryImageStore, generateImages, regenerateImage, readySlots, documentFromImageSet, summarizeImageSet } from "./images.mjs";
+export { SIM_IMAGE_ID, SIM_IMAGE_BADGE, encodePng, createSimulatedImageProvider } from "./image-sim.mjs";
