@@ -1,0 +1,1042 @@
+{
+ "meta": {
+  "date": "2027-01-01T22:39:11.924Z",
+  "note": "تحقق واجهة Builder (vendor/pb بلا تعديل). FREE_ONLY=true في المحرّر: الأقسام/الأعمدة تُحرَّر بالزر الأيمن على الخلفية لا بالتحديد."
+ },
+ "tools": {
+  "addImage": "clicked",
+  "imageInspectorTitle": "صورة تحميل صورة محتوى تنسيق مت",
+  "image": {
+   "bg": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "bga": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bgrad": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bgImg": {
+    "type": "input:text",
+    "value": ""
+   },
+   "bgSize": {
+    "type": "select:select-one",
+    "value": "cover",
+    "opts": [
+     "cover=تغطية",
+     "contain=احتواء",
+     "auto=أصلي"
+    ]
+   },
+   "bgPos": {
+    "type": "select:select-one",
+    "value": "center",
+    "opts": [
+     "center=وسط",
+     "top=أعلى",
+     "bottom=أسفل",
+     "left=يسار",
+     "right=يمين"
+    ]
+   },
+   "bgFixed": {
+    "type": "input:checkbox",
+    "value": "on"
+   },
+   "op": {
+    "type": "input:number",
+    "value": ""
+   },
+   "fit": {
+    "type": "select:select-one",
+    "value": "cover",
+    "opts": [
+     "cover=تغطية (cover)",
+     "contain=احتواء (contain)",
+     "fill=تمديد"
+    ]
+   },
+   "fwd": {
+    "type": "input:number",
+    "value": "30"
+   },
+   "fh": {
+    "type": "input:number",
+    "value": "280"
+   },
+   "mar": {
+    "type": "input:number",
+    "value": ""
+   },
+   "pad": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bw": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bws": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bs": {
+    "type": "select:select-one",
+    "value": "solid",
+    "opts": [
+     "solid=متصل",
+     "dashed=متقطع",
+     "dotted=نقطي",
+     "double=مزدوج",
+     "groove=محفور",
+     "ridge=بارز",
+     "inset=غائر",
+     "outset=ناتئ"
+    ]
+   },
+   "bc": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "bco": {
+    "type": "input:number",
+    "value": ""
+   },
+   "rad": {
+    "type": "input:number",
+    "value": ""
+   },
+   "radc": {
+    "type": "input:number",
+    "value": ""
+   },
+   "ianim": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=بدون",
+     "zin=تقريب للأمام (Zoom In)",
+     "zout=ابتعاد للخلف (Zoom Out)",
+     "pulse=نبض (تقريب وابتعاد)",
+     "kb=كين بيرنز (تقريب مع انزياح)",
+     "float=طفو للأعلى والأسفل",
+     "sway=تأرجح",
+     "spin=دوران مستمر",
+     "blink=وميض",
+     "shake=اهتزاز"
+    ]
+   },
+   "shadow": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=بدون",
+     "sm=خفيف",
+     "md=متوسط",
+     "lg=كبير",
+     "glow=توهج"
+    ]
+   }
+  },
+  "imageContent": {
+   "src": {
+    "type": "input:text",
+    "value": ""
+   },
+   "link": {
+    "type": "input:text",
+    "value": ""
+   }
+  },
+  "heading": {
+   "bg": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "bga": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bgrad": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bgImg": {
+    "type": "input:text",
+    "value": ""
+   },
+   "bgSize": {
+    "type": "select:select-one",
+    "value": "cover",
+    "opts": [
+     "cover=تغطية",
+     "contain=احتواء",
+     "auto=أصلي"
+    ]
+   },
+   "bgPos": {
+    "type": "select:select-one",
+    "value": "center",
+    "opts": [
+     "center=وسط",
+     "top=أعلى",
+     "bottom=أسفل",
+     "left=يسار",
+     "right=يمين"
+    ]
+   },
+   "bgFixed": {
+    "type": "input:checkbox",
+    "value": "on"
+   },
+   "op": {
+    "type": "input:number",
+    "value": ""
+   },
+   "color": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "fs": {
+    "type": "input:number",
+    "value": "44"
+   },
+   "fw": {
+    "type": "select:select-one",
+    "value": "800",
+    "opts": [
+     "=افتراضي",
+     "400=عادي",
+     "600=متوسط",
+     "700=عريض",
+     "800=عريض جداً",
+     "900=ثقيل جداً"
+    ]
+   },
+   "ff": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=الافتراضي (Cairo)",
+     "Georgia,'Times New Roman',serif=Serif",
+     "system-ui,sans-serif=System",
+     "'Courier New',monospace=Mono",
+     "'Tajawal','Cairo',sans-serif=تجوّال (Tajawal)",
+     "'Almarai','Cairo',sans-serif=المراعي (Almarai)",
+     "'Amiri','Cairo',sans-serif=أميري (Amiri)",
+     "'Lateef','Cairo',sans-serif=لطيف (Lateef)",
+     "'Noto Kufi Arabic','Cairo',sans-serif=نوتو كوفي (Noto Kufi Arabic)",
+     "'Noto Naskh Arabic','Cairo',sans-serif=نوتو نسخ (Noto Naskh Arabic)",
+     "'Reem Kufi','Cairo',sans-serif=ريم كوفي (Reem Kufi)",
+     "'El Messiri','Cairo',sans-serif=المسيري (El Messiri)",
+     "'Changa','Cairo',sans-serif=تشانغا (Changa)",
+     "'Harmattan','Cairo',sans-serif=هرمتان (Harmattan)",
+     "'Scheherazade New','Cairo',sans-serif=شهرزاد (Scheherazade New)",
+     "'Markazi Text','Cairo',sans-serif=مركزي (Markazi Text)",
+     "'Lalezar','Cairo',sans-serif=لاله زار (Lalezar)",
+     "'Aref Ruqaa','Cairo',sans-serif=عارف رقعة (Aref Ruqaa)",
+     "'Mada','Cairo',sans-serif=مدى (Mada)",
+     "'Readex Pro','Cairo',sans-serif=ريدكس (Readex Pro)",
+     "'IBM Plex Sans Arabic','Cairo',sans-serif=IBM بلكس (IBM Plex Sans Arabic)",
+     "'Rakkas','Cairo',sans-serif=رقّاص (Rakkas)",
+     "'Baloo Bhaijaan 2','Cairo',sans-serif=بالو بهيجان (Baloo Bhaijaan 2)",
+     "'Lemonada','Cairo',sans-serif=ليمونادا (Lemonada)",
+     "'Poppins','Cairo',sans-serif=Poppins",
+     "'Montserrat','Cairo',sans-serif=Montserrat",
+     "'Open Sans','Cairo',sans-serif=Open Sans",
+     "'Roboto','Cairo',sans-serif=Roboto",
+     "'Playfair Display','Cairo',sans-serif=Playfair Display",
+     "'Lora','Cairo',sans-serif=Lora"
+    ]
+   },
+   "lh": {
+    "type": "input:number",
+    "value": ""
+   },
+   "ls": {
+    "type": "input:number",
+    "value": ""
+   },
+   "tt": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=افتراضي",
+     "uppercase=كبيرة",
+     "capitalize=أول حرف",
+     "none=بدون"
+    ]
+   },
+   "tdir": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=تلقائي",
+     "rtl=من اليمين لليسار",
+     "ltr=من اليسار لليمين"
+    ]
+   },
+   "fst": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=عادي",
+     "italic=مائل"
+    ]
+   },
+   "td": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=بدون",
+     "underline=تحته خط",
+     "line-through=يتوسطه خط"
+    ]
+   },
+   "lm": {
+    "type": "input:text",
+    "value": ""
+   },
+   "lmc": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "lmd": {
+    "type": "input:number",
+    "value": ""
+   },
+   "lms": {
+    "type": "input:number",
+    "value": ""
+   },
+   "lmfx": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=نعم",
+     "0=لا"
+    ]
+   },
+   "slm": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=حسب تنسيق الصفحة",
+     "on=إظهار الخطين",
+     "off=إخفاء الخطين"
+    ]
+   },
+   "slw": {
+    "type": "input:number",
+    "value": ""
+   },
+   "slh": {
+    "type": "input:number",
+    "value": ""
+   },
+   "slc": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "sls": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=متصل",
+     "dashed=متقطع",
+     "dotted=نقاط",
+     "double=مزدوج"
+    ]
+   },
+   "slg": {
+    "type": "input:number",
+    "value": ""
+   },
+   "mar": {
+    "type": "input:number",
+    "value": ""
+   },
+   "pad": {
+    "type": "input:number",
+    "value": ""
+   },
+   "tsh": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=بدون",
+     "soft=خفيف",
+     "strong=قوي",
+     "lift=مرتفع",
+     "glow=توهج"
+    ]
+   },
+   "tfx": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=بدون",
+     "shadow=ظل منفصل",
+     "glow=بريق",
+     "echo=صدى",
+     "stroke=حدّ",
+     "bg=خلفية",
+     "bevel=نقش",
+     "outline=مفرّغ",
+     "neon=نيون",
+     "glitch=خلل"
+    ]
+   },
+   "tpre": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=بدون",
+     "neon2=نيون وردي",
+     "tv=تشويش التلفاز",
+     "s70=السبعينات",
+     "scifi=خيال علمي",
+     "silk=طباعة حريرية",
+     "west=الغرب الأمريكي",
+     "graffiti=غرافيتي",
+     "bubble=فقاعة",
+     "aero=إيروبيك",
+     "arcade=أركيد",
+     "cosmic=كوني",
+     "pixel=بكسل"
+    ]
+   },
+   "tfxc": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "tfxi": {
+    "type": "input:number",
+    "value": ""
+   },
+   "tcurve": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bw": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bws": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bs": {
+    "type": "select:select-one",
+    "value": "solid",
+    "opts": [
+     "solid=متصل",
+     "dashed=متقطع",
+     "dotted=نقطي",
+     "double=مزدوج",
+     "groove=محفور",
+     "ridge=بارز",
+     "inset=غائر",
+     "outset=ناتئ"
+    ]
+   },
+   "bc": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "bco": {
+    "type": "input:number",
+    "value": ""
+   },
+   "rad": {
+    "type": "input:number",
+    "value": ""
+   },
+   "radc": {
+    "type": "input:number",
+    "value": ""
+   },
+   "shadow": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=بدون",
+     "sm=خفيف",
+     "md=متوسط",
+     "lg=كبير",
+     "glow=توهج"
+    ]
+   }
+  },
+  "button": {
+   "bg": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "bga": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bgrad": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bgImg": {
+    "type": "input:text",
+    "value": ""
+   },
+   "bgSize": {
+    "type": "select:select-one",
+    "value": "cover",
+    "opts": [
+     "cover=تغطية",
+     "contain=احتواء",
+     "auto=أصلي"
+    ]
+   },
+   "bgPos": {
+    "type": "select:select-one",
+    "value": "center",
+    "opts": [
+     "center=وسط",
+     "top=أعلى",
+     "bottom=أسفل",
+     "left=يسار",
+     "right=يمين"
+    ]
+   },
+   "bgFixed": {
+    "type": "input:checkbox",
+    "value": "on"
+   },
+   "op": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bgc": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "hbg": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "color": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "fs": {
+    "type": "input:number",
+    "value": "18"
+   },
+   "fw": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=افتراضي",
+     "400=عادي",
+     "600=متوسط",
+     "700=عريض",
+     "800=عريض جداً",
+     "900=ثقيل جداً"
+    ]
+   },
+   "bpad": {
+    "type": "input:number",
+    "value": ""
+   },
+   "brad": {
+    "type": "input:number",
+    "value": "12"
+   },
+   "full": {
+    "type": "input:checkbox",
+    "value": "on"
+   },
+   "bgHide": {
+    "type": "input:checkbox",
+    "value": "on"
+   },
+   "bgOp": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bblur": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bdw": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bdc": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "mar": {
+    "type": "input:number",
+    "value": ""
+   },
+   "pad": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bw": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bws": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bs": {
+    "type": "select:select-one",
+    "value": "solid",
+    "opts": [
+     "solid=متصل",
+     "dashed=متقطع",
+     "dotted=نقطي",
+     "double=مزدوج",
+     "groove=محفور",
+     "ridge=بارز",
+     "inset=غائر",
+     "outset=ناتئ"
+    ]
+   },
+   "bc": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "bco": {
+    "type": "input:number",
+    "value": ""
+   },
+   "rad": {
+    "type": "input:number",
+    "value": ""
+   },
+   "radc": {
+    "type": "input:number",
+    "value": ""
+   },
+   "shadow": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=بدون",
+     "sm=خفيف",
+     "md=متوسط",
+     "lg=كبير",
+     "glow=توهج"
+    ]
+   }
+  },
+  "section": {
+   "bg": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "grad1": {
+    "type": "input:color",
+    "value": "#173f35"
+   },
+   "grad2": {
+    "type": "input:color",
+    "value": "#2f5d4f"
+   },
+   "gradAng": {
+    "type": "input:number",
+    "value": "135"
+   },
+   "bga": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bgrad": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bgImg": {
+    "type": "input:text",
+    "value": ""
+   },
+   "bgSize": {
+    "type": "select:select-one",
+    "value": "cover",
+    "opts": [
+     "cover=تغطية",
+     "contain=احتواء",
+     "auto=أصلي"
+    ]
+   },
+   "bgPos": {
+    "type": "select:select-one",
+    "value": "center",
+    "opts": [
+     "center=وسط",
+     "top=أعلى",
+     "bottom=أسفل",
+     "left=يسار",
+     "right=يمين"
+    ]
+   },
+   "bgFixed": {
+    "type": "input:checkbox",
+    "value": "on"
+   },
+   "op": {
+    "type": "input:number",
+    "value": ""
+   },
+   "ovl": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "ovlOp": {
+    "type": "input:number",
+    "value": ""
+   },
+   "mar": {
+    "type": "input:number",
+    "value": ""
+   },
+   "pad": {
+    "type": "input:number",
+    "value": "64"
+   },
+   "bw": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bws": {
+    "type": "input:number",
+    "value": ""
+   },
+   "bs": {
+    "type": "select:select-one",
+    "value": "solid",
+    "opts": [
+     "solid=متصل",
+     "dashed=متقطع",
+     "dotted=نقطي",
+     "double=مزدوج",
+     "groove=محفور",
+     "ridge=بارز",
+     "inset=غائر",
+     "outset=ناتئ"
+    ]
+   },
+   "bc": {
+    "type": "input:color",
+    "value": "#ffffff"
+   },
+   "bco": {
+    "type": "input:number",
+    "value": ""
+   },
+   "rad": {
+    "type": "input:number",
+    "value": ""
+   },
+   "radc": {
+    "type": "input:number",
+    "value": ""
+   },
+   "shadow": {
+    "type": "select:select-one",
+    "value": "",
+    "opts": [
+     "=بدون",
+     "sm=خفيف",
+     "md=متوسط",
+     "lg=كبير",
+     "glow=توهج"
+    ]
+   }
+  },
+  "ffOptions": [
+   "=الافتراضي (Cairo)",
+   "Georgia,'Times New Roman',serif=Serif",
+   "system-ui,sans-serif=System",
+   "'Courier New',monospace=Mono",
+   "'Tajawal','Cairo',sans-serif=تجوّال (Tajawal)",
+   "'Almarai','Cairo',sans-serif=المراعي (Almarai)",
+   "'Amiri','Cairo',sans-serif=أميري (Amiri)",
+   "'Lateef','Cairo',sans-serif=لطيف (Lateef)",
+   "'Noto Kufi Arabic','Cairo',sans-serif=نوتو كوفي (Noto Kufi Arabic)",
+   "'Noto Naskh Arabic','Cairo',sans-serif=نوتو نسخ (Noto Naskh Arabic)",
+   "'Reem Kufi','Cairo',sans-serif=ريم كوفي (Reem Kufi)",
+   "'El Messiri','Cairo',sans-serif=المسيري (El Messiri)",
+   "'Changa','Cairo',sans-serif=تشانغا (Changa)",
+   "'Harmattan','Cairo',sans-serif=هرمتان (Harmattan)",
+   "'Scheherazade New','Cairo',sans-serif=شهرزاد (Scheherazade New)",
+   "'Markazi Text','Cairo',sans-serif=مركزي (Markazi Text)",
+   "'Lalezar','Cairo',sans-serif=لاله زار (Lalezar)",
+   "'Aref Ruqaa','Cairo',sans-serif=عارف رقعة (Aref Ruqaa)",
+   "'Mada','Cairo',sans-serif=مدى (Mada)",
+   "'Readex Pro','Cairo',sans-serif=ريدكس (Readex Pro)",
+   "'IBM Plex Sans Arabic','Cairo',sans-serif=IBM بلكس (IBM Plex Sans Arabic)",
+   "'Rakkas','Cairo',sans-serif=رقّاص (Rakkas)",
+   "'Baloo Bhaijaan 2','Cairo',sans-serif=بالو بهيجان (Baloo Bhaijaan 2)",
+   "'Lemonada','Cairo',sans-serif=ليمونادا (Lemonada)",
+   "'Poppins','Cairo',sans-serif=Poppins",
+   "'Montserrat','Cairo',sans-serif=Montserrat",
+   "'Open Sans','Cairo',sans-serif=Open Sans",
+   "'Roboto','Cairo',sans-serif=Roboto",
+   "'Playfair Display','Cairo',sans-serif=Playfair Display",
+   "'Lora','Cairo',sans-serif=Lora"
+  ]
+ },
+ "edits": {
+  "image": {
+   "fit": true
+  },
+  "heading": {
+   "ls": true,
+   "tt": true,
+   "fst": true,
+   "bw": true,
+   "ff": true,
+   "ffValue": "Georgia,'Times New Roman',serif=Serif"
+  },
+  "button": {
+   "bw": true,
+   "bs": true,
+   "bc": true
+  },
+  "uploadedBg": "assets/img/pages/me2e07057969980a0.webp",
+  "sectionOverlay": {
+   "ovl": true,
+   "ovlOp": true
+  },
+  "section": {
+   "bgImg": true,
+   "bgSize": true,
+   "bgPos": true
+  }
+ },
+ "roundtrip": {
+  "savedHeadingSet": {
+   "text": "Pb Demo",
+   "tag": "h1",
+   "fs": {
+    "d": 44,
+    "m": 28
+   },
+   "fw": 800,
+   "ta": {
+    "d": "center"
+   },
+   "color": "#ffffff",
+   "ls": {
+    "d": 3
+   },
+   "tt": "uppercase",
+   "fst": "italic",
+   "bw": 1,
+   "ff": "Georgia,'Times New Roman',serif"
+  },
+  "savedSection0Set": {
+   "layout": "boxed",
+   "cw": {
+    "d": 1140
+   },
+   "pad": {
+    "d": [
+     64,
+     20,
+     64,
+     20
+    ],
+    "m": [
+     40,
+     16,
+     40,
+     16
+    ]
+   },
+   "gap": {
+    "d": 24
+   },
+   "grad1": "#173f35",
+   "grad2": "#2f5d4f",
+   "gradAng": 135,
+   "mh": {
+    "d": 420,
+    "m": 320
+   },
+   "va": {
+    "d": "center"
+   },
+   "bgImg": "assets/img/pages/me2e07057969980a0.webp",
+   "ovl": "#112233",
+   "ovlOp": 0.55,
+   "bgSize": "contain",
+   "bgPos": "top"
+  },
+  "savedButtonSet": {
+   "text": "Get started",
+   "link": "#contact",
+   "fs": {
+    "d": 18
+   },
+   "brad": {
+    "d": 12
+   },
+   "ta": {
+    "d": "center"
+   },
+   "bw": 2,
+   "bs": "dashed",
+   "bc": "#c8963e"
+  },
+  "savedImageSet": {
+   "src": "",
+   "alt": "",
+   "fit": "contain",
+   "fx": {
+    "d": 6
+   },
+   "fy": {
+    "d": 11
+   },
+   "fwd": {
+    "d": 30
+   },
+   "fh": {
+    "d": 280
+   },
+   "zi": 1
+  },
+  "reopenedHeadingValues": {
+   "ls": "3",
+   "tt": "uppercase",
+   "fst": "italic",
+   "ff": "Georgia,'Times New Roman',serif",
+   "bw": "1"
+  },
+  "builderRendered": {
+   "hasLetterSpacing": true,
+   "hasUpper": true,
+   "hasItalic": true,
+   "hasBgContain": true,
+   "bgImgUrl": true
+  }
+ },
+ "checks": [
+  {
+   "ok": true,
+   "name": "MC-1: القسم يعرض bgImg/bgSize/bgPos في المفتّش",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "name": "MC-1: تدرّج القسم (تراكب) متاح في المفتّش",
+   "extra": "bg,grad1,grad2,gradAng,bga,bgrad,bgImg,bgSize,bgPos,bgFixed,op,ovl,ovlOp,mar,pad,bw,bws,bs,bc,bco,rad,radc,shadow"
+  },
+  {
+   "ok": true,
+   "name": "MC-2: الإطار bw/bs/bc في المفتّش (قسم أو عنصر)",
+   "extra": "{\"section\":[true,true,true],\"heading\":[true,true,true],\"button\":[true,true,true]}"
+  },
+  {
+   "ok": true,
+   "name": "MC-3: ls/tt/fst للعنوان في المفتّش",
+   "extra": "[true,true,true]"
+  },
+  {
+   "ok": true,
+   "name": "MC-4: ff (عائلة الخط) للعنوان في المفتّش",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "name": "MC-5: fit/ratio للصورة في المفتّش",
+   "extra": "{\"style\":[\"bg\",\"bga\",\"bgrad\",\"bgImg\",\"bgSize\",\"bgPos\",\"bgFixed\",\"op\",\"fit\",\"fwd\",\"fh\",\"mar\",\"pad\",\"bw\",\"bws\",\"bs\",\"bc\",\"bco\",\"rad\",\"radc\",\"ianim\",\"shadow\"],\"content\":[\"src\",\"link\"]}"
+  },
+  {
+   "ok": true,
+   "name": "حفظ MC-3: ls=3 وصل مستند Core",
+   "extra": "{\"d\":3}"
+  },
+  {
+   "ok": true,
+   "name": "حفظ MC-3: tt=uppercase وصل Core",
+   "extra": "\"uppercase\""
+  },
+  {
+   "ok": true,
+   "name": "حفظ MC-3: fst=italic وصل Core",
+   "extra": "\"italic\""
+  },
+  {
+   "ok": true,
+   "name": "حفظ MC-4: ff وصل Core",
+   "extra": "\"Georgia,'Times New Roman',serif\""
+  },
+  {
+   "ok": true,
+   "name": "حفظ MC-2: bw=1 (عنصر) وصل Core",
+   "extra": "1"
+  },
+  {
+   "ok": true,
+   "name": "حفظ MC-5: fit=contain للصورة وصل Core",
+   "extra": "\"contain\""
+  },
+  {
+   "ok": true,
+   "name": "حفظ MC-2: bs=dashed للزر وصل Core",
+   "extra": "\"dashed\""
+  },
+  {
+   "ok": true,
+   "name": "حفظ MC-2: bc للزر وصل Core",
+   "extra": "\"#c8963e\""
+  },
+  {
+   "ok": true,
+   "name": "حفظ MC-1: طبقة التراكب ovl/ovlOp وصلت Core (ovlOp كسر 0..1)",
+   "extra": "{\"ovl\":\"#112233\",\"ovlOp\":0.55}"
+  },
+  {
+   "ok": true,
+   "name": "حفظ MC-1: bgImg وصل Core بالمسار الرسمي",
+   "extra": "\"assets/img/pages/me2e07057969980a0.webp\""
+  },
+  {
+   "ok": true,
+   "name": "حفظ MC-1: bgSize وصل Core",
+   "extra": "\"contain\""
+  },
+  {
+   "ok": true,
+   "name": "حفظ MC-1: bgPos وصل Core",
+   "extra": "\"top\""
+  },
+  {
+   "ok": true,
+   "name": "إعادة الفتح MC-3: ls يظهر 3",
+   "extra": "{\"ls\":\"3\",\"tt\":\"uppercase\",\"fst\":\"italic\",\"ff\":\"Georgia,'Times New Roman',serif\",\"bw\":\"1\"}"
+  },
+  {
+   "ok": true,
+   "name": "إعادة الفتح MC-3: tt يظهر uppercase",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "name": "إعادة الفتح MC-3: fst يظهر italic",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "name": "مصرِّف Builder يعرض ls/tt/fst للمستند المحفوظ",
+   "extra": "{\"hasLetterSpacing\":true,\"hasUpper\":true,\"hasItalic\":true,\"hasBgContain\":true,\"bgImgUrl\":true}"
+  }
+ ]
+}

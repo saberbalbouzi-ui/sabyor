@@ -1,0 +1,5 @@
+اختبار ترتيب الطبقات في مصرِّف Builder (صورة حمراء 255,0,0؛ بكسل عند (60,250)):
+  a_img_only     bgImg فقط                        -> (255, 0, 0)
+  b_img_ovl      bgImg + ovl=#000 ovlOp=0.55      -> (115, 0, 0)
+  c_img_grad     bgImg + grad1/grad2 معتم         -> (28, 69, 58)
+  d_img_gr_rgba  bgImg + gr بنقاط شفافة           -> (148, 0, 0)
