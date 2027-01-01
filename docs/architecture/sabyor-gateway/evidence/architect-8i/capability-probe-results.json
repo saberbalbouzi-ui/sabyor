@@ -1,0 +1,508 @@
+{
+ "what": "فحص قدرات قراءة فقط (مقاطع CSS الجديدة عند إضافة مفتاح واحد مقابل المستند الأساسي)",
+ "limits": [
+  "يقيس ما يُصرَّف لا ما تعرضه واجهة محرّر Builder",
+  "regex/الفرق النصي قد يخطئ في مفاتيح مُجسَّدة مسبقاً (pad/gap/va بقيت من 8B)",
+  "لم تُفحص صورة ratio/fit ولا معرض mosaic بمفاتيح Builder الصحيحة (لا أثر في الفحص)"
+ ],
+ "rows": [
+  {
+   "level": "section",
+   "key": "bg",
+   "lightCompilerEmits": [
+    "background:#112233"
+   ],
+   "builderRendererEmits": [
+    "background-color:#112233"
+   ],
+   "note": ""
+  },
+  {
+   "level": "section",
+   "key": "bgImg",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "background-image:linear-gradient(135deg,#14182e,#222a65),url('/assets/",
+    "background-size:cover",
+    "background-position:center",
+    "background-repeat:no-repeat"
+   ],
+   "note": ""
+  },
+  {
+   "level": "section",
+   "key": "gr",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "background-image:linear-gradient(180deg,rgba(0,0,0,0.6) 0%,rgba(0,0,0,"
+   ],
+   "note": ""
+  },
+  {
+   "level": "section",
+   "key": "op",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "opacity:0.5"
+   ],
+   "note": ""
+  },
+  {
+   "level": "section",
+   "key": "mh",
+   "lightCompilerEmits": [
+    "min-height:520px"
+   ],
+   "builderRendererEmits": [
+    "min-height:520px"
+   ],
+   "note": ""
+  },
+  {
+   "level": "section",
+   "key": "mar",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "margin-top:10px",
+    "margin-right:0px",
+    "margin-left:0px"
+   ],
+   "note": ""
+  },
+  {
+   "level": "section",
+   "key": "bw",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "border-width:0",
+    "outline:2px solid #ddd",
+    "outline-offset:0"
+   ],
+   "note": ""
+  },
+  {
+   "level": "section",
+   "key": "radc",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "border-radius:0px 0px 30px 30px!important"
+   ],
+   "note": ""
+  },
+  {
+   "level": "section",
+   "key": "z",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "z-index:3"
+   ],
+   "note": ""
+  },
+  {
+   "level": "section",
+   "key": "shadow",
+   "lightCompilerEmits": [
+    "box-shadow:0 8px 24px rgba(0,0,0,.16)"
+   ],
+   "builderRendererEmits": [
+    "box-shadow:0 8px 24px rgba(0,0,0,.16)"
+   ],
+   "note": ""
+  },
+  {
+   "level": "section",
+   "key": "pad",
+   "lightCompilerEmits": [
+    "padding:40px 20px 40px 20px"
+   ],
+   "builderRendererEmits": [],
+   "note": ""
+  },
+  {
+   "level": "section",
+   "key": "gap",
+   "lightCompilerEmits": [
+    "gap:40px"
+   ],
+   "builderRendererEmits": [],
+   "note": ""
+  },
+  {
+   "level": "section",
+   "key": "va",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [],
+   "note": ""
+  },
+  {
+   "level": "section",
+   "key": "cw",
+   "lightCompilerEmits": [
+    "max-width:900px"
+   ],
+   "builderRendererEmits": [
+    "max-width:900px",
+    "max-width:900px"
+   ],
+   "note": ""
+  },
+  {
+   "level": "section",
+   "key": "rev",
+   "lightCompilerEmits": [
+    "flex-direction:row-reverse"
+   ],
+   "builderRendererEmits": [
+    "flex-direction:row-reverse"
+   ],
+   "note": ""
+  },
+  {
+   "level": "widget",
+   "key": "fs",
+   "lightCompilerEmits": [
+    "font-size:31px"
+   ],
+   "builderRendererEmits": [
+    "font-size:31px"
+   ],
+   "note": ""
+  },
+  {
+   "level": "widget",
+   "key": "fw",
+   "lightCompilerEmits": [
+    "font-weight:300"
+   ],
+   "builderRendererEmits": [
+    "font-weight:300"
+   ],
+   "note": ""
+  },
+  {
+   "level": "widget",
+   "key": "ls",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "letter-spacing:3px"
+   ],
+   "note": ""
+  },
+  {
+   "level": "widget",
+   "key": "tt",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "text-transform:uppercase"
+   ],
+   "note": ""
+  },
+  {
+   "level": "widget",
+   "key": "ff",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "font-family:Georgia, serif"
+   ],
+   "note": ""
+  },
+  {
+   "level": "widget",
+   "key": "fst",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "font-style:italic"
+   ],
+   "note": ""
+  },
+  {
+   "level": "widget",
+   "key": "tsh",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "text-shadow:2px 2px 4px rgba(0,0,0,.35)"
+   ],
+   "note": ""
+  },
+  {
+   "level": "widget",
+   "key": "mar",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "margin-top:0px",
+    "margin-right:0px",
+    "margin-bottom:20px",
+    "margin-left:0px"
+   ],
+   "note": ""
+  },
+  {
+   "level": "widget",
+   "key": "bw",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "border-width:0",
+    "outline:1px solid #ddd",
+    "outline-offset:0"
+   ],
+   "note": ""
+  },
+  {
+   "level": "widget",
+   "key": "op",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "opacity:0.7"
+   ],
+   "note": ""
+  },
+  {
+   "level": "column",
+   "key": "w",
+   "lightCompilerEmits": [
+    ".p0 .c0x0",
+    "flex:0 1 calc(40% - 14.4px)",
+    ".p0 .c0x0",
+    "flex:0 1 calc(50% - 12px)"
+   ],
+   "builderRendererEmits": [
+    "flex:0 0 40%",
+    "width:40%",
+    "max-width:40%"
+   ],
+   "note": ""
+  },
+  {
+   "level": "column",
+   "key": "bg",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "background-color:#abcdef",
+    "background-image:none"
+   ],
+   "note": ""
+  },
+  {
+   "level": "column",
+   "key": "pad",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "padding-top:20px",
+    "padding-bottom:20px"
+   ],
+   "note": ""
+  },
+  {
+   "level": "column",
+   "key": "mar",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    "margin-top:0px",
+    "margin-right:0px",
+    "margin-bottom:0px",
+    "margin-left:30px"
+   ],
+   "note": ""
+  },
+  {
+   "level": "image",
+   "key": "ratio",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [],
+   "note": ""
+  },
+  {
+   "level": "image",
+   "key": "fit",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [],
+   "note": ""
+  },
+  {
+   "level": "image",
+   "key": "rad",
+   "lightCompilerEmits": [
+    ".p0 .w1",
+    "border-radius:24px"
+   ],
+   "builderRendererEmits": [
+    ".pb-w.x-primage1",
+    "border-radius:24px",
+    ".pb-w.x-primage1 .pb-im,.pb-w.x-primage1 .pb-cropbox",
+    "border-radius:24px"
+   ],
+   "note": ""
+  },
+  {
+   "level": "image",
+   "key": "w",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    ".pb-w.x-primage1",
+    "width:420%",
+    "</style></head> <body class=\"pb-page\"><header class=\"pb-hdr\"><div><a c"
+   ],
+   "note": ""
+  },
+  {
+   "level": "image",
+   "key": "mh",
+   "lightCompilerEmits": [
+    ".p0 .w1",
+    "min-height:360px"
+   ],
+   "builderRendererEmits": [
+    ".pb-w.x-primage1",
+    "height:360px",
+    "</style></head> <body class=\"pb-page\"><header class=\"pb-hdr\"><div><a c"
+   ],
+   "note": ""
+  },
+  {
+   "level": "image",
+   "key": "mar",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    ".pb-w.x-primage1",
+    "margin-top:0px",
+    "margin-right:0px",
+    "margin-bottom:0px"
+   ],
+   "note": ""
+  },
+  {
+   "level": "image",
+   "key": "shadow",
+   "lightCompilerEmits": [
+    ".p0 .w1",
+    "box-shadow:0 18px 48px rgba(0,0,0,.22)"
+   ],
+   "builderRendererEmits": [
+    ".pb-w.x-primage1",
+    "box-shadow:0 18px 48px rgba(0,0,0,.22)"
+   ],
+   "note": ""
+  },
+  {
+   "level": "gallery",
+   "key": "cells",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [],
+   "note": ""
+  },
+  {
+   "level": "gallery",
+   "key": "gcols",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [],
+   "note": ""
+  },
+  {
+   "level": "gallery",
+   "key": "grows",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [],
+   "note": ""
+  },
+  {
+   "level": "gallery",
+   "key": "gfit",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [],
+   "note": ""
+  },
+  {
+   "level": "gallery",
+   "key": "rad",
+   "lightCompilerEmits": [
+    "border-radius:0px"
+   ],
+   "builderRendererEmits": [
+    ".pb-w.x-prgaller1",
+    "border-radius:0px",
+    "border-radius:0px"
+   ],
+   "note": ""
+  },
+  {
+   "level": "button",
+   "key": "rad",
+   "lightCompilerEmits": [
+    "border-radius:0px"
+   ],
+   "builderRendererEmits": [
+    ".pb-w.x-prbutton1",
+    "border-radius:0px"
+   ],
+   "note": ""
+  },
+  {
+   "level": "button",
+   "key": "fs",
+   "lightCompilerEmits": [
+    "font-size:15px"
+   ],
+   "builderRendererEmits": [
+    "font-size:15px"
+   ],
+   "note": ""
+  },
+  {
+   "level": "button",
+   "key": "ls",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [],
+   "note": ""
+  },
+  {
+   "level": "button",
+   "key": "tt",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [],
+   "note": ""
+  },
+  {
+   "level": "button",
+   "key": "bw",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    ".pb-w.x-prbutton1",
+    "border-width:0",
+    "outline:1px solid #ddd",
+    "outline-offset:0"
+   ],
+   "note": ""
+  },
+  {
+   "level": "divider",
+   "key": "bw",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    ".pb-w.x-prdivide1",
+    "border-width:0",
+    "outline:1px solid #ddd",
+    "outline-offset:0"
+   ],
+   "note": ""
+  },
+  {
+   "level": "heading",
+   "key": "tt",
+   "lightCompilerEmits": [],
+   "builderRendererEmits": [
+    ".pb-w.x-prheadin1 .pb-t",
+    "text-transform:uppercase"
+   ],
+   "note": ""
+  },
+  {
+   "level": "section",
+   "key": "grad1/2 rgba",
+   "lightCompilerEmits": [
+    "background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.2))"
+   ],
+   "builderRendererEmits": [],
+   "note": ""
+  }
+ ]
+}
