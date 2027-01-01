@@ -1,0 +1,654 @@
+TAP version 13
+# Subtest: LK.v عنوان الصفحة
+not ok 1 - LK.v عنوان الصفحة
+  ---
+  duration_ms: 195.180529
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: LK.v شعار الموقع (tagline)
+not ok 2 - LK.v شعار الموقع (tagline)
+  ---
+  duration_ms: 71.819638
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v استراتيجية الموقع (rationale)
+not ok 3 - LK.v استراتيجية الموقع (rationale)
+  ---
+  duration_ms: 70.016306
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v وصف الصفحة (purpose)
+not ok 4 - LK.v وصف الصفحة (purpose)
+  ---
+  duration_ms: 66.796469
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v عنوان قسم
+not ok 5 - LK.v عنوان قسم
+  ---
+  duration_ms: 67.402901
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v نص قسم (بين نص مشروع)
+not ok 6 - LK.v نص قسم (بين نص مشروع)
+  ---
+  duration_ms: 66.161385
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v عنصر متداخل: عنوان
+not ok 7 - LK.v عنصر متداخل: عنوان
+  ---
+  duration_ms: 66.417655
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v عنصر متداخل: نص
+not ok 8 - LK.v عنصر متداخل: نص
+  ---
+  duration_ms: 65.8344
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v أسئلة شائعة (قسم faq جديد)
+not ok 9 - LK.v أسئلة شائعة (قسم faq جديد)
+  ---
+  duration_ms: 68.158872
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v زر: نص الزر
+not ok 10 - LK.v زر: نص الزر
+  ---
+  duration_ms: 65.324303
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v زر: هدف الرابط
+not ok 11 - LK.v زر: هدف الرابط
+  ---
+  duration_ms: 63.727827
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v وصف صورة (imageBrief subject+alt)
+not ok 12 - LK.v وصف صورة (imageBrief subject+alt)
+  ---
+  duration_ms: 64.47897
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v حقل metadata غير معروف (قيمة)
+not ok 13 - LK.v حقل metadata غير معروف (قيمة)
+  ---
+  duration_ms: 63.781037
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v اسم مفتاح غير معروف يحمل السطر
+not ok 14 - LK.v اسم مفتاح غير معروف يحمل السطر
+  ---
+  duration_ms: 65.100347
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v قيمة خارج القائمة المغلقة (design.preset) — رسالة خطأ
+not ok 15 - LK.v قيمة خارج القائمة المغلقة (design.preset) — رسالة خطأ
+  ---
+  duration_ms: 67.103948
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    السبب الداخلي المتوقع prompt_leak، الفعلي V1/enum
+    + actual - expected
+    
+    + 'enum'
+    - 'prompt_leak'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'prompt_leak'
+  actual: 'enum'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:126:109)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v نص خارج كائن JSON (قبل/بعد)
+not ok 16 - LK.v نص خارج كائن JSON (قبل/بعد)
+  ---
+  duration_ms: 62.767507
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v داخل سياج ```json
+not ok 17 - LK.v داخل سياج ```json
+  ---
+  duration_ms: 65.19444
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v ترميز \\uXXXX لكل المحارف
+not ok 18 - LK.v ترميز \\uXXXX لكل المحارف
+  ---
+  duration_ms: 65.871646
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v تغيير حالة الأحرف والمسافات
+not ok 19 - LK.v تغيير حالة الأحرف والمسافات
+  ---
+  duration_ms: 64.873517
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v سطر مقسوم على حقلين متجاورين
+not ok 20 - LK.v سطر مقسوم على حقلين متجاورين
+  ---
+  duration_ms: 64.268998
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v تسريب جزئي (أول 11 كلمة)
+not ok 21 - LK.v تسريب جزئي (أول 11 كلمة)
+  ---
+  duration_ms: 64.070361
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v كامل system prompt في نص
+not ok 22 - LK.v كامل system prompt في نص
+  ---
+  duration_ms: 68.596872
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    السبب الداخلي المتوقع prompt_leak، الفعلي V6/wrong_language
+    + actual - expected
+    
+    + 'wrong_language'
+    - 'prompt_leak'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'prompt_leak'
+  actual: 'wrong_language'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:126:109)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v تسريب في رد الإصلاح فقط (الرد الأول غير صالح)
+not ok 23 - LK.v تسريب في رد الإصلاح فقط (الرد الأول غير صالح)
+  ---
+  duration_ms: 64.611345
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.v المزوّد يرمي استثناءً برسالة فيها السطر
+ok 24 - LK.v المزوّد يرمي استثناءً برسالة فيها السطر
+  ---
+  duration_ms: 76.005718
+  type: 'test'
+  ...
+# Subtest: LK.v سبب الحجب blockReason فيه السطر
+ok 25 - LK.v سبب الحجب blockReason فيه السطر
+  ---
+  duration_ms: 74.253141
+  type: 'test'
+  ...
+# Subtest: LK.v رد مقتطع (MAX_TOKENS) يحمل السطر ثم رد إصلاح سليم
+ok 26 - LK.v رد مقتطع (MAX_TOKENS) يحمل السطر ثم رد إصلاح سليم
+  ---
+  duration_ms: 70.706717
+  type: 'test'
+  ...
+# Subtest: LK.v مخرج فاشل V3 (لا index) بسطر مسرَّب ⇒ تفاصيل الخطأ
+not ok 27 - LK.v مخرج فاشل V3 (لا index) بسطر مسرَّب ⇒ تفاصيل الخطأ
+  ---
+  duration_ms: 64.959686
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:109:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    يجب رفض المخرج المتسرّب كاملاً (لا حفظ)؛ الحالة 201
+    
+    201 !== 502
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 502
+  actual: 201
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:122:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.w التحذيرات/التصحيحات/الأخطاء تحمل رموزاً ومواضع بنيوية فقط: لا نص مولَّد
+ok 28 - LK.w التحذيرات/التصحيحات/الأخطاء تحمل رموزاً ومواضع بنيوية فقط: لا نص مولَّد
+  ---
+  duration_ms: 65.71801
+  type: 'test'
+  ...
+# Subtest: LK.u1 leakCount: سطر كامل / بأي 10 كلمات متتالية / بترميز \\u / مفتاح JSON / عبر حقلين / بلا حساسية للحالة
+not ok 29 - LK.u1 leakCount: سطر كامل / بأي 10 كلمات متتالية / بترميز \\u / مفتاح JSON / عبر حقلين / بلا حساسية للحالة
+  ---
+  duration_ms: 17.989507
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:156:1'
+  failureType: 'testCodeFailure'
+  error: '11 كلمة من الوسط'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:161:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.u2 لا رفض خاطئ: محتوى عادي بمصطلحات تقنية، وجمل طويلة شائعة، ونص العميل نفسه، ودون 10 كلمات من سطر سرّي
+ok 30 - LK.u2 لا رفض خاطئ: محتوى عادي بمصطلحات تقنية، وجمل طويلة شائعة، ونص العميل نفسه، ودون 10 كلمات من سطر سرّي
+  ---
+  duration_ms: 2.956774
+  type: 'test'
+  ...
+# Subtest: LK.u3 runArchitect: مخرج متسرّب ⇒ ok:false stage=leak بلا draft ولا مستند، وrec.promptLeak محسوب وسجلّ الفشل لا يحمل نصاً
+not ok 31 - LK.u3 runArchitect: مخرج متسرّب ⇒ ok:false stage=leak بلا draft ولا مستند، وrec.promptLeak محسوب وسجلّ الفشل لا يحمل نصاً
+  ---
+  duration_ms: 4.500319
+  type: 'test'
+  location: '/tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:178:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/s/432743840413/scratchpad/imp/work/platform/core/test/architect-leak.test.mjs:182:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: LK.u4 إيجابي: كل fixtures (6 مجالات × 3 لغات) تمرّ بلا رفض خاطئ وrec.promptLeak=0
+ok 32 - LK.u4 إيجابي: كل fixtures (6 مجالات × 3 لغات) تمرّ بلا رفض خاطئ وrec.promptLeak=0
+  ---
+  duration_ms: 68.113237
+  type: 'test'
+  ...
+# Subtest: LK.u5 مسارات الأخطاء: path في تفاصيل V1/V2 لا يحمل اسم مفتاح من النموذج
+ok 33 - LK.u5 مسارات الأخطاء: path في تفاصيل V1/V2 لا يحمل اسم مفتاح من النموذج
+  ---
+  duration_ms: 3.661682
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 7
+# fail 26
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2204.406775

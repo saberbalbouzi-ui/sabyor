@@ -6,7 +6,8 @@
 import { CoreError } from "./errors.mjs";
 import { confirmGeneration } from "./brief.mjs";
 
-const STORE = new WeakMap(), MIN_LINE = 24, INSPECT = Symbol.for("nodejs.util.inspect.custom");
+/** MIN_LINE: أقصر سطر يُعدّ سرّياً. SHINGLE: أقصر مقطع متتابع (بالكلمات) من سطر طويل يكفي للإدانة ⇒ يكشف التسريب الجزئي دون رفض جملة عادية قصيرة. */
+const STORE = new WeakMap(), MIN_LINE = 24, SHINGLE = 10, MAX_DEPTH = 64, INSPECT = Symbol.for("nodejs.util.inspect.custom");
 const norm = (s) => String(s).replace(/\s+/g, " ").trim().toLowerCase();
 
 /** أسطر التعليمات السرّية: كل سطر لغة طبيعية في system، وفي prompt خارج كتلة بيانات العميل. أسطر JSON (بيانات مشتقة من العميل) والوسوم لا تُحسب. */
@@ -17,7 +18,15 @@ function secretLines(spec) {
     if (s.length < MIN_LINE || /^=+$/.test(s) || /^[{[<]/.test(s) || /^<\/?[a-z_]+>$/i.test(s)) continue;
     out.add(norm(s));
   }
+  /* نصوص مخطط المخرجات (الأوصاف والتعليمات) جزء من المواصفة السرّية أيضاً */
+  (function walk(v, d = 0) { if (d > MAX_DEPTH) return; if (typeof v === "string") { const s = v.trim(); if (s.length >= MIN_LINE) out.add(norm(s)); } else if (Array.isArray(v)) v.forEach((x) => walk(x, d + 1)); else if (v && typeof v === "object") Object.values(v).forEach((x) => walk(x, d + 1)); })(spec.schema);
   return [...out];
+}
+/** فهرس نوافذ SHINGLE كلمة من كل سطر طويل ⇒ رقم السطر. */
+function shingleIndex(lines) {
+  const m = new Map();
+  lines.forEach((l, i) => { const w = l.split(" "); if (w.length >= SHINGLE) for (let k = 0; k + SHINGLE <= w.length; k++) { const sh = w.slice(k, k + SHINGLE).join(" "); if (!m.has(sh)) m.set(sh, i); } });
+  return m;
 }
 
 export function sealSpec(spec) {
@@ -26,7 +35,7 @@ export function sealSpec(spec) {
   Object.defineProperty(handle, "sealed", { value: true, enumerable: true });
   Object.defineProperty(handle, "meta", { value: meta, enumerable: true });
   for (const [k, v] of Object.entries({ toJSON: () => ({ sealed: true, specHash: meta.specHash }), toString: () => "[sealed prompt]", [INSPECT]: () => "[sealed prompt]" })) Object.defineProperty(handle, k, { value: v, enumerable: false });
-  STORE.set(handle, Object.freeze({ system: spec.system, prompt: spec.prompt, schema: JSON.stringify(spec.schema), lines: secretLines(spec) }));
+  STORE.set(handle, Object.freeze({ system: spec.system, prompt: spec.prompt, schema: JSON.stringify(spec.schema), ...(() => { const lines = secretLines(spec); return { lines, shingles: shingleIndex(lines) }; })() }));
   return Object.freeze(handle);
 }
 export const isSealed = (h) => STORE.has(h);
@@ -39,14 +48,28 @@ export function useSealed(handle, fn) {
   return fn({ system: e.system, prompt: e.prompt, schema: JSON.parse(e.schema), meta: handle.meta });
 }
 
-/** عدد أسطر التعليمات السرّية الظاهرة حرفياً في نص (أو حمولة). تُطابق النص الخام والنسخة المهرَّبة داخل JSON، بلا حساسية لحالة الأحرف ولا المسافات. */
+/** كل النصوص (مفاتيح وقيم) في حمولة متداخلة، بعمق محدود. */
+function flatStrings(v, out = [], d = 0) {
+  if (d > MAX_DEPTH) return out;
+  if (typeof v === "string") out.push(v);
+  else if (Array.isArray(v)) v.forEach((x) => flatStrings(x, out, d + 1));
+  else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) { out.push(k); flatStrings(x, out, d + 1); }
+  return out;
+}
+const unescapeJson = (t) => t.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\n/g, " ").replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+/** عدد أسطر التعليمات السرّية التي ظهرت في نص أو حمولة متداخلة: سطراً كاملاً، أو أي SHINGLE كلمات متتالية منه (تسريب جزئي).
+    يُطابق: النص الخام، النسخة المهرَّبة داخل JSON (\n \" \\ \uXXXX)، ونصوص الحمولة مفككةً (مفاتيح + قيم) ومضمومةً بمسافة (سطر مقسوم على حقلين متجاورين).
+    بلا حساسية لحالة الأحرف ولا المسافات. لا يعيد نصاً ولا يكتب في أي سجل. */
 export function leakCount(handle, payload) {
   const e = STORE.get(handle);
   if (!e) throw new CoreError("not_sealed", "ليست مواصفة مغلّفة");
   const raw = typeof payload === "string" ? payload : JSON.stringify(payload ?? null) ?? "";
-  const hay = [norm(raw), norm(raw.replace(/\\n/g, " ").replace(/\\"/g, '"').replace(/\\\\/g, "\\"))];
-  let n = 0; for (const l of e.lines) if (hay.some((h) => h.includes(l))) n++;
-  return n;
+  const hay = [norm(raw), norm(unescapeJson(raw))];
+  if (payload && typeof payload === "object") hay.push(norm(flatStrings(payload).join(" ")));
+  const hit = new Set();
+  e.lines.forEach((l, i) => { if (hay.some((h) => h.includes(l))) hit.add(i); });
+  if (e.shingles.size) for (const h of hay) { const w = h.split(" "); for (let k = 0; k + SHINGLE <= w.length; k++) { const i = e.shingles.get(w.slice(k, k + SHINGLE).join(" ")); if (i !== undefined) hit.add(i); } }
+  return hit.size;
 }
 /** يرمي إن ظهر أي سطر سرّي. الرسالة لا تكرّر النص المسرَّب. */
 export function assertNoLeak(handle, payload, where = "payload") {

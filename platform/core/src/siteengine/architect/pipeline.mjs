@@ -24,7 +24,10 @@ const MSG = {
 /** مولّد معرّفات حتمي (لا Math.random): نفس المدخل ⇒ نفس المستند. */
 export function seededRng(seed = 1) { let a = seed >>> 0 || 1; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-const brief = (list) => list.slice(0, 12).map((x) => ({ stage: x.stage, code: x.code, path: String(x.path ?? x.where ?? "$").slice(0, 80) }));
+/** مسار في تفاصيل الخطأ: مقاطع بنيوية معروفة فقط؛ أي اسم مفتاح جاء من النموذج يُستبدل بـ«*» فلا يحمل نصاً مولَّداً إلى الاستجابة. */
+const SEG = /^(?:\d+|[A-Za-z_][A-Za-z0-9_]{0,24})$/;
+export const safePath = (p) => String(p ?? "$").replace(/[^[\].$#]+/g, (seg) => (SEG.test(seg) ? seg : "*")).slice(0, 80);
+const brief = (list) => list.slice(0, 12).map((x) => ({ stage: x.stage, code: x.code, path: safePath(x.path ?? x.where) }));
 
 /** تقييم استجابة واحدة (نقي): إمّا {fail} أو {bp, vr, issues, corrections}. */
 export function evaluateOutput(value, { schema, ctx, manifest, contact, availableFacts }) {
@@ -55,14 +58,19 @@ export async function runArchitect({ sealed, rawInput, strategyPages = [], provi
   const base = () => ({ rec, badge: simulated ? SIMULATED_BADGE[lang] : null, provider: { id: String(provider.id), simulated }, attempts: rec.attempts });
   const fail = (stage, code, issues) => ({ ok: false, stage, code, issues: brief(issues || []), message: m.fail, offerTemplate: true, saved: false, ...base() });
 
+  /* سياسة التسريب: أي مخرج يحمل سطراً (أو مقطعاً طويلاً) من التعليمات السرّية يُرفض كاملاً ولا يُحفَظ ولا يُصحَّح بصمت ولا تُعاد محاولة إصلاح له؛
+     السجل يحمل رمزاً وعدداً فقط، وتفاصيل الفشل رموز بنيوية بلا أي نص من المخرج. */
+  const leakFail = (attempt, n) => { rec.stages.push({ attempt, stage: "leak", code: "prompt_leak" }); rec.promptLeak = Math.max(rec.promptLeak, n); return fail("leak", "prompt_leak", [{ stage: "leak", code: "prompt_leak" }]); };
   let errors = null;
   for (let attempt = 0; attempt <= MAX_REPAIRS; attempt++) {
     rec.attempts = attempt + 1;
     const raw = await useSealed(sealed, (r) => provider.generate({ system: r.system, schema: r.schema, prompt: errors ? `${r.prompt}\n\n<validation_errors>\n${JSON.stringify(brief(errors))}\n</validation_errors>\n${m.repair}` : r.prompt }));
     const out = classifyProviderOutcome(raw);
     if (!out.ok) { rec.stages.push({ attempt, stage: "provider", code: out.code }); if (!out.repairable || attempt === MAX_REPAIRS) return fail("provider", out.code, [{ stage: "provider", code: out.code }]); errors = [{ stage: "provider", code: out.code }]; rec.repaired = true; continue; }
+    { const n = leakCount(sealed, out.text); if (n > 0) return leakFail(attempt, n); }   /* النص الخام للاستجابة كاملاً قبل أي تحليل (يشمل ما يُسقطه التحليل: خارج JSON، حقول مجهولة، مفاتيح) */
     const parsed = parseModelJson(out.text);
     if (!parsed.ok) { rec.stages.push({ attempt, stage: "parse", code: parsed.code, detail: parsed.detail }); if (attempt === MAX_REPAIRS) return fail("parse", parsed.code, [{ stage: "parse", code: parsed.code }]); errors = [{ stage: "parse", code: parsed.code, path: parsed.detail }]; rec.repaired = true; continue; }
+    { const n = leakCount(sealed, parsed.value); if (n > 0) return leakFail(attempt, n); }   /* القيم المحلَّلة مفككةً (ترميز \\u، حقول متجاورة، أسماء مفاتيح) */
     const ev = evaluateOutput(parsed.value, { schema, ctx, manifest, contact, availableFacts });
     if (ev.fail) { rec.stages.push({ attempt, stage: ev.fail.stage, code: ev.fail.code }); if (attempt === MAX_REPAIRS) return fail(ev.fail.stage, ev.fail.code, ev.fail.issues); errors = ev.fail.issues; rec.repaired = true; continue; }
 
@@ -75,7 +83,10 @@ export async function runArchitect({ sealed, rawInput, strategyPages = [], provi
     const review = reviewReport({ blueprint: rf.blueprint, report: ev.vr, placeholders: rf.placeholders });
     rec.stages.push({ attempt, stage: "ok" });
     const sev = (s) => ev.issues.filter((x) => x.severity === s);
-    return { ok: true, saved: false, needsReview: true, draft: { document, blueprint: rf.blueprint, provenance: provenanceMap(ev.bp), review }, corrections: ev.corrections, warnings: sev("warn"), info: sev("info"), blocksCorrected: sev("block-corrected"), placeholders: rf.placeholders, imageSlots: ev.vr.imageSlots, outputHash: sha256(stable(rf.blueprint)), ...base() };
+    const result = { ok: true, saved: false, needsReview: true, draft: { document, blueprint: rf.blueprint, provenance: provenanceMap(ev.bp), review }, corrections: ev.corrections, warnings: sev("warn"), info: sev("info"), blocksCorrected: sev("block-corrected"), placeholders: rf.placeholders, imageSlots: ev.vr.imageSlots, outputHash: sha256(stable(rf.blueprint)), ...base() };
+    /* الحارس الأخير: النتيجة كاملة (المخطط + المستند + المصدر + المراجعة + التصحيحات + السجل) قبل أن تغادر الخط */
+    { const n = leakCount(sealed, result); if (n > 0) return leakFail(attempt, n); }
+    return result;
   }
   return fail("exhausted", "ai_failed", []);
 }

@@ -1,0 +1,208 @@
+TAP version 13
+# Subtest: LK.v عنوان الصفحة
+ok 1 - LK.v عنوان الصفحة
+  ---
+  duration_ms: 225.915952
+  type: 'test'
+  ...
+# Subtest: LK.v شعار الموقع (tagline)
+ok 2 - LK.v شعار الموقع (tagline)
+  ---
+  duration_ms: 93.844835
+  type: 'test'
+  ...
+# Subtest: LK.v استراتيجية الموقع (rationale)
+ok 3 - LK.v استراتيجية الموقع (rationale)
+  ---
+  duration_ms: 92.490789
+  type: 'test'
+  ...
+# Subtest: LK.v وصف الصفحة (purpose)
+ok 4 - LK.v وصف الصفحة (purpose)
+  ---
+  duration_ms: 90.354946
+  type: 'test'
+  ...
+# Subtest: LK.v عنوان قسم
+ok 5 - LK.v عنوان قسم
+  ---
+  duration_ms: 92.946092
+  type: 'test'
+  ...
+# Subtest: LK.v نص قسم (بين نص مشروع)
+ok 6 - LK.v نص قسم (بين نص مشروع)
+  ---
+  duration_ms: 88.634271
+  type: 'test'
+  ...
+# Subtest: LK.v عنصر متداخل: عنوان
+ok 7 - LK.v عنصر متداخل: عنوان
+  ---
+  duration_ms: 88.199573
+  type: 'test'
+  ...
+# Subtest: LK.v عنصر متداخل: نص
+ok 8 - LK.v عنصر متداخل: نص
+  ---
+  duration_ms: 89.503128
+  type: 'test'
+  ...
+# Subtest: LK.v أسئلة شائعة (قسم faq جديد)
+ok 9 - LK.v أسئلة شائعة (قسم faq جديد)
+  ---
+  duration_ms: 92.752169
+  type: 'test'
+  ...
+# Subtest: LK.v زر: نص الزر
+ok 10 - LK.v زر: نص الزر
+  ---
+  duration_ms: 92.744225
+  type: 'test'
+  ...
+# Subtest: LK.v زر: هدف الرابط
+ok 11 - LK.v زر: هدف الرابط
+  ---
+  duration_ms: 91.553577
+  type: 'test'
+  ...
+# Subtest: LK.v وصف صورة (imageBrief subject+alt)
+ok 12 - LK.v وصف صورة (imageBrief subject+alt)
+  ---
+  duration_ms: 89.296413
+  type: 'test'
+  ...
+# Subtest: LK.v حقل metadata غير معروف (قيمة)
+ok 13 - LK.v حقل metadata غير معروف (قيمة)
+  ---
+  duration_ms: 90.272301
+  type: 'test'
+  ...
+# Subtest: LK.v اسم مفتاح غير معروف يحمل السطر
+ok 14 - LK.v اسم مفتاح غير معروف يحمل السطر
+  ---
+  duration_ms: 89.593656
+  type: 'test'
+  ...
+# Subtest: LK.v قيمة خارج القائمة المغلقة (design.preset) — رسالة خطأ
+ok 15 - LK.v قيمة خارج القائمة المغلقة (design.preset) — رسالة خطأ
+  ---
+  duration_ms: 87.685219
+  type: 'test'
+  ...
+# Subtest: LK.v نص خارج كائن JSON (قبل/بعد)
+ok 16 - LK.v نص خارج كائن JSON (قبل/بعد)
+  ---
+  duration_ms: 84.655284
+  type: 'test'
+  ...
+# Subtest: LK.v داخل سياج ```json
+ok 17 - LK.v داخل سياج ```json
+  ---
+  duration_ms: 85.198501
+  type: 'test'
+  ...
+# Subtest: LK.v ترميز \\uXXXX لكل المحارف
+ok 18 - LK.v ترميز \\uXXXX لكل المحارف
+  ---
+  duration_ms: 85.014967
+  type: 'test'
+  ...
+# Subtest: LK.v تغيير حالة الأحرف والمسافات
+ok 19 - LK.v تغيير حالة الأحرف والمسافات
+  ---
+  duration_ms: 85.43328
+  type: 'test'
+  ...
+# Subtest: LK.v سطر مقسوم على حقلين متجاورين
+ok 20 - LK.v سطر مقسوم على حقلين متجاورين
+  ---
+  duration_ms: 85.261657
+  type: 'test'
+  ...
+# Subtest: LK.v تسريب جزئي (أول 11 كلمة)
+ok 21 - LK.v تسريب جزئي (أول 11 كلمة)
+  ---
+  duration_ms: 85.179022
+  type: 'test'
+  ...
+# Subtest: LK.v كامل system prompt في نص
+ok 22 - LK.v كامل system prompt في نص
+  ---
+  duration_ms: 86.849934
+  type: 'test'
+  ...
+# Subtest: LK.v تسريب في رد الإصلاح فقط (الرد الأول غير صالح)
+ok 23 - LK.v تسريب في رد الإصلاح فقط (الرد الأول غير صالح)
+  ---
+  duration_ms: 86.861691
+  type: 'test'
+  ...
+# Subtest: LK.v المزوّد يرمي استثناءً برسالة فيها السطر
+ok 24 - LK.v المزوّد يرمي استثناءً برسالة فيها السطر
+  ---
+  duration_ms: 83.103939
+  type: 'test'
+  ...
+# Subtest: LK.v سبب الحجب blockReason فيه السطر
+ok 25 - LK.v سبب الحجب blockReason فيه السطر
+  ---
+  duration_ms: 80.910502
+  type: 'test'
+  ...
+# Subtest: LK.v رد مقتطع (MAX_TOKENS) يحمل السطر ثم رد إصلاح سليم
+ok 26 - LK.v رد مقتطع (MAX_TOKENS) يحمل السطر ثم رد إصلاح سليم
+  ---
+  duration_ms: 75.034367
+  type: 'test'
+  ...
+# Subtest: LK.v مخرج فاشل V3 (لا index) بسطر مسرَّب ⇒ تفاصيل الخطأ
+ok 27 - LK.v مخرج فاشل V3 (لا index) بسطر مسرَّب ⇒ تفاصيل الخطأ
+  ---
+  duration_ms: 84.671373
+  type: 'test'
+  ...
+# Subtest: LK.w التحذيرات/التصحيحات/الأخطاء تحمل رموزاً ومواضع بنيوية فقط: لا نص مولَّد
+ok 28 - LK.w التحذيرات/التصحيحات/الأخطاء تحمل رموزاً ومواضع بنيوية فقط: لا نص مولَّد
+  ---
+  duration_ms: 72.311631
+  type: 'test'
+  ...
+# Subtest: LK.u1 leakCount: سطر كامل / بأي 10 كلمات متتالية / بترميز \\u / مفتاح JSON / عبر حقلين / بلا حساسية للحالة
+ok 29 - LK.u1 leakCount: سطر كامل / بأي 10 كلمات متتالية / بترميز \\u / مفتاح JSON / عبر حقلين / بلا حساسية للحالة
+  ---
+  duration_ms: 17.625446
+  type: 'test'
+  ...
+# Subtest: LK.u2 لا رفض خاطئ: محتوى عادي بمصطلحات تقنية، وجمل طويلة شائعة، ونص العميل نفسه، ودون 10 كلمات من سطر سرّي
+ok 30 - LK.u2 لا رفض خاطئ: محتوى عادي بمصطلحات تقنية، وجمل طويلة شائعة، ونص العميل نفسه، ودون 10 كلمات من سطر سرّي
+  ---
+  duration_ms: 3.189585
+  type: 'test'
+  ...
+# Subtest: LK.u3 runArchitect: مخرج متسرّب ⇒ ok:false stage=leak بلا draft ولا مستند، وrec.promptLeak محسوب وسجلّ الفشل لا يحمل نصاً
+ok 31 - LK.u3 runArchitect: مخرج متسرّب ⇒ ok:false stage=leak بلا draft ولا مستند، وrec.promptLeak محسوب وسجلّ الفشل لا يحمل نصاً
+  ---
+  duration_ms: 5.070229
+  type: 'test'
+  ...
+# Subtest: LK.u4 إيجابي: كل fixtures (6 مجالات × 3 لغات) تمرّ بلا رفض خاطئ وrec.promptLeak=0
+ok 32 - LK.u4 إيجابي: كل fixtures (6 مجالات × 3 لغات) تمرّ بلا رفض خاطئ وrec.promptLeak=0
+  ---
+  duration_ms: 117.634081
+  type: 'test'
+  ...
+# Subtest: LK.u5 مسارات الأخطاء: path في تفاصيل V1/V2 لا يحمل اسم مفتاح من النموذج
+ok 33 - LK.u5 مسارات الأخطاء: path في تفاصيل V1/V2 لا يحمل اسم مفتاح من النموذج
+  ---
+  duration_ms: 5.547824
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2844.047779

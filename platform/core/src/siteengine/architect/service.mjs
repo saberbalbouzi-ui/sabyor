@@ -9,7 +9,7 @@ import { PROFILES, PROFILE_IDS } from "./profiles/index.mjs";
 import { newState, questionsFor, nextQuestions, applyAnswer, skipQuestion, setWantedPages, STATE_VERSION, REQUIRED_IDS } from "./questionnaire.mjs";
 import { analyzeDescription, acceptSuggestions } from "./extract.mjs";
 import { composeBrief, confirmGeneration } from "./brief.mjs";
-import { sealSpec, assertNoLeak, toClientBrief, confirmGenerationSealed } from "./sealed.mjs";
+import { sealSpec, assertNoLeak, leakCount, toClientBrief, confirmGenerationSealed } from "./sealed.mjs";
 import { runArchitect } from "./pipeline.mjs";
 import { SIMULATED_BADGE } from "./simulated.mjs";
 import { stateToInput } from "./questionnaire.mjs";
@@ -102,8 +102,14 @@ export function createArchitectService({ provider = null, manifest = DEFAULT_MAN
       const pages = composeBrief(s, { manifest }).strategy.pages.map((p) => p.id);
       let r; try { r = await runArchitect({ sealed, rawInput, strategyPages: pages, provider, manifest, contact: contactOf(rawInput.facts), year, seed }); }
       catch (e) { if (e instanceof CoreError && /^(simulation_|bad_provider)/.test(e.code)) throw e; throw new CoreError("architect_failed", "تعذّر الاتصال بخدمة الإنشاء", { details: { stage: "provider", code: "ai_failed", retryable: true, offerTemplate: true } }); }
-      if (!r.ok) throw new CoreError("architect_failed", r.message, { details: { stage: r.stage, code: r.code, issues: r.issues, attempts: r.attempts, retryable: r.stage === "provider" || r.stage === "parse" || r.stage === "V1", offerTemplate: true, simulated: r.provider.simulated } });
-      assertNoLeak(sealed, { review: r.draft.review, warnings: r.warnings, corrections: r.corrections, rec: r.rec }, "result");
+      /* تفاصيل الفشل: رموز بنيوية فقط. وإن ظهر فيها أي سطر سرّي رغم ذلك تُختزل إلى المرحلة والرمز. */
+      if (!r.ok) {
+        let details = { stage: r.stage, code: r.code, issues: r.issues, attempts: r.attempts, retryable: r.stage === "provider" || r.stage === "parse" || r.stage === "V1" || r.stage === "leak", offerTemplate: true, simulated: r.provider.simulated };
+        if (leakCount(sealed, details) > 0) details = { stage: r.stage, code: r.code, retryable: details.retryable, offerTemplate: true, simulated: r.provider.simulated };
+        throw new CoreError("architect_failed", r.message, { details });
+      }
+      /* الحارس الأخير: النتيجة كاملة (المستند + المخطط + المصدر + المراجعة + التحذيرات + التصحيحات + السجل)، لا أجزاء منها. لا يُحفظ شيء قبل اجتيازه. */
+      if (leakCount(sealed, r) > 0) throw new CoreError("architect_failed", "تعذّر إنشاء موقع مكتمل وآمن من الاستجابة. لم يُحفَظ شيء.", { details: { stage: "leak", code: "prompt_leak", retryable: true, offerTemplate: true, simulated: r.provider?.simulated === true } });
       return { ...r, state: s, specHash: sealed.meta.specHash };
     },
   };
