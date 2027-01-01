@@ -71,7 +71,7 @@ function renderPage(doc, page, ctx) {
       const cd = clamp(Math.round(num(own(s, "cols", "d")) ?? 3), 1, 6), ct = own(s, "cols", "t"), cm = own(s, "cols", "m"), gp = clamp(num(own(s, "gap", "d")) ?? 8, 0, 60), ratio = /^\d{1,2}\/\d{1,2}$/.test(String(s.ratio ?? "")) ? s.ratio : "4/3";
       rules.push({ dev: "d", text: `.${cls}{display:grid;grid-template-columns:repeat(${cd},1fr);gap:${gp}px}.${cls} img{width:100%;aspect-ratio:${ratio};object-fit:cover}` });
       if (num(ct)) rules.push({ dev: "t", text: `.${cls}{grid-template-columns:repeat(${clamp(Math.round(num(ct)), 1, 6)},1fr)}` }); if (num(cm)) rules.push({ dev: "m", text: `.${cls}{grid-template-columns:repeat(${clamp(Math.round(num(cm)), 1, 6)},1fr)}` });
-      rep.a11y.imagesNoAlt += list.length;
+      rep.a11y.imagesNoAlt += list.length; rep.a11y.galleryImages += list.length;   /* أداة المعرض في المحرّر بلا حقل alt لكل صورة: تُعدّ بلا بديل ويُفصَح عنها كحدّ معروف في qualityReport */
       return `<div ${open}>${list.map((u) => `<img src="${esc(u)}" alt="" loading="lazy" decoding="async">`).join("")}</div>`;
     }
     if (t === "table") {
@@ -156,7 +156,7 @@ function pbPageHtml(doc, pg, rep, navLinks) {
 export function compileSite(input, { baseUrl = "" } = {}) {
   const doc = validateDocument(input), th = doc.site.theme, T = I18N[doc.site.lang], dir = doc.site.dir, font = FONTS[th.font] || FONTS.system;
   const base = String(baseUrl || "").replace(/\/+$/, ""); if (base && !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(base)) throw new CoreError("bad_request", "baseUrl غير صالح");
-  const report = { pages: doc.pages.length, files: 0, bytes: 0, unsupported: {}, dropped: [], unsupportedTotal: 0, warnings: [], sanitized: {}, assetRefs: new Set(), a11y: { emptyGalleries: 0, imagesNoAlt: 0, pagesWithoutH1: 0 } };
+  const report = { pages: doc.pages.length, files: 0, bytes: 0, unsupported: {}, dropped: [], unsupportedTotal: 0, warnings: [], sanitized: {}, assetRefs: new Set(), a11y: { emptyGalleries: 0, imagesNoAlt: 0, galleryImages: 0, pagesWithoutH1: 0 } };
   const files = new Map(), allRules = [];
   const nav = (doc.site.nav.length ? doc.site.nav : doc.pages.filter((p) => p.header !== false).slice(0, 8).map((p) => ({ label: p.slug === "index" ? T.home : p.title.slice(0, 30), href: pathOf(p.slug) })));
   const hdr = `<header class="hdr"><div class="in"><a href="/">${esc(doc.site.name)}</a><nav aria-label="${esc(T.menu)}">${nav.map((n) => `<a href="${esc(n.href)}">${esc(n.label)}</a>`).join("")}</nav></div></header>`;

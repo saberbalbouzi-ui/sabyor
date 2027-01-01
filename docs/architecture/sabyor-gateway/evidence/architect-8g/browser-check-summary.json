@@ -1,0 +1,16 @@
+{
+ "runs": 232,
+ "combos": 24,
+ "failures": [],
+ "viewports": [
+  "phone 390",
+  "desktop 1280"
+ ],
+ "checks": [
+  "horizontal overflow",
+  "broken images",
+  "h1 count == 1",
+  "page errors",
+  "HTTP >= 400 (favicon ignored)"
+ ]
+}

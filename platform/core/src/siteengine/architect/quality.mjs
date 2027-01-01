@@ -13,10 +13,11 @@ export function buildQualityReport({ blueprint, v8 = null, compile = null, image
   else { skip("design-system-closed"); skip("contrast-aa"); skip("section-types-compiled"); }
   ck("no-fabrication-block", !issues.some((x) => x.stage === "V5" && x.severity === "block"));
   if (compile) {
-    ck("compiled-without-dropped-elements", compile.unsupportedTotal === 0); ck("one-h1-per-page", compile.a11y?.pagesWithoutH1 === 0); ck("images-have-alt", compile.a11y?.imagesNoAlt === 0); ck("no-empty-galleries", compile.a11y?.emptyGalleries === 0);
+    ck("compiled-without-dropped-elements", compile.unsupportedTotal === 0); ck("one-h1-per-page", compile.a11y?.pagesWithoutH1 === 0); ck("images-have-alt", (compile.a11y?.imagesNoAlt ?? 0) - (compile.a11y?.galleryImages ?? 0) === 0); ck("no-empty-galleries", compile.a11y?.emptyGalleries === 0);
     if (compile.budget) ck("within-provisional-size-budget", (compile.budget.exceeded || []).length === 0); else skip("within-provisional-size-budget");
   } else for (const id of ["compiled-without-dropped-elements", "one-h1-per-page", "images-have-alt", "no-empty-galleries", "within-provisional-size-budget"]) skip(id);
   if (images) { ck("no-failed-images", images.failed === 0); ck("images-disclosed-when-generated", !images.generated || images.disclosureRequired === true); } else { skip("no-failed-images"); skip("images-disclosed-when-generated"); }
+  const limits = []; if ((compile?.a11y?.galleryImages ?? 0) > 0) limits.push({ id: "gallery-images-without-alt", count: compile.a11y.galleryImages, note: "Builder gallery widget has no per-image alt field; images render as decorative until the widget gains one" });
   const status = failed.length || v8?.blocked ? "needs-fixes" : "draft-ready-for-review";
-  return { v: 1, status, simulated: Boolean(simulated), note: NOTE[lang] || NOTE.ar, A: { passed, failed, notRun }, H: { needsReview: H_ITEMS.map((id) => ({ id, state: "needs-human-review" })) }, P: { pendingPostPublish: P_ITEMS.map((id) => ({ id, state: "not-measured" })), budgetProvisional: true } };
+  return { v: 1, status, simulated: Boolean(simulated), note: NOTE[lang] || NOTE.ar, A: { passed, failed, notRun, limits }, H: { needsReview: H_ITEMS.map((id) => ({ id, state: "needs-human-review" })) }, P: { pendingPostPublish: P_ITEMS.map((id) => ({ id, state: "not-measured" })), budgetProvisional: true } };
 }

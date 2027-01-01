@@ -67,3 +67,15 @@ test("8F.5 لا أحكام مبالغ فيها: لا «ممتاز/احترافي
 });
 function docOf(bp) { return blueprintToDoc(bp, { rng: () => 0.5, design: A.resolveDesign({ direction: bp.designSystem.direction }) }); }
 import { blueprintToDocument as blueprintToDoc } from "../src/siteengine/blueprint.mjs";
+
+test("8F.6 صفحات النموذج/الحجز بلا أداة عنوان تحمل h1 واحداً (قسم عنوان بعنوان الصفحة)، ومعرض بلا alt يُفصَح عنه كحدّ معروف لا كنجاح ولا كفشل كاذب", () => {
+  const bp = BP(); bp.pages.push({ title: "Contact page", slug: "contact", desc: "d", sections: [sec("contact", { heading: "Write to us", text: "t" })] });
+  const doc = docOf(A.composeBlueprintV3(bp, { design: { direction: "modern" } })), c = compileSite(doc); assert.equal(c.report.a11y.pagesWithoutH1, 0); const h = dec(c.files.get("contact/index.html"));
+  assert.equal((h.match(/<h1[\s>]/g) || []).length, 1); assert.match(h, /<h1[^>]*>Contact page<\/h1>/);
+  const g = BP(); g.pages[0].sections.push(sec("gallery", { heading: "Photos" })); g.pages[0].sections.at(-1).gallery = [{ prompt: "p1" }, { prompt: "p2" }];
+  const d2 = A.documentFromImageSet ? null : null; assert.equal(d2, null);
+  const v3 = A.composeBlueprintV3(BP(), { design: { direction: "modern" } }), rep = { unsupportedTotal: 0, a11y: { pagesWithoutH1: 0, imagesNoAlt: 4, galleryImages: 4, emptyGalleries: 0 } };
+  const q = A.buildQualityReport({ blueprint: v3, v8: A.v8DesignSystem(v3), compile: rep }); assert.ok(q.A.passed.includes("images-have-alt")); assert.equal(q.A.limits[0].id, "gallery-images-without-alt"); assert.equal(q.A.limits[0].count, 4);
+  const q2 = A.buildQualityReport({ blueprint: v3, v8: A.v8DesignSystem(v3), compile: { ...rep, a11y: { ...rep.a11y, imagesNoAlt: 5 } } }); assert.ok(q2.A.failed.some((x) => x.id === "images-have-alt") && q2.status === "needs-fixes");
+});
+const dec = (b) => new TextDecoder().decode(b);

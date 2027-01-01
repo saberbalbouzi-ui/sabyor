@@ -87,15 +87,18 @@ export function sectionToDoc(s, { rng, dark = "#173f35", images = {}, lang = "ar
 }
 /** مخطط → SiteDocument. images: {prompt → asset://id} (فارغة إن لم يتوفر Media Engine: لا صور مكسورة). */
 /** كل صفحة تحمل h1 واحداً بالضبط (SEO وقارئات الشاشة): صفحات بلا قسم hero يرفع أول عنوان فيها إلى h1 */
-function ensureH1(sections) {
+function ensureH1(sections, title = "", rng = Math.random) {
   const all = []; for (const s of sections) for (const c of s.cols || []) for (const w of c.widgets || []) if (w.type === "heading") all.push(w);
-  if (!all.length || all.some((w) => w.set.tag === "h1")) return sections;
-  all[0].set.tag = "h1"; all[0].set.fs = { d: 40, m: 28 }; return sections;
+  if (all.some((w) => w.set.tag === "h1")) return sections;
+  if (all.length) { all[0].set.tag = "h1"; all[0].set.fs = { d: 40, m: 28 }; return sections; }
+  const t = String(title || "").trim(); if (!t || !sections.length) return sections;
+  /* صفحة أقسامها كلها نموذج/مرساة بلا أداة عنوان: نُقدّم قسم عنوان h1 بعنوان الصفحة (لا نغيّر شيئاً من أقسامها) */
+  return [{ id: rid(rng), set: { layout: "boxed", cw: { d: 1140 }, pad: { d: [48, 20, 0, 20], m: [32, 16, 0, 16] } }, cols: [{ id: rid(rng), set: {}, widgets: [J(rid(rng), "heading", { text: t, tag: "h1", fs: { d: 40, m: 28 }, fw: 800, ta: { d: "center" } })] }] }, ...sections];
 }
 export function blueprintToDocument(bp, { rng = Math.random, images = {}, design = null } = {}) {
   const pal = design?.palette || {}, dark = pal.dark || bp.theme.dark || "#173f35";
   const theme = { primary: pal.primary || bp.theme.primary, accent: pal.accent || bp.theme.accent, dark: pal.dark || bp.theme.dark, ...(design ? { bg: pal.bg, text: pal.text, tokens: design.tokens, direction: design.direction } : {}) };
-  const pages = bp.pages.map((p) => ({ v: 1, title: p.title, slug: p.slug, desc: p.desc, bg: pal.bg || "#ffffff", ff: "", header: true, footer: true, css: "", sections: ensureH1(p.sections.map((s) => sectionToDoc(s, { rng, dark, images, lang: bp.site.lang, design })).filter(Boolean)) }));
+  const pages = bp.pages.map((p) => ({ v: 1, title: p.title, slug: p.slug, desc: p.desc, bg: pal.bg || "#ffffff", ff: "", header: true, footer: true, css: "", sections: ensureH1(p.sections.map((s) => sectionToDoc(s, { rng, dark, images, lang: bp.site.lang, design })).filter(Boolean), p.title, rng) }));
   const doc = newDocument({ name: bp.site.name, lang: bp.site.lang, theme, contact: bp.site.contact, pages });
   return validateDocument(doc);
 }
