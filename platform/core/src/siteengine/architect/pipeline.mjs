@@ -13,6 +13,8 @@ import { SIMULATED_BADGE, SIMULATED_ID } from "./simulated.mjs";
 import { DEFAULT_MANIFEST } from "./manifest.mjs";
 import { sha256, stable, cleanText } from "./util.mjs";
 import { blueprintToDocument } from "../blueprint.mjs";
+import { resolveDesign } from "./design.mjs";
+import { composeBlueprintV3, v8DesignSystem } from "./blueprint-v3.mjs";
 
 export const PIPELINE_VERSION = "0.6.0";
 export const MAX_REPAIRS = 1;
@@ -47,7 +49,7 @@ export function evaluateOutput(value, { schema, ctx, manifest, contact, availabl
 
 /** يشغّل التوليد كاملاً. sealed: مقبض مغلَّف؛ rawInput: مدخل Architect الخام (للحقائق والنص الحر)؛ strategyPages: معرّفات الصفحات المتوقعة.
     provider: {id, generate(req)}. لا استثناء للفشل المتوقع: {ok:false,...}. الأخطاء البرمجية فقط تُرمى. */
-export async function runArchitect({ sealed, rawInput, strategyPages = [], provider, manifest = DEFAULT_MANIFEST, contact = null, year, seed = 1 } = {}) {
+export async function runArchitect({ sealed, rawInput, strategyPages = [], provider, manifest = DEFAULT_MANIFEST, contact = null, year, seed = 1, design = null } = {}) {
   if (!provider || typeof provider.generate !== "function") throw new CoreError("bad_provider", "مزوّد غير صالح");
   if (provider.simulated && /gemini/i.test(String(provider.id))) throw new CoreError("simulation_mislabeled", "مزوّد محاكى لا يحمل اسم مزوّد حقيقي");
   const lang = ["ar", "fr", "en"].includes(rawInput?.lang) ? rawInput.lang : "ar", m = MSG[lang], simulated = provider.simulated === true;
@@ -79,11 +81,15 @@ export async function runArchitect({ sealed, rawInput, strategyPages = [], provi
     /* نجاح V1–V4/V6: حلّ الحقائق من بيانات العميل (الخادم) ثم المستند */
     const factVals = {}; for (const k of availableFacts) factVals[k] = String(rawInput.facts[k]);
     const rf = resolveBlueprintFacts(ev.bp, factVals, { lang });
-    let document; try { document = blueprintToDocument(rf.blueprint, { rng: seededRng(seed), images: {} }); } catch (e) { rec.stages.push({ attempt, stage: "document", code: e?.code || "bad_document" }); return fail("document", e?.code || "bad_document", [{ stage: "document", code: e?.code || "bad_document" }]); }
+    /* تصميم اختياري (8F): designSystem مغلق يختاره النظام/العميل لا النموذج؛ بلا design يبقى السلوك القديم كما هو */
+    let bpFinal = rf.blueprint, ds = null, v8 = null;
+    if (design) { try { ds = resolveDesign(design); bpFinal = composeBlueprintV3(rf.blueprint, { design: ds }); } catch (e) { rec.stages.push({ attempt, stage: "design", code: e?.code || "bad_design" }); return fail("design", e?.code || "bad_design", [{ stage: "design", code: e?.code || "bad_design" }]); }
+      v8 = v8DesignSystem(bpFinal); if (v8.blocked) { rec.stages.push({ attempt, stage: "design", code: "design_system_invalid" }); return fail("design", "design_system_invalid", v8.issues); } }
+    let document; try { document = blueprintToDocument(bpFinal, { rng: seededRng(seed), images: {}, design: ds }); } catch (e) { rec.stages.push({ attempt, stage: "document", code: e?.code || "bad_document" }); return fail("document", e?.code || "bad_document", [{ stage: "document", code: e?.code || "bad_document" }]); }
     const review = reviewReport({ blueprint: rf.blueprint, report: ev.vr, placeholders: rf.placeholders });
     rec.stages.push({ attempt, stage: "ok" });
     const sev = (s) => ev.issues.filter((x) => x.severity === s);
-    const result = { ok: true, saved: false, needsReview: true, draft: { document, blueprint: rf.blueprint, provenance: provenanceMap(ev.bp), review }, corrections: ev.corrections, warnings: sev("warn"), info: sev("info"), blocksCorrected: sev("block-corrected"), placeholders: rf.placeholders, imageSlots: ev.vr.imageSlots, outputHash: sha256(stable(rf.blueprint)), ...base() };
+    const result = { ok: true, saved: false, needsReview: true, draft: { document, blueprint: bpFinal, provenance: provenanceMap(ev.bp), review, ...(ds ? { designSystem: bpFinal.designSystem, v8: v8.issues } : {}) }, corrections: ev.corrections, warnings: sev("warn"), info: sev("info"), blocksCorrected: sev("block-corrected"), placeholders: rf.placeholders, imageSlots: ev.vr.imageSlots, outputHash: sha256(stable(bpFinal)), ...base() };
     /* الحارس الأخير: النتيجة كاملة (المخطط + المستند + المصدر + المراجعة + التصحيحات + السجل) قبل أن تغادر الخط */
     { const n = leakCount(sealed, result); if (n > 0) return leakFail(attempt, n); }
     return result;

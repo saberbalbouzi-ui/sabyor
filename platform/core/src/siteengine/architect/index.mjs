@@ -27,3 +27,6 @@ export * from "./service.mjs";
 
 export { IMAGE_SET_VERSION, GALLERY_DEFAULT_COUNT, MAX_IMAGE_BYTES, deriveImageStyle, composeSlotPrompt, planImageSet, bindClientImages, createMemoryImageStore, generateImages, regenerateImage, readySlots, documentFromImageSet, summarizeImageSet } from "./images.mjs";
 export { SIM_IMAGE_ID, SIM_IMAGE_BADGE, encodePng, createSimulatedImageProvider } from "./image-sim.mjs";
+export { BLUEPRINT_VERSION, composeBlueprintV3, v8DesignSystem } from "./blueprint-v3.mjs";
+export { QUALITY_STATUSES, buildQualityReport } from "./quality.mjs";
+export { DIRECTIONS, DIRECTION_IDS, DESIGN_VERSION, resolveDesign, checkDesign } from "./design.mjs";
