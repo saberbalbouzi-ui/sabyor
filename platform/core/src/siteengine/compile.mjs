@@ -22,7 +22,37 @@ const WSLUG = (s) => encodeURI(s);
 const pathOf = (slug) => (slug === "index" ? "/" : "/" + WSLUG(slug) + "/");
 const fileOf = (slug) => (slug === "index" ? "index.html" : slug + "/index.html");
 
-function boxCss(set, dev) {
+/* ───── قدرات D26 (MC-1..MC-5): كلها CSS فقط، وتطابق ما يُصرِّفه مُصرِّف المحرّر (vendor/pb) لنفس المفاتيح، وأضيق منه في القيم المقبولة. ─────
+   لا إسقاط صامت: أي مفتاح أسلوب لا يدعمه هذا المُصرِّف يُسجَّل في report.unsupported/dropped (where:"style"). */
+const BORDER_STYLES = ["solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset"];
+const TEXT_TRANSFORMS = ["uppercase", "capitalize", "none"];
+/** مكدّسات الخطوط النظامية الثلاثة في قائمة المحرّر (نصوصها حرفية كما يخزّنها): بلا تنزيل خطوط. */
+const FONT_STACKS = new Set(["Georgia,'Times New Roman',serif", "system-ui,sans-serif", "'Courier New',monospace"]);
+const BG_SIZES = ["cover", "contain", "auto"], BG_POSITIONS = ["center", "top", "bottom", "left", "right"], FIT_VALUES = ["cover", "contain", "fill"];
+/** لون بشفافية كما hexA في المحرّر: #rrggbb فقط يُحوَّل إلى rgba؛ غيره يبقى كما هو. */
+const withOpacity = (c, a) => { a = num(a); const m = /^#([0-9a-f]{6})$/i.exec(c || ""); if (a === null || a >= 1 || !m) return c; const n = parseInt(m[1], 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${clamp(a, 0, 1)})`; };
+/** MC-2: الإطار كما في المحرّر — outline (لا يغيّر حجم العنصر) + border-width:0 عند سماكة موحّدة؛ قيمة واحدة لا تتبع الجهاز. سماكات الجهات المختلفة غير مدعومة (تُسجَّل). */
+function borderDecl(set, note) {
+  const w = isObj(set.bw) ? null : num(set.bw), bws = Array.isArray(set.bws) ? set.bws : [];
+  const wA = [0, 1, 2, 3].map((i) => (bws[i] === "" || bws[i] == null || !Number.isFinite(Number(bws[i])) ? (w || 0) : Number(bws[i]))).map((x) => clamp(x, 0, 40));
+  const bc = cleanColor(set.bc), st = BORDER_STYLES.includes(set.bs) ? set.bs : "solid", col = withOpacity(bc || "#ddd", set.bco), o = [];
+  if (w !== null && w === 0 && !wA.some((x) => x > 0)) o.push("border-width:0");
+  if (wA.some((x) => x > 0)) { if (wA.every((x) => x === wA[0])) o.push(`${w > 0 ? "border-width:0;" : ""}outline:${wA[0]}px ${st} ${col};outline-offset:0${bc ? ";border-color:" + col : ""}`); else note("bws"); }
+  else if (bc) o.push(`border-color:${col}`);
+  return o;
+}
+/** MC-3/MC-4: التحكم الطباعي للعنوان والنص فقط (الأزرار بلا ls/tt في المحرّر): ls بالبكسل لكل جهاز، tt وfst، وff من القائمة المغلقة. */
+function typoDecl(set, dev, note) {
+  const o = [], ls = own(set, "ls", dev); if (ls !== undefined && ls !== "") { const n = num(ls); if (n === null) note("ls"); else o.push(`letter-spacing:${clamp(n, -5, 40)}px`); }
+  const tt = own(set, "tt", dev); if (tt !== undefined && tt !== "") { if (TEXT_TRANSFORMS.includes(tt)) o.push(`text-transform:${tt}`); else note("tt"); }
+  const fst = own(set, "fst", dev); if (fst !== undefined && fst !== "") { if (fst === "italic" || fst === "normal") o.push(`font-style:${fst}`); else note("fst"); }
+  const ff = own(set, "ff", dev); if (ff !== undefined && ff !== "") { const k = String(ff).replace(/\s*,\s*/g, ",").trim(); if (FONT_STACKS.has(k)) o.push(`font-family:${k}`); else note("ff"); }
+  return o;
+}
+/** مسار صورة خلفية آمن لـurl(...): المراجع القانونية والجذرية وhttps فقط؛ أضيق من المحرّر (الذي يقبل http:/data:). مراجع asset:// لا تُحلّ داخل CSS فتُرفض وتُسجَّل. */
+const bgImgSrc = (v, rep) => { v = String(v ?? "").trim(); if (!v || /^asset:\/\//.test(v)) return ""; const r = imgSrc(v, { assetRefs: new Set() }); return r && !/[\\()"'{};\s]/.test(r) ? r : ""; };
+
+function boxCss(set, dev, note) {
   const o = [], c = (k) => cleanColor(own(set, k, dev));
   const px = (v, a = 0, b = 4000) => { const n = num(v); return n === null ? null : clamp(n, a, b); };
   const fs = px(own(set, "fs", dev), 8, 200); if (fs !== null) o.push(`font-size:${fs}px`);
@@ -35,18 +65,24 @@ function boxCss(set, dev) {
   const pad = own(set, "pad", dev) ?? own(set, "bpad", dev); if (Array.isArray(pad) && pad.length === 4 && pad.every((x) => num(x) !== null)) o.push(`padding:${pad.map((x) => clamp(num(x), 0, 400) + "px").join(" ")}`);
   const mh = px(own(set, "mh", dev), 0, 2000); if (mh !== null) o.push(`min-height:${mh}px`);
   const sh = SHADOW_CSS[own(set, "shadow", dev)]; if (sh) o.push(`box-shadow:${sh}`);
+  if (dev === "d") o.push(...borderDecl(set, note ?? (() => {})));
   return o;
 }
 
 /** يبني الصفحة الواحدة: {html, css rules, report}. */
 function renderPage(doc, page, ctx) {
   const rules = []; let seq = 0, firstImg = true, firstSrc = "";
-  const css = (sel, set, extra = []) => { for (const dev of DEV) { const d = boxCss(set, dev).concat(dev === "d" ? extra : []); if (d.length) rules.push({ dev, text: `${sel}{${d.join(";")}}` }); } };
+  const css = (sel, set, extra = [], note) => { for (const dev of DEV) { const d = boxCss(set, dev, note).concat(dev === "d" ? extra : []); if (d.length) rules.push({ dev, text: `${sel}{${d.join(";")}}` }); } };
+  /* مفتاح أسلوب لا يدعمه هذا المُصرِّف: لا إسقاط صامت (يُسجَّل مرة لكل عنصر ومفتاح) */
+  const mkNote = (where) => { const seen = new Set(); return (k) => { if (seen.has(k)) return; seen.add(k); ctx.report.unsupported["style:" + k] = (ctx.report.unsupported["style:" + k] || 0) + 1; ctx.report.dropped.push({ page: page.slug, type: "style:" + k, where }); }; };
   const rep = ctx.report;
   const widget = (w, pgslug) => {
     const s = w.set || {}, cls = "w" + (++seq), t = w.type;
     if (!COMPILED_TYPES.includes(t)) { rep.unsupported[t] = (rep.unsupported[t] || 0) + 1; rep.dropped.push({ page: page.slug, type: t, where: "widget" }); return ""; }
-    css("." + cls, s);
+    const wnote = mkNote("widget"); css("." + cls, s, [], wnote);
+    if (t === "heading" || t === "text") for (const dev of DEV) { const d = typoDecl(s, dev, wnote); if (d.length) rules.push({ dev, text: `.${cls}{${d.join(";")}}` }); }
+    else for (const k of ["ls", "tt", "fst"]) if (s[k] !== undefined && s[k] !== "") wnote(k);      // المحرّر لا يعرضها لغير العنوان/النص: لا تصريف، ولا إسقاط صامت
+    if (t === "image" && (FIT_VALUES.includes(s.fit) || num(own(s, "mh", "d")) !== null)) rules.push({ dev: "d", text: `.${cls}{width:100%;object-fit:${FIT_VALUES.includes(s.fit) ? s.fit : "cover"}}` });
     const open = `class="${cls}"`;
     if (t === "heading") { const tag = ["h1", "h2", "h3", "h4", "h5", "h6", "div", "p"].includes(s.tag) ? s.tag : "h2"; return `<${tag} ${open}>${esc(String(s.text ?? ""))}</${tag}>`; }
     if (t === "text") { const r = sanitize(s.html ?? ""); tally(rep, r.removed); return `<div ${open}>${r.html}</div>`; }
@@ -92,9 +128,16 @@ function renderPage(doc, page, ctx) {
   };
   const secs = page.sections.map((sec, si) => {
     const s = sec.set || {}, cls = "s" + si, full = s.layout === "full"; let extra = [];
-    const g1 = cleanColor(s.grad1), g2 = cleanColor(s.grad2); if (g1 && g2) extra.push(`background:linear-gradient(${clamp(num(s.gradAng) ?? 180, 0, 360)}deg,${g1},${g2})`);
+    const snote = mkNote("section"), g1 = cleanColor(s.grad1), g2 = cleanColor(s.grad2), gl = g1 && g2 ? `linear-gradient(${clamp(num(s.gradAng) ?? 180, 0, 360)}deg,${g1},${g2})` : "";
+    /* MC-1: صورة خلفية كما يرسمها المحرّر — التدرّج (إن وُجد) فوق الصورة فيخفيها، لذا المحرك لا يولّد الاثنين معاً؛ التراكب الأصلي ovl/ovlOp */
+    const bgi = s.bgImg ? bgImgSrc(s.bgImg, ctx.report) : ""; if (s.bgImg && !bgi) snote("bgImg");
+    if (bgi) extra.push(`background-image:${gl ? gl + "," : ""}url("${bgi}")`, `background-size:${BG_SIZES.includes(s.bgSize) ? s.bgSize : "cover"}`, `background-position:${BG_POSITIONS.includes(s.bgPos) ? s.bgPos : "center"}`, "background-repeat:no-repeat");
+    else if (gl) extra.push(`background:${gl}`);
+    if (s.bgFixed) snote("bgFixed"); if (num(s.bga) !== null && num(s.bga) < 1) snote("bga"); if (num(s.bgOp) !== null && num(s.bgOp) < 1) snote("bgOp"); if (num(s.bgBlur) > 0) snote("bgBlur"); if (num(s.bgDark) > 0) snote("bgDark"); if (Array.isArray(s.radc) && s.radc.some((x) => num(x) > 0)) snote("radc");
+    const ovl = cleanColor(s.ovl); if (s.ovl && !ovl) snote("ovl");
     const cw = clamp(num(isObj(s.cw) ? s.cw.d : s.cw) ?? 1140, 280, 2400); if (sec.cols.length) { rules.push({ dev: "d", text: `.${cls}>.in{max-width:${full ? "none" : cw + "px"}}` }); if (!full && cw === 1140) rules.push({ dev: "x", text: `.${cls}>.in{max-width:1320px}` }); }
-    css("." + cls, s, extra);
+    css("." + cls, s, extra, snote);
+    if (ovl) { const oo = num(s.ovlOp); rules.push({ dev: "d", text: `.${cls}{position:relative}.${cls}::before{content:"";position:absolute;inset:0;background:${ovl};opacity:${oo === null ? 0.5 : clamp(oo, 0, 1)};pointer-events:none}.${cls}>.in{position:relative}` }); }
     /* خصائص التخطيط الأصلية في المحرّر (تُجسَّد فيها المتغيّرات والرموز): مسافة الأعمدة، محاذاتها العمودية، عكس الترتيب، عرض العمود بالنسبة المئوية */
     const gp = (dev) => { const n = num(own(s, "gap", dev)); return n === null ? null : clamp(n, 0, 120); }, gD = gp("d") ?? 20;
     for (const dev of DEV) { const o = []; const g = gp(dev); if (g !== null) o.push(`gap:${g}px`); const va = own(s, "va", dev); if (["flex-start", "center", "flex-end", "stretch"].includes(va)) o.push(`align-items:${va}`); if (dev === "d" && s.rev === true) o.push("flex-direction:row-reverse"); if (o.length) rules.push({ dev, text: `.${cls}>.in{${o.join(";")}}` }); }

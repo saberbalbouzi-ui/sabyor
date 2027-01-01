@@ -1,0 +1,134 @@
+{
+ "ar-desktop": {
+  "dir": "rtl",
+  "scrollW": 1366,
+  "clientW": 1366,
+  "sec": {
+   "bgImage": "url(\"http://127.0.0.1:8941/assets/img/pages/m0123456789abcdef.png\")",
+   "bgSize": "cover",
+   "bgPos": "50% 50%",
+   "outline": "dashed 2px rgb(200, 150, 62)",
+   "minH": "420px"
+  },
+  "overlay": {
+   "content": "\"\"",
+   "pos": "absolute",
+   "bg": "rgb(0, 0, 0)",
+   "op": "0.55"
+  },
+  "heading": {
+   "ls": "normal",
+   "tt": "none",
+   "fs": "italic",
+   "ff": "Georgia, \"Times New Roman\", serif",
+   "txt": "أهلاً بكم في مطعمنا"
+  },
+  "img": {
+   "fit": "contain",
+   "w": 1140,
+   "h": 684,
+   "natural": "200x120",
+   "loaded": true
+  },
+  "errors": []
+ },
+ "ar-phone": {
+  "dir": "rtl",
+  "scrollW": 390,
+  "clientW": 390,
+  "sec": {
+   "bgImage": "url(\"http://127.0.0.1:8941/assets/img/pages/m0123456789abcdef.png\")",
+   "bgSize": "cover",
+   "bgPos": "50% 50%",
+   "outline": "dashed 2px rgb(200, 150, 62)",
+   "minH": "320px"
+  },
+  "overlay": {
+   "content": "\"\"",
+   "pos": "absolute",
+   "bg": "rgb(0, 0, 0)",
+   "op": "0.55"
+  },
+  "heading": {
+   "ls": "1px",
+   "tt": "none",
+   "fs": "italic",
+   "ff": "Georgia, \"Times New Roman\", serif",
+   "txt": "أهلاً بكم في مطعمنا"
+  },
+  "img": {
+   "fit": "contain",
+   "w": 358,
+   "h": 215,
+   "natural": "200x120",
+   "loaded": true
+  },
+  "errors": []
+ },
+ "en-desktop": {
+  "dir": "ltr",
+  "scrollW": 1366,
+  "clientW": 1366,
+  "sec": {
+   "bgImage": "url(\"http://127.0.0.1:8942/assets/img/pages/m0123456789abcdef.png\")",
+   "bgSize": "cover",
+   "bgPos": "50% 50%",
+   "outline": "dashed 2px rgb(200, 150, 62)",
+   "minH": "420px"
+  },
+  "overlay": {
+   "content": "\"\"",
+   "pos": "absolute",
+   "bg": "rgb(0, 0, 0)",
+   "op": "0.55"
+  },
+  "heading": {
+   "ls": "3px",
+   "tt": "uppercase",
+   "fs": "italic",
+   "ff": "Georgia, \"Times New Roman\", serif",
+   "txt": "Welcome to our restaurant"
+  },
+  "img": {
+   "fit": "contain",
+   "w": 1140,
+   "h": 684,
+   "natural": "200x120",
+   "loaded": true
+  },
+  "errors": []
+ },
+ "en-phone": {
+  "dir": "ltr",
+  "scrollW": 390,
+  "clientW": 390,
+  "sec": {
+   "bgImage": "url(\"http://127.0.0.1:8942/assets/img/pages/m0123456789abcdef.png\")",
+   "bgSize": "cover",
+   "bgPos": "50% 50%",
+   "outline": "dashed 2px rgb(200, 150, 62)",
+   "minH": "320px"
+  },
+  "overlay": {
+   "content": "\"\"",
+   "pos": "absolute",
+   "bg": "rgb(0, 0, 0)",
+   "op": "0.55"
+  },
+  "heading": {
+   "ls": "1px",
+   "tt": "uppercase",
+   "fs": "italic",
+   "ff": "Georgia, \"Times New Roman\", serif",
+   "txt": "Welcome to our restaurant"
+  },
+  "img": {
+   "fit": "contain",
+   "w": 358,
+   "h": 215,
+   "natural": "200x120",
+   "loaded": true
+  },
+  "errors": []
+ }
+}

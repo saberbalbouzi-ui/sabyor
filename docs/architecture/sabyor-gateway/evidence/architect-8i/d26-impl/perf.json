@@ -1,0 +1,34 @@
+{
+ "plain_before": {
+  "p50": 0.89,
+  "p95": 2,
+  "css": 12208,
+  "html": 4098,
+  "js": 0,
+  "exceeded": []
+ },
+ "plain_after": {
+  "p50": 0.92,
+  "p95": 1.83,
+  "css": 12208,
+  "html": 4098,
+  "js": 0,
+  "exceeded": []
+ },
+ "rich_before_same_doc": {
+  "p50": 0.77,
+  "p95": 1.48,
+  "css": 12157,
+  "html": 4098,
+  "js": 0,
+  "exceeded": []
+ },
+ "rich_after": {
+  "p50": 0.88,
+  "p95": 1.65,
+  "css": 17759,
+  "html": 4098,
+  "js": 0,
+  "exceeded": []
+ }
+}
