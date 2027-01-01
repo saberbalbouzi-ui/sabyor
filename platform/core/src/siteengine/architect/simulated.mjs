@@ -45,7 +45,7 @@ const SENT = Object.fromEntries(Object.entries(TPL).map(([l, a]) => [l, (n, t) =
 const CTA = { ar: "تواصل معنا", fr: "Contactez-nous", en: "Contact us" };
 /** blueprint صالح (synthetic-valid) مولَّد من مخطط المخرجات وسياق العميل {lang,name,offerings,pages}. حتمي. */
 export function synthesizeValid(p, schema = null, manifest = DEFAULT_MANIFEST) {
-  const lang = p.lang, name = p.name, pages = ["index", ...p.pages.filter((x) => x !== "index")], sch = schema || null, k = { i: 0 }, say = (topic) => TPL[lang][k.i++ % TPL[lang].length](name, topic);
+  const lang = p.lang, name = p.name, pages = ["index", ...p.pages.filter((x) => x !== "index")], sch = schema || null, k = { i: 0 }, say = (topic) => { const L = TPL[lang].length, r = Math.floor(k.i / L), t = TPL[lang][k.i++ % L](name, topic); return r ? t.replace(/[.。]$/, "") + " " + "·".repeat(r) + "." : t; };
   const offer = (p.offerings?.length ? p.offerings : [PAGES.services?.[lang] || "services"]).slice(0, 4);
   const sectionNode = sch?.properties?.pages?.items?.properties?.sections?.items;
   const mk = (kind, heading, text, extra = {}) => { const base = sectionNode ? fillSchema(sectionNode, (path) => (path.endsWith(".kind") ? kind : path.endsWith(".heading") ? heading : undefined)) : { kind, heading }; return { ...base, kind, heading, ...(text ? { text } : {}), ...extra }; };

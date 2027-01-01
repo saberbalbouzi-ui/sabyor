@@ -304,7 +304,7 @@
     ]
   },
   "meta": {
-    "promptVersion": "0.2.0",
+    "promptVersion": "0.3.0",
     "layerVersions": {
       "platform": "1.1.0",
       "capabilities": "1.0.0",
@@ -315,7 +315,7 @@
       "content": "1.0.0",
       "output": "1.0.0"
     },
-    "fingerprint": "ddc7e342064d64fab70b5a07e2e8c4efd99eb3d799725a7a55b939f808c563e2",
+    "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756",
     "profile": {
       "id": "generic",
       "version": 1

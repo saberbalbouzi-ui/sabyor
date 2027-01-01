@@ -1,0 +1,124 @@
+{
+  "profile": "portfolio",
+  "version": 1,
+  "promptVersion": "0.3.0",
+  "out": {
+    "ar": {
+      "pages": [
+        [
+          "index",
+          null
+        ],
+        [
+          "about",
+          null
+        ],
+        [
+          "services",
+          null
+        ],
+        [
+          "contact",
+          null
+        ]
+      ],
+      "questions": [
+        "name",
+        "summary",
+        "field",
+        "goal",
+        "craft",
+        "client_types",
+        "style_words",
+        "has_work_images",
+        "region",
+        "fact_email",
+        "fact_phone",
+        "fact_whatsapp",
+        "fact_address",
+        "fact_founded_year",
+        "fact_hours",
+        "has_logo"
+      ],
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756"
+    },
+    "fr": {
+      "pages": [
+        [
+          "index",
+          null
+        ],
+        [
+          "about",
+          null
+        ],
+        [
+          "services",
+          null
+        ],
+        [
+          "contact",
+          null
+        ]
+      ],
+      "questions": [
+        "name",
+        "summary",
+        "field",
+        "goal",
+        "craft",
+        "client_types",
+        "style_words",
+        "has_work_images",
+        "region",
+        "fact_email",
+        "fact_phone",
+        "fact_whatsapp",
+        "fact_address",
+        "fact_founded_year",
+        "fact_hours",
+        "has_logo"
+      ],
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756"
+    },
+    "en": {
+      "pages": [
+        [
+          "index",
+          null
+        ],
+        [
+          "about",
+          null
+        ],
+        [
+          "services",
+          null
+        ],
+        [
+          "contact",
+          null
+        ]
+      ],
+      "questions": [
+        "name",
+        "summary",
+        "field",
+        "goal",
+        "craft",
+        "client_types",
+        "style_words",
+        "has_work_images",
+        "region",
+        "fact_email",
+        "fact_phone",
+        "fact_whatsapp",
+        "fact_address",
+        "fact_founded_year",
+        "fact_hours",
+        "has_logo"
+      ],
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756"
+    }
+  }
+}

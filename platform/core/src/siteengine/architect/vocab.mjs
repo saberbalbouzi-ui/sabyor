@@ -55,3 +55,7 @@ export const DISCLOSURE = Object.freeze(t(
   "Cette description sera envoyée au fournisseur d'IA pour générer votre site. Les coordonnées saisies dans leurs champs (téléphone, e-mail, adresse…) ne sont pas envoyées ; en revanche, ce que vous écrivez librement dans « Avec vos mots » et les remarques est envoyé tel quel : n'y mettez pas de données privées.",
   "This brief will be sent to the AI provider to generate your site. Contact details entered in their own fields (phone, email, address…) are not sent; whatever you write freely in “In your words” and the notes is sent as written, so do not put private data there.",
 ));
+
+/** قدرات مموذج الموقع الممكنة اليوم (ثابتة بلا خادم) وخدمات غير موصولة لا يجوز الادّعاء بها (D18). */
+export const MODEL_CAPABILITIES = Object.freeze(["contact-cta", "phone-link", "whatsapp-link", "map-link", "gallery", "faq", "steps"]);
+export const MODEL_UNCONNECTED = Object.freeze(["online-booking", "online-payment", "live-availability", "listing-search", "user-accounts", "course-enrollment", "cms-blog"]);

@@ -8,8 +8,14 @@ import professional from "./professional-services.mjs";
 import health from "./health-beauty.mjs";
 import engineering from "./engineering.mjs";
 import stores from "./stores.mjs";
+import travel from "./travel.mjs";
+import hotel from "./hotel.mjs";
+import realEstate from "./real-estate.mjs";
+import education from "./education.mjs";
+import corporate from "./corporate.mjs";
+import portfolio from "./portfolio.mjs";
 
-const RAW = [restaurants, professional, health, engineering, stores];
+const RAW = [restaurants, professional, health, engineering, stores, travel, hotel, realEstate, education, corporate, portfolio];
 export const PROFILES = Object.freeze(Object.fromEntries(RAW.map((p) => [p.id, Object.freeze(validateProfile(p, DEFAULT_MANIFEST))])));
 export const GENERIC = Object.freeze(validateProfile(generic, DEFAULT_MANIFEST));
 export const PROFILE_IDS = Object.freeze(RAW.map((p) => p.id));

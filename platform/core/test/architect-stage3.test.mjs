@@ -112,7 +112,7 @@ test("3.9 سجل البصمات المُلتزَم (بلا نصوص): الإصد
   assert.ok(cur, `الإصدار ${A.PROMPT_VERSION} غير مسجَّل: شغّل الاختبار بـUPDATE_REGISTRY=1 بعد المراجعة`);
   assert.deepEqual(cur.entries, entries, "تغيّر نص البرومبت/المخطط دون رفع PROMPT_VERSION: ارفعه وسجّل إصداراً جديداً (لا تعدّل المسجَّل)");
   assert.deepEqual(cur.layerVersions, A.LAYER_VERSIONS); assert.equal(cur.manifest, A.DEFAULT_MANIFEST.hash);
-  const txt = readFileSync(REG, "utf8"); assert.doesNotMatch(txt, /customer_data|<\/?[a-z_]+>|You are|Return the JSON/i, "السجل بصمات فقط"); assert.ok(txt.length < 20000); assert.ok(Object.keys(cur.entries).length === ALL.length * LANGS.length);
+  const txt = readFileSync(REG, "utf8"); assert.doesNotMatch(txt, /customer_data|<\/?[a-z_]+>|You are|Return the JSON/i, "السجل بصمات فقط"); assert.ok(txt.length < 80000, "السجل بصمات فقط (يكبر مع كل إصدار مسجَّل)"); assert.ok(Object.keys(cur.entries).length === ALL.length * LANGS.length);
   for (const e of Object.values(cur.entries)) for (const v of Object.values(e)) assert.match(v, /^[0-9a-f]{64}$/);
 });
 test("3.10 حتمية التركيب: نفس الحالة ⇒ نفس البصمات، وترتيب مفاتيح الحالة لا يؤثر، والتركيب لا يلمس الشبكة", () => {

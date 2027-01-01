@@ -1,0 +1,154 @@
+{
+  "profile": "hotel",
+  "version": 1,
+  "promptVersion": "0.3.0",
+  "out": {
+    "ar": {
+      "pages": [
+        [
+          "index",
+          null
+        ],
+        [
+          "services",
+          null
+        ],
+        [
+          "booking",
+          null
+        ],
+        [
+          "faq",
+          null
+        ],
+        [
+          "about",
+          null
+        ],
+        [
+          "contact",
+          null
+        ]
+      ],
+      "questions": [
+        "name",
+        "summary",
+        "field",
+        "goal",
+        "stay_types",
+        "amenities",
+        "guest_types",
+        "how_to_reserve",
+        "has_place_images",
+        "region",
+        "fact_address",
+        "fact_hours",
+        "fact_phone",
+        "fact_whatsapp",
+        "fact_email",
+        "fact_founded_year",
+        "preset",
+        "has_logo"
+      ],
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756"
+    },
+    "fr": {
+      "pages": [
+        [
+          "index",
+          null
+        ],
+        [
+          "services",
+          null
+        ],
+        [
+          "booking",
+          null
+        ],
+        [
+          "faq",
+          null
+        ],
+        [
+          "about",
+          null
+        ],
+        [
+          "contact",
+          null
+        ]
+      ],
+      "questions": [
+        "name",
+        "summary",
+        "field",
+        "goal",
+        "stay_types",
+        "amenities",
+        "guest_types",
+        "how_to_reserve",
+        "has_place_images",
+        "region",
+        "fact_address",
+        "fact_hours",
+        "fact_phone",
+        "fact_whatsapp",
+        "fact_email",
+        "fact_founded_year",
+        "preset",
+        "has_logo"
+      ],
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756"
+    },
+    "en": {
+      "pages": [
+        [
+          "index",
+          null
+        ],
+        [
+          "services",
+          null
+        ],
+        [
+          "booking",
+          null
+        ],
+        [
+          "faq",
+          null
+        ],
+        [
+          "about",
+          null
+        ],
+        [
+          "contact",
+          null
+        ]
+      ],
+      "questions": [
+        "name",
+        "summary",
+        "field",
+        "goal",
+        "stay_types",
+        "amenities",
+        "guest_types",
+        "how_to_reserve",
+        "has_place_images",
+        "region",
+        "fact_address",
+        "fact_hours",
+        "fact_phone",
+        "fact_whatsapp",
+        "fact_email",
+        "fact_founded_year",
+        "preset",
+        "has_logo"
+      ],
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756"
+    }
+  }
+}

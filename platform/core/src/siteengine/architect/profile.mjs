@@ -2,7 +2,7 @@
 import { CoreError } from "../errors.mjs";
 import { cleanText, isObj, has } from "./util.mjs";
 import { DEFAULT_MANIFEST, LANGS } from "./manifest.mjs";
-import { GOALS, PAGES } from "./vocab.mjs";
+import { GOALS, PAGES, MODEL_CAPABILITIES, MODEL_UNCONNECTED } from "./vocab.mjs";
 import { DIRECTION_IDS } from "./design.mjs";
 
 const ID = /^[a-z][a-z0-9-]{1,30}$/, PID = /^[a-z][a-z0-9-]{1,30}(?:\+[a-z][a-z0-9-]{1,30})?$/, QID = /^[a-z][a-z0-9_]{1,30}$/;
@@ -43,10 +43,20 @@ export function validateProfile(raw, manifest = DEFAULT_MANIFEST) {
   const presets = list(raw.design?.presets, 6, 20); for (const k of presets) if (!has(manifest.presets, k)) bad(`طابع غير معروف: ${k}`);
   const directions = list(raw.design?.directions, 4, 20); for (const k of directions) if (!DIRECTION_IDS.includes(k)) bad(`اتجاه تصميم غير معروف: ${k}`);
   if (new Set(directions).size !== directions.length) bad("اتجاهات تصميم مكررة");
+  let model = null;
+  if (raw.model != null) {
+    if (!isObj(raw.model)) bad("model ليس كائناً");
+    const caps = list(raw.model.capabilities, 8, 24), unc = list(raw.model.unconnected, 8, 24);
+    for (const k of caps) if (!MODEL_CAPABILITIES.includes(k)) bad(`قدرة غير معروفة في model: ${k}`);
+    for (const k of unc) if (!MODEL_UNCONNECTED.includes(k)) bad(`خدمة غير موصولة غير معروفة في model: ${k}`);
+    if (caps.some((k) => unc.includes(k))) bad("model: قدرة وخدمة غير موصولة بالمعرّف نفسه");
+    model = { capabilities: caps, unconnected: unc };
+  }
   const siteTypes = list(raw.siteTypes, 4, 20); for (const k of siteTypes) if (!manifest.siteTypes.includes(k)) bad(`نوع موقع غير معروف: ${k}`);
   return {
     id: raw.id, version: raw.version, label, subtypes, signals: sig, questions, siteTypes, pages, needs, conversionGoals: goals,
-    design: { presets, directions }, content: { tone: cleanText(raw.content?.tone, 60), toneLabel: t3(raw.content?.toneLabel, 60, "وصف الطابع", false), forbiddenClaims: list(raw.content?.forbiddenClaims, 12, 80) },
+    design: { presets, directions },
+    ...(model ? { model } : {}), content: { tone: cleanText(raw.content?.tone, 60), toneLabel: t3(raw.content?.toneLabel, 60, "وصف الطابع", false), forbiddenClaims: list(raw.content?.forbiddenClaims, 12, 80) },
     ...(Array.isArray(raw.parts) ? { parts: raw.parts.slice(0, 2).map((x) => ({ id: cleanText(x?.id, 31), version: Number(x?.version) || 1 })) } : {}),
   };
 }

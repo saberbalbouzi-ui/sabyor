@@ -17,8 +17,8 @@ const fill = (lang, answers, profiles = []) => { let s = A.newState(lang); if (p
 const BASE = { name: "Atelier Test", summary: "A small test business serving the neighborhood.", goal: "contact" };
 
 // ------------ Profiles ------------
-test("2.1 الـProfiles الخمسة صالحة ومتّسقة مع السجل والمفردات وبثلاث لغات", () => {
-  assert.deepEqual([...A.PROFILE_IDS].sort(), ["engineering", "health-beauty", "professional-services", "restaurants", "stores"]);
+test("2.1 الـProfiles (5 أصلية + 6 نماذج 8D) صالحة ومتّسقة مع السجل والمفردات وبثلاث لغات", () => {
+  assert.deepEqual([...A.PROFILE_IDS].sort(), ["corporate", "education", "engineering", "health-beauty", "hotel", "portfolio", "professional-services", "real-estate", "restaurants", "stores", "travel"]);
   for (const id of A.PROFILE_IDS) {
     const p = A.PROFILES[id]; assert.equal(p.id, id); assert.ok(p.version >= 1);
     for (const l of LANGS) { assert.ok(p.label[l], `${id} label ${l}`); assert.ok(p.signals[l].length >= 8, `${id} signals ${l}`); assert.ok(p.content.toneLabel[l], `${id} toneLabel ${l}`); }

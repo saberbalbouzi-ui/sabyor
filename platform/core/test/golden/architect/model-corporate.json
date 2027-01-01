@@ -1,0 +1,139 @@
+{
+  "profile": "corporate",
+  "version": 1,
+  "promptVersion": "0.3.0",
+  "out": {
+    "ar": {
+      "pages": [
+        [
+          "index",
+          null
+        ],
+        [
+          "about",
+          null
+        ],
+        [
+          "services",
+          null
+        ],
+        [
+          "faq",
+          null
+        ],
+        [
+          "contact",
+          null
+        ]
+      ],
+      "questions": [
+        "name",
+        "summary",
+        "field",
+        "goal",
+        "company_offerings",
+        "client_types",
+        "coverage",
+        "differentiator",
+        "company_logo",
+        "fact_address",
+        "fact_email",
+        "fact_phone",
+        "fact_founded_year",
+        "fact_hours",
+        "fact_whatsapp",
+        "preset",
+        "has_images"
+      ],
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756"
+    },
+    "fr": {
+      "pages": [
+        [
+          "index",
+          null
+        ],
+        [
+          "about",
+          null
+        ],
+        [
+          "services",
+          null
+        ],
+        [
+          "faq",
+          null
+        ],
+        [
+          "contact",
+          null
+        ]
+      ],
+      "questions": [
+        "name",
+        "summary",
+        "field",
+        "goal",
+        "company_offerings",
+        "client_types",
+        "coverage",
+        "differentiator",
+        "company_logo",
+        "fact_address",
+        "fact_email",
+        "fact_phone",
+        "fact_founded_year",
+        "fact_hours",
+        "fact_whatsapp",
+        "preset",
+        "has_images"
+      ],
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756"
+    },
+    "en": {
+      "pages": [
+        [
+          "index",
+          null
+        ],
+        [
+          "about",
+          null
+        ],
+        [
+          "services",
+          null
+        ],
+        [
+          "faq",
+          null
+        ],
+        [
+          "contact",
+          null
+        ]
+      ],
+      "questions": [
+        "name",
+        "summary",
+        "field",
+        "goal",
+        "company_offerings",
+        "client_types",
+        "coverage",
+        "differentiator",
+        "company_logo",
+        "fact_address",
+        "fact_email",
+        "fact_phone",
+        "fact_founded_year",
+        "fact_hours",
+        "fact_whatsapp",
+        "preset",
+        "has_images"
+      ],
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756"
+    }
+  }
+}

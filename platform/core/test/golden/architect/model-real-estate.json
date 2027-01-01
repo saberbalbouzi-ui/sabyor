@@ -1,0 +1,139 @@
+{
+  "profile": "real-estate",
+  "version": 1,
+  "promptVersion": "0.3.0",
+  "out": {
+    "ar": {
+      "pages": [
+        [
+          "index",
+          null
+        ],
+        [
+          "services",
+          null
+        ],
+        [
+          "about",
+          null
+        ],
+        [
+          "faq",
+          null
+        ],
+        [
+          "contact",
+          null
+        ]
+      ],
+      "questions": [
+        "name",
+        "summary",
+        "field",
+        "goal",
+        "property_types",
+        "deal_types",
+        "areas",
+        "client_types",
+        "has_property_images",
+        "fact_address",
+        "fact_email",
+        "fact_phone",
+        "fact_whatsapp",
+        "fact_founded_year",
+        "fact_hours",
+        "preset",
+        "has_logo"
+      ],
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756"
+    },
+    "fr": {
+      "pages": [
+        [
+          "index",
+          null
+        ],
+        [
+          "services",
+          null
+        ],
+        [
+          "about",
+          null
+        ],
+        [
+          "faq",
+          null
+        ],
+        [
+          "contact",
+          null
+        ]
+      ],
+      "questions": [
+        "name",
+        "summary",
+        "field",
+        "goal",
+        "property_types",
+        "deal_types",
+        "areas",
+        "client_types",
+        "has_property_images",
+        "fact_address",
+        "fact_email",
+        "fact_phone",
+        "fact_whatsapp",
+        "fact_founded_year",
+        "fact_hours",
+        "preset",
+        "has_logo"
+      ],
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756"
+    },
+    "en": {
+      "pages": [
+        [
+          "index",
+          null
+        ],
+        [
+          "services",
+          null
+        ],
+        [
+          "about",
+          null
+        ],
+        [
+          "faq",
+          null
+        ],
+        [
+          "contact",
+          null
+        ]
+      ],
+      "questions": [
+        "name",
+        "summary",
+        "field",
+        "goal",
+        "property_types",
+        "deal_types",
+        "areas",
+        "client_types",
+        "has_property_images",
+        "fact_address",
+        "fact_email",
+        "fact_phone",
+        "fact_whatsapp",
+        "fact_founded_year",
+        "fact_hours",
+        "preset",
+        "has_logo"
+      ],
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756"
+    }
+  }
+}
