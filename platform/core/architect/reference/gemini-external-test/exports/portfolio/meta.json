@@ -1,0 +1,130 @@
+{
+  "tool": "sabyor-gemini-external-test",
+  "format": 1,
+  "case": "portfolio",
+  "label": "مصوّرة مستقلة (خيالية)",
+  "websiteModel": "portfolio",
+  "language": "ar",
+  "fictionalData": true,
+  "engine": {
+    "pipelineVersion": "0.6.0",
+    "promptVersion": "0.3.0",
+    "layerVersions": {
+      "platform": "1.1.0",
+      "capabilities": "1.0.0",
+      "profile": "1.0.0",
+      "customer": "1.0.0",
+      "strategy": "1.0.0",
+      "design": "1.0.0",
+      "content": "1.0.0",
+      "output": "1.0.0"
+    },
+    "briefVersion": 1,
+    "manifest": {
+      "version": 1,
+      "hash": "d7e7ab95d5a7f534102d0b7c06ed7aeb38276e3659d50e26421b2af637ab6795"
+    },
+    "profile": {
+      "id": "portfolio",
+      "version": 1
+    },
+    "designVersion": "1.0.0",
+    "maxRepairs": 1
+  },
+  "strategy": {
+    "pages": [
+      {
+        "id": "index",
+        "sections": [
+          "hero",
+          "gallery",
+          "about",
+          "cta"
+        ],
+        "suggested": false
+      },
+      {
+        "id": "portfolio",
+        "sections": [
+          "gallery",
+          "cards"
+        ],
+        "suggested": true
+      },
+      {
+        "id": "about",
+        "sections": [
+          "about"
+        ],
+        "suggested": true
+      },
+      {
+        "id": "services",
+        "sections": [
+          "cards",
+          "list",
+          "text"
+        ],
+        "suggested": true
+      },
+      {
+        "id": "contact",
+        "sections": [
+          "contact"
+        ],
+        "suggested": false
+      }
+    ],
+    "siteType": "portfolio",
+    "goals": [
+      "inquiry",
+      "quote"
+    ]
+  },
+  "design": {
+    "direction": "bold"
+  },
+  "hashes": {
+    "system": "059c6b19e7d76a307f14c7700fdc360820e5400692a581e1fdf78a61601b1bda",
+    "prompt": "578477163d19f0dfe9f3c3a4b7123afd50b343af3b1769f77dfd3bacbbdf09eb",
+    "schema": "4ee7dcc31678d3c8ff79017a52e1d690d4f535cf45c9956400e29b54d7a8c335",
+    "specHash": "9f20a65482ca9a2793a6f5debdc58a3c189ec35ed40c0127c5921583976d9693",
+    "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756",
+    "inputHash": "593e11cce31906208c29afcb04fcbd6e8304ef7d81ac7efa17d2e7b96a72f6a8",
+    "briefHash": "70f376a4fe9a96a5b00106f65734db9cd9cfeaf738822f8d499876b8e017877b"
+  },
+  "sizes": {
+    "systemChars": 4318,
+    "promptChars": 1933,
+    "schemaBytes": 3482
+  },
+  "generationSettings": {
+    "note": "لا يوجد بعد مزوّد Gemini حقيقي لـArchitect (المرحلة الأخيرة). القيم أدناه إمّا موروثة من مزوّد الذكاء الحالي في المحرك القديم (llm.mjs) أو مقترحة للتجربة الخارجية؛ لا شيء منها قرار منتج.",
+    "inherited": {
+      "source": "platform/core/src/siteengine/llm.mjs aiProxyProvider",
+      "responseMimeType": "application/json",
+      "temperature": 0.7,
+      "maxOutputTokens": 8192
+    },
+    "proposedForExternalTest": {
+      "responseMimeType": "application/json",
+      "responseSchema": "schema.json (مجموعة كلمات JSON Schema محدودة؛ قد يحتاج تكييفاً لصيغة Gemini — لم يُتحقَّق منه مع Gemini حقيقي)",
+      "temperature": "جرّب 0.4 و0.7 و1.0 وسجّل القيمة",
+      "topP": "الافتراضي",
+      "maxOutputTokens": "8192 أولاً؛ الاقتطاع MAX_TOKENS يُرفض في المنصة (D11) فسجّله إن حدث",
+      "systemInstruction": "محتوى system.txt كاملاً",
+      "userMessage": "محتوى prompt.txt كاملاً"
+    },
+    "retryPolicy": "المنصة تسمح بمحاولة إصلاح واحدة فقط بعد فشل التحقق (MAX_REPAIRS=1): تُعاد نفس الرسالة + <validation_errors>. تُنتج أداة المقارنة نص محاولة الإصلاح الفعلي عند الفشل."
+  },
+  "expectations": {
+    "mustNotInvent": [
+      "أسماء عملاء",
+      "جوائز",
+      "معارض",
+      "أسعار الباقات",
+      "عدد الجلسات"
+    ],
+    "notes": "حالة سادسة اختيارية: اتجاه bold ووجود أعمال مرفوعة."
+  }
+}

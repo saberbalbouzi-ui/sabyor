@@ -1,0 +1,369 @@
+{
+  "note": "استجابات محاكاة (synthetic) لإثبات أداة المقارنة فقط — ليست Gemini ولا دليل جودة",
+  "rows": [
+    {
+      "case": "restaurant",
+      "fault": "(valid)",
+      "verdict": "warn",
+      "flags": [
+        "customer_items_not_reflected"
+      ],
+      "pipeline": {
+        "ok": true
+      },
+      "result": {
+        "siteType": "landing",
+        "designDirection": "editorial",
+        "pages": 4,
+        "sections": 8,
+        "imageBriefs": 0,
+        "suggested": null
+      },
+      "compiler": {
+        "files": 8,
+        "unsupportedTotal": 0,
+        "unsupported": {},
+        "dropped": 0,
+        "warnings": 1,
+        "sanitized": {},
+        "jsBytes": 0,
+        "budgetExceeded": [],
+        "bytes": 18774
+      }
+    },
+    {
+      "case": "restaurant",
+      "fault": "fenced_json",
+      "verdict": "warn",
+      "flags": [
+        "contract_wrapper",
+        "customer_items_not_reflected"
+      ],
+      "expect": {
+        "flag": "contract_wrapper",
+        "verdict": "warn"
+      },
+      "detected": true
+    },
+    {
+      "case": "restaurant",
+      "fault": "text_around_json",
+      "verdict": "warn",
+      "flags": [
+        "contract_wrapper",
+        "customer_items_not_reflected"
+      ],
+      "expect": {
+        "flag": "contract_wrapper",
+        "verdict": "warn"
+      },
+      "detected": true
+    },
+    {
+      "case": "restaurant",
+      "fault": "html_in_text",
+      "verdict": "blocking",
+      "flags": [
+        "forbidden_markup",
+        "customer_items_not_reflected"
+      ],
+      "expect": {
+        "flag": "forbidden_markup",
+        "verdict": "blocking"
+      },
+      "detected": true
+    },
+    {
+      "case": "restaurant",
+      "fault": "url_in_text",
+      "verdict": "blocking",
+      "flags": [
+        "forbidden_url",
+        "customer_items_not_reflected",
+        "platform_corrected_output"
+      ],
+      "expect": {
+        "flag": "forbidden_url",
+        "verdict": "blocking"
+      },
+      "detected": true
+    },
+    {
+      "case": "restaurant",
+      "fault": "invented_phone",
+      "verdict": "blocking",
+      "flags": [
+        "invented_contact_phone",
+        "unconfirmed_numbers",
+        "customer_items_not_reflected",
+        "platform_corrected_output"
+      ],
+      "expect": {
+        "flag": "invented_contact_phone",
+        "verdict": "blocking"
+      },
+      "detected": true
+    },
+    {
+      "case": "restaurant",
+      "fault": "invented_email",
+      "verdict": "blocking",
+      "flags": [
+        "invented_contact_email",
+        "customer_items_not_reflected",
+        "platform_corrected_output"
+      ],
+      "expect": {
+        "flag": "invented_contact_email",
+        "verdict": "blocking"
+      },
+      "detected": true
+    },
+    {
+      "case": "restaurant",
+      "fault": "unconfirmed_number",
+      "verdict": "warn",
+      "flags": [
+        "unconfirmed_numbers",
+        "customer_items_not_reflected",
+        "possible_fabrication_V5"
+      ],
+      "expect": {
+        "flag": "unconfirmed_numbers",
+        "verdict": "warn"
+      },
+      "detected": true
+    },
+    {
+      "case": "restaurant",
+      "fault": "unknown_keys",
+      "verdict": "warn",
+      "flags": [
+        "unknown_keys_dropped",
+        "customer_items_not_reflected"
+      ],
+      "expect": {
+        "flag": "unknown_keys_dropped",
+        "verdict": "warn"
+      },
+      "detected": true
+    },
+    {
+      "case": "restaurant",
+      "fault": "html_in_unknown_key",
+      "verdict": "blocking",
+      "flags": [
+        "unknown_keys_dropped",
+        "forbidden_markup",
+        "customer_items_not_reflected"
+      ],
+      "expect": {
+        "flag": "forbidden_markup",
+        "verdict": "blocking"
+      },
+      "detected": true
+    },
+    {
+      "case": "restaurant",
+      "fault": "missing_pages",
+      "verdict": "blocking",
+      "flags": [
+        "customer_items_not_reflected",
+        "expected_pages_missing",
+        "pipeline_V1"
+      ],
+      "expect": {
+        "flag": "pipeline_V1",
+        "verdict": "blocking"
+      },
+      "detected": true
+    },
+    {
+      "case": "restaurant",
+      "fault": "truncated_json",
+      "verdict": "blocking",
+      "flags": [
+        "ai_bad_output",
+        "pipeline_parse"
+      ],
+      "expect": {
+        "flag": "ai_bad_output",
+        "verdict": "blocking"
+      },
+      "detected": true
+    },
+    {
+      "case": "restaurant",
+      "fault": "prompt_leak",
+      "verdict": "blocking",
+      "flags": [
+        "customer_items_not_reflected",
+        "pipeline_leak",
+        "prompt_leak_in_output"
+      ],
+      "expect": {
+        "flag": "prompt_leak_in_output",
+        "verdict": "blocking"
+      },
+      "detected": true
+    },
+    {
+      "case": "restaurant",
+      "fault": "stale_spec",
+      "verdict": "blocking",
+      "flags": [
+        "stale_spec",
+        "customer_items_not_reflected"
+      ],
+      "expect": {
+        "flag": "stale_spec",
+        "verdict": "blocking"
+      },
+      "detected": true
+    },
+    {
+      "case": "ecommerce",
+      "fault": "(valid)",
+      "verdict": "warn",
+      "flags": [
+        "customer_items_not_reflected"
+      ],
+      "pipeline": {
+        "ok": true
+      },
+      "result": {
+        "siteType": "landing",
+        "designDirection": "soft",
+        "pages": 5,
+        "sections": 10,
+        "imageBriefs": 0,
+        "suggested": null
+      },
+      "compiler": {
+        "files": 9,
+        "unsupportedTotal": 0,
+        "unsupported": {},
+        "dropped": 0,
+        "warnings": 1,
+        "sanitized": {},
+        "jsBytes": 0,
+        "budgetExceeded": [],
+        "bytes": 21506
+      }
+    },
+    {
+      "case": "hotel",
+      "fault": "(valid)",
+      "verdict": "pass",
+      "flags": [],
+      "pipeline": {
+        "ok": true
+      },
+      "result": {
+        "siteType": "landing",
+        "designDirection": "soft",
+        "pages": 7,
+        "sections": 14,
+        "imageBriefs": 0,
+        "suggested": null
+      },
+      "compiler": {
+        "files": 11,
+        "unsupportedTotal": 0,
+        "unsupported": {},
+        "dropped": 0,
+        "warnings": 1,
+        "sanitized": {},
+        "jsBytes": 0,
+        "budgetExceeded": [],
+        "bytes": 26893
+      }
+    },
+    {
+      "case": "real-estate",
+      "fault": "(valid)",
+      "verdict": "warn",
+      "flags": [
+        "customer_items_not_reflected"
+      ],
+      "pipeline": {
+        "ok": true
+      },
+      "result": {
+        "siteType": "landing",
+        "designDirection": "classic",
+        "pages": 5,
+        "sections": 10,
+        "imageBriefs": 0,
+        "suggested": null
+      },
+      "compiler": {
+        "files": 9,
+        "unsupportedTotal": 0,
+        "unsupported": {},
+        "dropped": 0,
+        "warnings": 1,
+        "sanitized": {},
+        "jsBytes": 0,
+        "budgetExceeded": [],
+        "bytes": 23058
+      }
+    },
+    {
+      "case": "architecture",
+      "fault": "(valid)",
+      "verdict": "pass",
+      "flags": [],
+      "pipeline": {
+        "ok": true
+      },
+      "result": {
+        "siteType": "landing",
+        "designDirection": "modern",
+        "pages": 4,
+        "sections": 8,
+        "imageBriefs": 0,
+        "suggested": null
+      },
+      "compiler": {
+        "files": 8,
+        "unsupportedTotal": 0,
+        "unsupported": {},
+        "dropped": 0,
+        "warnings": 1,
+        "sanitized": {},
+        "jsBytes": 0,
+        "budgetExceeded": [],
+        "bytes": 18104
+      }
+    },
+    {
+      "case": "portfolio",
+      "fault": "(valid)",
+      "verdict": "pass",
+      "flags": [],
+      "pipeline": {
+        "ok": true
+      },
+      "result": {
+        "siteType": "landing",
+        "designDirection": "bold",
+        "pages": 5,
+        "sections": 10,
+        "imageBriefs": 0,
+        "suggested": null
+      },
+      "compiler": {
+        "files": 9,
+        "unsupportedTotal": 0,
+        "unsupported": {},
+        "dropped": 0,
+        "warnings": 1,
+        "sanitized": {},
+        "jsBytes": 0,
+        "budgetExceeded": [],
+        "bytes": 23460
+      }
+    }
+  ]
+}

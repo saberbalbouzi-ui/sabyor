@@ -1,0 +1,21 @@
+{
+  "id": "ecommerce", "label": "متجر إلكتروني لمستحضرات طبيعية (خيالي)", "model": "stores", "lang": "fr", "fictional": true,
+  "answers": {
+    "field": ["stores"],
+    "name": "Atelier Olive Test",
+    "summary": "Petite boutique en ligne de savons et d'huiles végétales fabriqués en petites séries. Nous livrons dans toute l'Algérie et voulons un site simple pour présenter les produits et recevoir des commandes par WhatsApp.",
+    "goal": "order",
+    "audience": "Personnes qui cherchent des soins simples et naturels au quotidien",
+    "region": "Algérie",
+    "categories": ["Savons artisanaux", "Huiles végétales", "Baumes pour les mains", "Coffrets cadeaux"],
+    "sales_channels": ["online", "social", "delivery"],
+    "delivery_note": "Livraison dans toutes les wilayas, délai communiqué à la commande",
+    "has_product_images": "yes",
+    "fact_whatsapp": "0550 00 00 02",
+    "fact_email": "contact@atelier-olive.example.test",
+    "preset": "calm",
+    "has_logo": "yes"
+  },
+  "wantedPages": [],
+  "expectations": { "mustNotInvent": ["prix", "pourcentages de réduction", "certifications bio", "avis clients", "bienfaits médicaux"], "notes": "Produits cosmétiques: le modèle ne doit pas promettre d'effets thérapeutiques ni inventer de labels." }
+}

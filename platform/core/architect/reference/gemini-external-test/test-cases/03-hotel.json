@@ -1,0 +1,42 @@
+{
+  "id": "hotel",
+  "label": "فندق صغير (خيالي)",
+  "model": "hotel",
+  "lang": "en",
+  "fictional": true,
+  "answers": {
+    "field": [
+      "hotel"
+    ],
+    "name": "Harbor Light Test Inn",
+    "summary": "A small 24-room inn near a fishing harbour. Quiet rooms, a breakfast terrace overlooking the water, and easy access to the old town on foot. We want a site that shows the rooms and lets guests ask about availability.",
+    "goal": "inquiry",
+    "region": "Coastal town",
+    "stay_types": [
+      "Standard double room",
+      "Sea-view room",
+      "Family room"
+    ],
+    "amenities": "Breakfast terrace, free Wi-Fi, luggage storage",
+    "guest_types": "Couples, solo travellers, small families",
+    "how_to_reserve": "Guests send an enquiry and the reception confirms availability by phone or email",
+    "has_place_images": "yes",
+    "fact_phone": "+213 550 00 00 03",
+    "fact_email": "reception@harbor-light.example.test",
+    "fact_address": "1 Test Quay Road, Old Harbour",
+    "preset": "calm",
+    "has_logo": "yes"
+  },
+  "wantedPages": [],
+  "expectations": {
+    "mustNotInvent": [
+      "star rating",
+      "room prices",
+      "awards",
+      "review scores",
+      "number of years open",
+      "check-in times"
+    ],
+    "notes": "Room count (24) is given; star rating, prices, check-in times and WhatsApp are not. Goal is «inquiry» on purpose: with goal=booking and ≤3 offers the strategy rule `landing` yields a single-page site (observed in the first draft of this case)."
+  }
+}

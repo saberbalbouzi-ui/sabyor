@@ -1,0 +1,110 @@
+{
+  "tool": "sabyor-gemini-external-test",
+  "format": 1,
+  "defaultCase": "restaurant",
+  "note": "system.txt وprompt.txt في هذا المجلد = الحالة الافتراضية؛ كل الحالات في exports/<case>/.",
+  "engine": {
+    "pipelineVersion": "0.6.0",
+    "promptVersion": "0.3.0",
+    "layerVersions": {
+      "platform": "1.1.0",
+      "capabilities": "1.0.0",
+      "profile": "1.0.0",
+      "customer": "1.0.0",
+      "strategy": "1.0.0",
+      "design": "1.0.0",
+      "content": "1.0.0",
+      "output": "1.0.0"
+    },
+    "briefVersion": 1,
+    "manifest": {
+      "version": 1,
+      "hash": "d7e7ab95d5a7f534102d0b7c06ed7aeb38276e3659d50e26421b2af637ab6795"
+    },
+    "profile": {
+      "id": "restaurants",
+      "version": 1
+    },
+    "designVersion": "1.0.0",
+    "maxRepairs": 1
+  },
+  "schemaSha256": "4ee7dcc31678d3c8ff79017a52e1d690d4f535cf45c9956400e29b54d7a8c335",
+  "cases": [
+    {
+      "id": "restaurant",
+      "websiteModel": "restaurants",
+      "language": "ar",
+      "system": "d7c68f400d1c9649e6cb48959da8d0bf1f7fc392cfa104cee2c54769a3eea4a6",
+      "prompt": "7455251ecaf47dbf522e0ae393991e1ee626243b42328e7511299606003e6229",
+      "schema": "4ee7dcc31678d3c8ff79017a52e1d690d4f535cf45c9956400e29b54d7a8c335",
+      "specHash": "c277433b847d9f1bab0fc42842e5496dcf81d495b15967ffc7b2ba0cc65e2f1e",
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756",
+      "inputHash": "c396aa3a00d6e8a96611dd0b050424c65334d05599ee2d23b55ddf5bd691e2ce",
+      "briefHash": "9260f096c6f4db69ba0d1b1b3dee93600a373a7709702616b190a014a5b1cf58"
+    },
+    {
+      "id": "ecommerce",
+      "websiteModel": "stores",
+      "language": "fr",
+      "system": "ac606a614896ce6e78224d2882229d08f2ed20fff6b974f45be0bf7bf53c7c21",
+      "prompt": "8cc4a214f9ca5b7ab0c383eb85bcf3f837cb1b2d8314bcda3f29dd90167d0fb5",
+      "schema": "4ee7dcc31678d3c8ff79017a52e1d690d4f535cf45c9956400e29b54d7a8c335",
+      "specHash": "f6b6814a600b9e1dd418d29ae33ce25f7f02f1feb2ef692589ae995193c62ffa",
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756",
+      "inputHash": "f52c62c2eada72cb0d45c72aaccf8f5de4c1b3873cb9bca042931bbc0b3b4c96",
+      "briefHash": "6690ac522a41038ea3c1762be14dcbd468eaba342fb6a5a99b55034129a49878"
+    },
+    {
+      "id": "hotel",
+      "websiteModel": "hotel",
+      "language": "en",
+      "system": "3b49b242994a053a839fd5130f1475b2fa1393ede42f5da50086d11ac6a6562c",
+      "prompt": "0393315a22660939eda17f0709e914b00b3940d3e0c1b7107cfa16e2e3943e00",
+      "schema": "4ee7dcc31678d3c8ff79017a52e1d690d4f535cf45c9956400e29b54d7a8c335",
+      "specHash": "db1491abcc79bc50ae99d64efe537504717d8fa8ff87fb945041db3269e92405",
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756",
+      "inputHash": "d136e81b5c598068d0de520cf032a431443164bb9828777f9546f6fc475a6100",
+      "briefHash": "027e4406f18db8514b8fd76a3a6b67089aa5b9f68f4159a5ee6f7af3f91a8252"
+    },
+    {
+      "id": "real-estate",
+      "websiteModel": "real-estate",
+      "language": "ar",
+      "system": "0e97821921f1e7425c9f8d95207f554a61a03bd1244eceec9ca49c3f8a803b8a",
+      "prompt": "afd5606c7136830a2a3bf0b184c7c9c47c291cb2770a6de03069c2d2094b3d52",
+      "schema": "4ee7dcc31678d3c8ff79017a52e1d690d4f535cf45c9956400e29b54d7a8c335",
+      "specHash": "7d15767e4e0ad983cb485e152c5c1288e09afa2f196423bfdb59c518f40ae35e",
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756",
+      "inputHash": "8a3ec5837dfac8127bbb6733a32167a0d75b77af9c1873059a131fb0771c16d0",
+      "briefHash": "48939a79079a422854ec658307f61aa47770e7adffff36d81deec2d96c2e42ce"
+    },
+    {
+      "id": "architecture",
+      "websiteModel": "engineering",
+      "language": "fr",
+      "system": "986f593f0adf46b906c5136a5323ef14e9dcaaa6bec5f1512da5f2a7aefcf5fd",
+      "prompt": "1837230858ad21de07da92ffe7e26d870e63ba8f9537431a847b41663110705f",
+      "schema": "4ee7dcc31678d3c8ff79017a52e1d690d4f535cf45c9956400e29b54d7a8c335",
+      "specHash": "a4f5811310636b803f46e098fdde359f1f8aa7b3f6626341360d2744975afb8c",
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756",
+      "inputHash": "da1cff745a0dfed2a1b66ad1531f9f5990d8619145bb35d85f04f642121b8c67",
+      "briefHash": "ee5d95ac007d05d46eaa8a01cdb7f15f5ca2ad19e9cbd746fd744200145eb7f1"
+    },
+    {
+      "id": "portfolio",
+      "websiteModel": "portfolio",
+      "language": "ar",
+      "system": "059c6b19e7d76a307f14c7700fdc360820e5400692a581e1fdf78a61601b1bda",
+      "prompt": "578477163d19f0dfe9f3c3a4b7123afd50b343af3b1769f77dfd3bacbbdf09eb",
+      "schema": "4ee7dcc31678d3c8ff79017a52e1d690d4f535cf45c9956400e29b54d7a8c335",
+      "specHash": "9f20a65482ca9a2793a6f5debdc58a3c189ec35ed40c0127c5921583976d9693",
+      "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756",
+      "inputHash": "593e11cce31906208c29afcb04fcbd6e8304ef7d81ac7efa17d2e7b96a72f6a8",
+      "briefHash": "70f376a4fe9a96a5b00106f65734db9cd9cfeaf738822f8d499876b8e017877b"
+    }
+  ],
+  "source": {
+    "commit": "01e1649e1639edb00b6fc324f9199c3a8508b426",
+    "dirty": false
+  }
+}

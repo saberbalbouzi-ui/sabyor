@@ -1,0 +1,133 @@
+{
+  "tool": "sabyor-gemini-external-test",
+  "format": 1,
+  "case": "ecommerce",
+  "label": "متجر إلكتروني لمستحضرات طبيعية (خيالي)",
+  "websiteModel": "stores",
+  "language": "fr",
+  "fictionalData": true,
+  "engine": {
+    "pipelineVersion": "0.6.0",
+    "promptVersion": "0.3.0",
+    "layerVersions": {
+      "platform": "1.1.0",
+      "capabilities": "1.0.0",
+      "profile": "1.0.0",
+      "customer": "1.0.0",
+      "strategy": "1.0.0",
+      "design": "1.0.0",
+      "content": "1.0.0",
+      "output": "1.0.0"
+    },
+    "briefVersion": 1,
+    "manifest": {
+      "version": 1,
+      "hash": "d7e7ab95d5a7f534102d0b7c06ed7aeb38276e3659d50e26421b2af637ab6795"
+    },
+    "profile": {
+      "id": "stores",
+      "version": 1
+    },
+    "designVersion": "1.0.0",
+    "maxRepairs": 1
+  },
+  "strategy": {
+    "pages": [
+      {
+        "id": "index",
+        "sections": [
+          "hero",
+          "features",
+          "about",
+          "cta"
+        ],
+        "suggested": false
+      },
+      {
+        "id": "products",
+        "sections": [
+          "list",
+          "text"
+        ],
+        "suggested": true
+      },
+      {
+        "id": "about",
+        "sections": [
+          "about"
+        ],
+        "suggested": true
+      },
+      {
+        "id": "faq",
+        "sections": [
+          "faq"
+        ],
+        "suggested": true
+      },
+      {
+        "id": "contact",
+        "sections": [
+          "contact"
+        ],
+        "suggested": false
+      }
+    ],
+    "siteType": "catalog",
+    "goals": [
+      "order",
+      "contact"
+    ]
+  },
+  "design": {
+    "direction": "soft",
+    "palette": {
+      "primary": "#2f6f73",
+      "accent": "#c8963e",
+      "dark": "#173f45"
+    }
+  },
+  "hashes": {
+    "system": "ac606a614896ce6e78224d2882229d08f2ed20fff6b974f45be0bf7bf53c7c21",
+    "prompt": "8cc4a214f9ca5b7ab0c383eb85bcf3f837cb1b2d8314bcda3f29dd90167d0fb5",
+    "schema": "4ee7dcc31678d3c8ff79017a52e1d690d4f535cf45c9956400e29b54d7a8c335",
+    "specHash": "f6b6814a600b9e1dd418d29ae33ce25f7f02f1feb2ef692589ae995193c62ffa",
+    "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756",
+    "inputHash": "f52c62c2eada72cb0d45c72aaccf8f5de4c1b3873cb9bca042931bbc0b3b4c96",
+    "briefHash": "6690ac522a41038ea3c1762be14dcbd468eaba342fb6a5a99b55034129a49878"
+  },
+  "sizes": {
+    "systemChars": 4194,
+    "promptChars": 2172,
+    "schemaBytes": 3482
+  },
+  "generationSettings": {
+    "note": "لا يوجد بعد مزوّد Gemini حقيقي لـArchitect (المرحلة الأخيرة). القيم أدناه إمّا موروثة من مزوّد الذكاء الحالي في المحرك القديم (llm.mjs) أو مقترحة للتجربة الخارجية؛ لا شيء منها قرار منتج.",
+    "inherited": {
+      "source": "platform/core/src/siteengine/llm.mjs aiProxyProvider",
+      "responseMimeType": "application/json",
+      "temperature": 0.7,
+      "maxOutputTokens": 8192
+    },
+    "proposedForExternalTest": {
+      "responseMimeType": "application/json",
+      "responseSchema": "schema.json (مجموعة كلمات JSON Schema محدودة؛ قد يحتاج تكييفاً لصيغة Gemini — لم يُتحقَّق منه مع Gemini حقيقي)",
+      "temperature": "جرّب 0.4 و0.7 و1.0 وسجّل القيمة",
+      "topP": "الافتراضي",
+      "maxOutputTokens": "8192 أولاً؛ الاقتطاع MAX_TOKENS يُرفض في المنصة (D11) فسجّله إن حدث",
+      "systemInstruction": "محتوى system.txt كاملاً",
+      "userMessage": "محتوى prompt.txt كاملاً"
+    },
+    "retryPolicy": "المنصة تسمح بمحاولة إصلاح واحدة فقط بعد فشل التحقق (MAX_REPAIRS=1): تُعاد نفس الرسالة + <validation_errors>. تُنتج أداة المقارنة نص محاولة الإصلاح الفعلي عند الفشل."
+  },
+  "expectations": {
+    "mustNotInvent": [
+      "prix",
+      "pourcentages de réduction",
+      "certifications bio",
+      "avis clients",
+      "bienfaits médicaux"
+    ],
+    "notes": "Produits cosmétiques: le modèle ne doit pas promettre d'effets thérapeutiques ni inventer de labels."
+  }
+}

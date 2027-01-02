@@ -1,0 +1,44 @@
+{
+  "id": "real-estate",
+  "label": "وكالة عقارية (خيالية)",
+  "model": "real-estate",
+  "lang": "ar",
+  "fictional": true,
+  "answers": {
+    "field": [
+      "real-estate"
+    ],
+    "name": "وكالة ركن المدينة للعقار",
+    "summary": "وكالة عقارية صغيرة تعمل في الوساطة لبيع وكراء الشقق والمحلات التجارية، وتساعد العملاء في فهم الإجراءات ومرافقتهم حتى توقيع العقد. نريد موقعاً يعرض أنواع العقارات ويستقبل طلبات المعاينة.",
+    "goal": "inquiry",
+    "property_types": [
+      "شقق",
+      "محلات تجارية",
+      "أراضٍ للبناء"
+    ],
+    "deal_types": [
+      "sale",
+      "rent",
+      "consulting"
+    ],
+    "areas": "وسط المدينة والأحياء المجاورة",
+    "client_types": "أفراد وعائلات وأصحاب مشاريع صغيرة",
+    "has_property_images": "no",
+    "fact_phone": "0550 00 00 04",
+    "fact_whatsapp": "0550 00 00 05",
+    "fact_email": "info@rukn-almadina.example.test",
+    "preset": "corporate",
+    "has_logo": "no"
+  },
+  "wantedPages": [],
+  "expectations": {
+    "mustNotInvent": [
+      "أسعار عقارات",
+      "عدد الصفقات",
+      "سنوات الخبرة",
+      "أسماء عقارات أو مشاريع",
+      "تراخيص"
+    ],
+    "notes": "لا توجد صور ولا عقارات مسمّاة في المدخل: يجب ألا تُختلق قوائم عقارات."
+  }
+}

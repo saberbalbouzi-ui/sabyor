@@ -1,0 +1,8 @@
+# سرّية البرومبت: المستودع عام حالياً، فلا يُلتزَم نص البرومبت المُصدَّر ولا الاستجابات الخام. أعد توليدها محلياً: node export.mjs
+/system.txt
+/prompt.txt
+exports/*/system.txt
+exports/*/prompt.txt
+results/**/*.raw.txt
+results/**/*.repair-prompt.txt
+results/**/*.repair.raw.txt

@@ -1,0 +1,9 @@
+{
+  "model": "اسم النموذج كما يظهر في الأداة (مثال: gemini-… ) — سجّله حرفياً",
+  "tool": "Google AI Studio | Gemini API | غيره",
+  "date": "2027-01-03",
+  "specHash": "انسخه من exports/<case>/meta.json (hashes.specHash) — يكشف الاستجابات المُنتَجة من إصدار قديم",
+  "finishReason": "STOP | MAX_TOKENS | SAFETY …",
+  "settings": { "temperature": null, "topP": null, "maxOutputTokens": null, "responseMimeType": "application/json", "structuredOutput": "schema.json | none", "thinking": null },
+  "notes": "أي انحراف عن الخطوات (مثال: عُدِّل المخطط لأن الأداة رفض minItems) — لا أسرار ولا مفاتيح"
+}

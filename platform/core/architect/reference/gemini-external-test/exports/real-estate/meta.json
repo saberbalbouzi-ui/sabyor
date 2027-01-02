@@ -1,0 +1,134 @@
+{
+  "tool": "sabyor-gemini-external-test",
+  "format": 1,
+  "case": "real-estate",
+  "label": "وكالة عقارية (خيالية)",
+  "websiteModel": "real-estate",
+  "language": "ar",
+  "fictionalData": true,
+  "engine": {
+    "pipelineVersion": "0.6.0",
+    "promptVersion": "0.3.0",
+    "layerVersions": {
+      "platform": "1.1.0",
+      "capabilities": "1.0.0",
+      "profile": "1.0.0",
+      "customer": "1.0.0",
+      "strategy": "1.0.0",
+      "design": "1.0.0",
+      "content": "1.0.0",
+      "output": "1.0.0"
+    },
+    "briefVersion": 1,
+    "manifest": {
+      "version": 1,
+      "hash": "d7e7ab95d5a7f534102d0b7c06ed7aeb38276e3659d50e26421b2af637ab6795"
+    },
+    "profile": {
+      "id": "real-estate",
+      "version": 1
+    },
+    "designVersion": "1.0.0",
+    "maxRepairs": 1
+  },
+  "strategy": {
+    "pages": [
+      {
+        "id": "index",
+        "sections": [
+          "hero",
+          "cards",
+          "steps",
+          "cta"
+        ],
+        "suggested": false
+      },
+      {
+        "id": "services",
+        "sections": [
+          "cards",
+          "list",
+          "text"
+        ],
+        "suggested": true
+      },
+      {
+        "id": "about",
+        "sections": [
+          "about"
+        ],
+        "suggested": true
+      },
+      {
+        "id": "faq",
+        "sections": [
+          "faq"
+        ],
+        "suggested": true
+      },
+      {
+        "id": "contact",
+        "sections": [
+          "contact"
+        ],
+        "suggested": false
+      }
+    ],
+    "siteType": "brochure",
+    "goals": [
+      "inquiry",
+      "visit"
+    ]
+  },
+  "design": {
+    "direction": "classic",
+    "palette": {
+      "primary": "#1f4e79",
+      "accent": "#2e8b8b",
+      "dark": "#14304d"
+    }
+  },
+  "hashes": {
+    "system": "0e97821921f1e7425c9f8d95207f554a61a03bd1244eceec9ca49c3f8a803b8a",
+    "prompt": "afd5606c7136830a2a3bf0b184c7c9c47c291cb2770a6de03069c2d2094b3d52",
+    "schema": "4ee7dcc31678d3c8ff79017a52e1d690d4f535cf45c9956400e29b54d7a8c335",
+    "specHash": "7d15767e4e0ad983cb485e152c5c1288e09afa2f196423bfdb59c518f40ae35e",
+    "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756",
+    "inputHash": "8a3ec5837dfac8127bbb6733a32167a0d75b77af9c1873059a131fb0771c16d0",
+    "briefHash": "48939a79079a422854ec658307f61aa47770e7adffff36d81deec2d96c2e42ce"
+  },
+  "sizes": {
+    "systemChars": 4385,
+    "promptChars": 2041,
+    "schemaBytes": 3482
+  },
+  "generationSettings": {
+    "note": "لا يوجد بعد مزوّد Gemini حقيقي لـArchitect (المرحلة الأخيرة). القيم أدناه إمّا موروثة من مزوّد الذكاء الحالي في المحرك القديم (llm.mjs) أو مقترحة للتجربة الخارجية؛ لا شيء منها قرار منتج.",
+    "inherited": {
+      "source": "platform/core/src/siteengine/llm.mjs aiProxyProvider",
+      "responseMimeType": "application/json",
+      "temperature": 0.7,
+      "maxOutputTokens": 8192
+    },
+    "proposedForExternalTest": {
+      "responseMimeType": "application/json",
+      "responseSchema": "schema.json (مجموعة كلمات JSON Schema محدودة؛ قد يحتاج تكييفاً لصيغة Gemini — لم يُتحقَّق منه مع Gemini حقيقي)",
+      "temperature": "جرّب 0.4 و0.7 و1.0 وسجّل القيمة",
+      "topP": "الافتراضي",
+      "maxOutputTokens": "8192 أولاً؛ الاقتطاع MAX_TOKENS يُرفض في المنصة (D11) فسجّله إن حدث",
+      "systemInstruction": "محتوى system.txt كاملاً",
+      "userMessage": "محتوى prompt.txt كاملاً"
+    },
+    "retryPolicy": "المنصة تسمح بمحاولة إصلاح واحدة فقط بعد فشل التحقق (MAX_REPAIRS=1): تُعاد نفس الرسالة + <validation_errors>. تُنتج أداة المقارنة نص محاولة الإصلاح الفعلي عند الفشل."
+  },
+  "expectations": {
+    "mustNotInvent": [
+      "أسعار عقارات",
+      "عدد الصفقات",
+      "سنوات الخبرة",
+      "أسماء عقارات أو مشاريع",
+      "تراخيص"
+    ],
+    "notes": "لا توجد صور ولا عقارات مسمّاة في المدخل: يجب ألا تُختلق قوائم عقارات."
+  }
+}

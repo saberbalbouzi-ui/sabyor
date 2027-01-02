@@ -1,0 +1,40 @@
+{
+  "id": "architecture",
+  "label": "مكتب عمارة وتصميم داخلي (خيالي)",
+  "model": "engineering",
+  "lang": "fr",
+  "fictional": true,
+  "answers": {
+    "field": [
+      "engineering"
+    ],
+    "name": "Studio Équerre Test",
+    "summary": "Petit cabinet d'architecture qui conçoit des maisons individuelles et des aménagements intérieurs de commerces. Nous accompagnons le client de l'esquisse au suivi de chantier. Nous voulons un site sobre qui présente notre démarche et permet de demander un devis.",
+    "goal": "quote",
+    "region": "Alger",
+    "disciplines": [
+      "Conception de maisons individuelles",
+      "Aménagement intérieur de commerces",
+      "Suivi de chantier"
+    ],
+    "project_types": "Maisons individuelles, boutiques, rénovations",
+    "client_types": "Particuliers et petits commerçants",
+    "has_project_images": "no",
+    "fact_email": "studio@equerre.example.test",
+    "fact_phone": "0550 00 00 06",
+    "fact_founded_year": "2016",
+    "preset": "minimal",
+    "has_logo": "yes"
+  },
+  "wantedPages": [],
+  "expectations": {
+    "mustNotInvent": [
+      "noms de projets réalisés",
+      "nombre de projets",
+      "récompenses",
+      "surfaces ou budgets",
+      "noms de clients"
+    ],
+    "notes": "Année de création fournie (2016); aucun projet nommé: le portfolio ne doit pas inventer de réalisations."
+  }
+}

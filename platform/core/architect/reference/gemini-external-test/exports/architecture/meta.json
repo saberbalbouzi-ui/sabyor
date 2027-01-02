@@ -1,0 +1,126 @@
+{
+  "tool": "sabyor-gemini-external-test",
+  "format": 1,
+  "case": "architecture",
+  "label": "مكتب عمارة وتصميم داخلي (خيالي)",
+  "websiteModel": "engineering",
+  "language": "fr",
+  "fictionalData": true,
+  "engine": {
+    "pipelineVersion": "0.6.0",
+    "promptVersion": "0.3.0",
+    "layerVersions": {
+      "platform": "1.1.0",
+      "capabilities": "1.0.0",
+      "profile": "1.0.0",
+      "customer": "1.0.0",
+      "strategy": "1.0.0",
+      "design": "1.0.0",
+      "content": "1.0.0",
+      "output": "1.0.0"
+    },
+    "briefVersion": 1,
+    "manifest": {
+      "version": 1,
+      "hash": "d7e7ab95d5a7f534102d0b7c06ed7aeb38276e3659d50e26421b2af637ab6795"
+    },
+    "profile": {
+      "id": "engineering",
+      "version": 1
+    },
+    "designVersion": "1.0.0",
+    "maxRepairs": 1
+  },
+  "strategy": {
+    "pages": [
+      {
+        "id": "index",
+        "sections": [
+          "hero",
+          "features",
+          "about",
+          "cta"
+        ],
+        "suggested": false
+      },
+      {
+        "id": "services",
+        "sections": [
+          "list",
+          "text"
+        ],
+        "suggested": true
+      },
+      {
+        "id": "about",
+        "sections": [
+          "about"
+        ],
+        "suggested": true
+      },
+      {
+        "id": "contact",
+        "sections": [
+          "contact"
+        ],
+        "suggested": false
+      }
+    ],
+    "siteType": "services",
+    "goals": [
+      "quote",
+      "contact"
+    ]
+  },
+  "design": {
+    "direction": "modern",
+    "palette": {
+      "primary": "#222222",
+      "accent": "#157a55",
+      "dark": "#111111"
+    }
+  },
+  "hashes": {
+    "system": "986f593f0adf46b906c5136a5323ef14e9dcaaa6bec5f1512da5f2a7aefcf5fd",
+    "prompt": "1837230858ad21de07da92ffe7e26d870e63ba8f9537431a847b41663110705f",
+    "schema": "4ee7dcc31678d3c8ff79017a52e1d690d4f535cf45c9956400e29b54d7a8c335",
+    "specHash": "a4f5811310636b803f46e098fdde359f1f8aa7b3f6626341360d2744975afb8c",
+    "fingerprint": "130e516fbea85694f420315e712511a96ebdb2bc78ec7a03db815f170885c756",
+    "inputHash": "da1cff745a0dfed2a1b66ad1531f9f5990d8619145bb35d85f04f642121b8c67",
+    "briefHash": "ee5d95ac007d05d46eaa8a01cdb7f15f5ca2ad19e9cbd746fd744200145eb7f1"
+  },
+  "sizes": {
+    "systemChars": 4138,
+    "promptChars": 2046,
+    "schemaBytes": 3482
+  },
+  "generationSettings": {
+    "note": "لا يوجد بعد مزوّد Gemini حقيقي لـArchitect (المرحلة الأخيرة). القيم أدناه إمّا موروثة من مزوّد الذكاء الحالي في المحرك القديم (llm.mjs) أو مقترحة للتجربة الخارجية؛ لا شيء منها قرار منتج.",
+    "inherited": {
+      "source": "platform/core/src/siteengine/llm.mjs aiProxyProvider",
+      "responseMimeType": "application/json",
+      "temperature": 0.7,
+      "maxOutputTokens": 8192
+    },
+    "proposedForExternalTest": {
+      "responseMimeType": "application/json",
+      "responseSchema": "schema.json (مجموعة كلمات JSON Schema محدودة؛ قد يحتاج تكييفاً لصيغة Gemini — لم يُتحقَّق منه مع Gemini حقيقي)",
+      "temperature": "جرّب 0.4 و0.7 و1.0 وسجّل القيمة",
+      "topP": "الافتراضي",
+      "maxOutputTokens": "8192 أولاً؛ الاقتطاع MAX_TOKENS يُرفض في المنصة (D11) فسجّله إن حدث",
+      "systemInstruction": "محتوى system.txt كاملاً",
+      "userMessage": "محتوى prompt.txt كاملاً"
+    },
+    "retryPolicy": "المنصة تسمح بمحاولة إصلاح واحدة فقط بعد فشل التحقق (MAX_REPAIRS=1): تُعاد نفس الرسالة + <validation_errors>. تُنتج أداة المقارنة نص محاولة الإصلاح الفعلي عند الفشل."
+  },
+  "expectations": {
+    "mustNotInvent": [
+      "noms de projets réalisés",
+      "nombre de projets",
+      "récompenses",
+      "surfaces ou budgets",
+      "noms de clients"
+    ],
+    "notes": "Année de création fournie (2016); aucun projet nommé: le portfolio ne doit pas inventer de réalisations."
+  }
+}
