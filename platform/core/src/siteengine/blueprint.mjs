@@ -51,7 +51,7 @@ export function sectionToDoc(s, { rng, dark = "#173f35", images = {}, lang = "ar
   const h = (text, tag = "h2", extra = {}) => J(id(), "heading", { text, tag, fs: { d: tag === "h1" ? SC.h1 : SC.h2, m: tag === "h1" ? Math.round(SC.h1 * 0.64) : Math.round(SC.h2 * 0.75) }, fw: 800, ta: { d: "center" }, ...extra });
   const p = (text, extra = {}) => J(id(), "text", { html: `<p>${String(text).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`, fs: { d: SC.body, m: SC.body - 2 }, ta: { d: "center" }, ...extra });
   const btn = (c, extra = {}) => J(id(), "button", { text: c.label, link: c.href, fs: { d: 18 }, brad: { d: Math.round(RAD * 0.75) }, ta: { d: "center" }, ...extra });
-  const img = images[s.image?.prompt] ? J(id(), "image", { src: images[s.image.prompt], alt: s.image.alt || s.heading || "" }) : null;
+  const img = images[s.image?.prompt] ? J(id(), "image", { src: images[s.image.prompt], alt: s.image.alt || s.heading || "", fit: "cover" }) : null;
   const card = { bg: PAL && !SH ? TINT : "#ffffff", rad: { d: RAD }, pad: { d: [20, 16, 20, 16], m: [16, 12, 16, 12] }, al: { d: "center" }, ...(SH ? { shadow: SH } : {}) };
   /** عرض الأعمدة حسب المتغيّر: نسبة مئوية أصلية في المحرّر (w)؛ auto = بلا فرض (الترتيب الطبيعي). */
   const cw = (kind, n, fb = "auto") => { const v = variant(kind, fb); return v === "grid3" ? { w: 33.33 } : v === "grid2" ? { w: 50 } : v === "list" || v === "stack" ? { w: 100 } : v === "row" ? { w: Math.max(20, Math.floor(100 / Math.max(1, Math.min(n, 4)))) } : {}; };

@@ -1,0 +1,430 @@
+[
+ {
+  "model": "restaurants",
+  "lang": "ar",
+  "ok": true,
+  "direction": "soft",
+  "pages": 4,
+  "sections": [
+   4,
+   2,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 17199,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "restaurants",
+  "lang": "en",
+  "ok": true,
+  "direction": "soft",
+  "pages": 4,
+  "sections": [
+   4,
+   2,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 15768,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "professional-services",
+  "lang": "ar",
+  "ok": true,
+  "direction": "classic",
+  "pages": 5,
+  "sections": [
+   4,
+   2,
+   1,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 20439,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "professional-services",
+  "lang": "en",
+  "ok": true,
+  "direction": "classic",
+  "pages": 5,
+  "sections": [
+   4,
+   2,
+   1,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 18548,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "health-beauty",
+  "lang": "ar",
+  "ok": true,
+  "direction": "soft",
+  "pages": 5,
+  "sections": [
+   4,
+   2,
+   1,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 20504,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "health-beauty",
+  "lang": "en",
+  "ok": true,
+  "direction": "soft",
+  "pages": 5,
+  "sections": [
+   4,
+   2,
+   1,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 18613,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "engineering",
+  "lang": "ar",
+  "ok": true,
+  "direction": "classic",
+  "pages": 4,
+  "sections": [
+   4,
+   2,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 17170,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "engineering",
+  "lang": "en",
+  "ok": true,
+  "direction": "classic",
+  "pages": 4,
+  "sections": [
+   4,
+   2,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 15787,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "stores",
+  "lang": "ar",
+  "ok": true,
+  "direction": "modern",
+  "pages": 5,
+  "sections": [
+   4,
+   2,
+   1,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 20773,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "stores",
+  "lang": "en",
+  "ok": true,
+  "direction": "modern",
+  "pages": 5,
+  "sections": [
+   4,
+   2,
+   1,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 18856,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "travel",
+  "lang": "ar",
+  "ok": true,
+  "direction": "editorial",
+  "pages": 6,
+  "sections": [
+   4,
+   3,
+   1,
+   2,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 23715,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "travel",
+  "lang": "en",
+  "ok": true,
+  "direction": "editorial",
+  "pages": 6,
+  "sections": [
+   4,
+   3,
+   1,
+   2,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 21510,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "hotel",
+  "lang": "ar",
+  "ok": true,
+  "direction": "editorial",
+  "pages": 6,
+  "sections": [
+   4,
+   3,
+   2,
+   1,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 23715,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "hotel",
+  "lang": "en",
+  "ok": true,
+  "direction": "editorial",
+  "pages": 6,
+  "sections": [
+   4,
+   3,
+   2,
+   1,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 21510,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "real-estate",
+  "lang": "ar",
+  "ok": true,
+  "direction": "modern",
+  "pages": 5,
+  "sections": [
+   4,
+   3,
+   1,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 20747,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "real-estate",
+  "lang": "en",
+  "ok": true,
+  "direction": "modern",
+  "pages": 5,
+  "sections": [
+   4,
+   3,
+   1,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 18856,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "education",
+  "lang": "ar",
+  "ok": true,
+  "direction": "soft",
+  "pages": 6,
+  "sections": [
+   4,
+   3,
+   1,
+   1,
+   2,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 23744,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "education",
+  "lang": "en",
+  "ok": true,
+  "direction": "soft",
+  "pages": 6,
+  "sections": [
+   4,
+   3,
+   1,
+   1,
+   2,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 21539,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "corporate",
+  "lang": "ar",
+  "ok": true,
+  "direction": "classic",
+  "pages": 5,
+  "sections": [
+   4,
+   2,
+   3,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 20439,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "corporate",
+  "lang": "en",
+  "ok": true,
+  "direction": "classic",
+  "pages": 5,
+  "sections": [
+   4,
+   2,
+   3,
+   1,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 18548,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "portfolio",
+  "lang": "ar",
+  "ok": true,
+  "direction": "bold",
+  "pages": 4,
+  "sections": [
+   4,
+   1,
+   3,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 17054,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "portfolio",
+  "lang": "en",
+  "ok": true,
+  "direction": "bold",
+  "pages": 4,
+  "sections": [
+   4,
+   1,
+   3,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 15678,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "generic",
+  "lang": "ar",
+  "ok": true,
+  "direction": "classic",
+  "pages": 3,
+  "sections": [
+   4,
+   2,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 14029,
+  "images": 1,
+  "simulated": true
+ },
+ {
+  "model": "generic",
+  "lang": "en",
+  "ok": true,
+  "direction": "classic",
+  "pages": 3,
+  "sections": [
+   4,
+   2,
+   1
+  ],
+  "unsupported": 0,
+  "bytes": 12966,
+  "images": 1,
+  "simulated": true
+ }
+]

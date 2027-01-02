@@ -47,3 +47,19 @@ export function checkDesign(design) {
   need("text/tint", p.text, mix(p.bg, p.primary, 0.1), 4.5); need("white/hero-end", "#ffffff", mix(p.dark, p.primary, 0.35), 4.5);
   return out;
 }
+
+/** أفضلية الاتجاهات لكل طابع بصري يختاره العميل (الاتجاه نفسه يأتي من قائمة اتجاهات المجال المسموحة فقط). */
+const PRESET_DIRS = Object.freeze({ elegant: ["editorial", "classic", "soft"], playful: ["soft", "modern", "bold"], bold: ["bold", "modern"], calm: ["soft", "modern", "classic"], corporate: ["classic", "modern"], minimal: ["modern", "classic"] });
+/** يختار تصميم الموقع (النظام لا النموذج — D17′): اتجاه من قائمة المجال يوافق طابع العميل إن أمكن، وألوان الطابع إن اجتازت فحص التباين، وإلا لوحة الاتجاه.
+    يعيد مدخل resolveDesign صالحاً دائماً. allowed: اتجاهات المجال المدموج؛ preset: معرّف طابع العميل أو ""؛ presets: ألوان الطوابع (manifest.presets). */
+export function pickDesign({ allowed = [], preset = "", presets = {} } = {}) {
+  const ok = (allowed || []).filter((d) => DIRECTION_IDS.includes(d)), prefs = PRESET_DIRS[preset] || [];
+  const direction = prefs.find((d) => ok.includes(d)) || ok[0] || "modern";
+  const base = { direction };
+  const pc = presets?.[preset];
+  if (pc && pc.primary && pc.accent && pc.dark) {
+    const cand = { direction, palette: { primary: pc.primary, accent: pc.accent, dark: pc.dark } };
+    try { const r = resolveDesign(cand); if (checkDesign(r).length === 0) return cand; } catch { /* نبقى على لوحة الاتجاه */ }
+  }
+  return base;
+}

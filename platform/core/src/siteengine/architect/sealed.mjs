@@ -5,6 +5,8 @@
    لا يعتمد على الإخفاء البصري: لا شيء من النص يُرسَل للمتصفح أصلاً، والحارس يتحقق من ذلك. */
 import { CoreError } from "./errors.mjs";
 import { confirmGeneration } from "./brief.mjs";
+import { resolveDesign } from "./design.mjs";
+import { DIRECTION_LABELS, KIND_LABELS } from "./vocab.mjs";
 
 /** MIN_LINE: أقصر سطر يُعدّ سرّياً. SHINGLE: أقصر مقطع متتابع (بالكلمات) من سطر طويل يكفي للإدانة ⇒ يكشف التسريب الجزئي دون رفض جملة عادية قصيرة. */
 const STORE = new WeakMap(), MIN_LINE = 24, SHINGLE = 10, MAX_DEPTH = 64, INSPECT = Symbol.for("nodejs.util.inspect.custom");
@@ -79,12 +81,19 @@ export function assertNoLeak(handle, payload, where = "payload") {
 }
 
 /** القائمة البيضاء لما يراه العميل من الوصف (لا مواصفة ولا نص موجّه ولا بصمات الطبقات). */
+/** الاتجاه البصري المتوقع للعرض: اسم + وصف + لوحة ألوان (بيانات عرض فقط؛ لا رموز CSS ولا نص مواصفة). */
+function designView(design, lang) {
+  if (!design) return null;
+  const r = resolveDesign(design), L = DIRECTION_LABELS[r.direction], p = r.palette;
+  return { direction: r.direction, label: L?.label?.[lang] || r.direction, blurb: L?.blurb?.[lang] || "", palette: { primary: p.primary, accent: p.accent, dark: p.dark, bg: p.bg, text: p.text }, shape: r.tokens.radius, density: r.tokens.density };
+}
 export function toClientBrief(brief) {
-  const st = brief.strategy || {};
+  const st = brief.strategy || {}, lang = brief.language || "ar";
   return {
     text: brief.text, language: brief.language, dir: brief.dir, briefHash: brief.briefHash, disclosure: brief.disclosure,
     missing: (brief.missing || []).map((m) => ({ id: m.id, label: m.label })), warnings: [...(brief.warnings || [])],
-    siteType: st.siteTypeLabel ?? null, pages: (st.pages || []).map((p) => ({ id: p.id, title: p.title, origin: p.origin, suggested: p.suggested })), rationale: (st.rationale || []).map((r) => r.text),
+    siteType: st.siteTypeLabel ?? null, pages: (st.pages || []).map((p) => ({ id: p.id, title: p.title, origin: p.origin, suggested: p.suggested, sections: (p.sections || []).map((k) => ({ id: k, label: KIND_LABELS[k]?.[lang] || k })) })), rationale: (st.rationale || []).map((r) => r.text),
+    design: designView(brief.design, lang),
   };
 }
 

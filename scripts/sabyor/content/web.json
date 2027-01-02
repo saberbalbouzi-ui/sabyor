@@ -188,6 +188,22 @@
         "reviewAgain": "Review the summary again",
         "warn": {
           "contacts_in_text": "The description contains a phone number or email."
+        },
+        "designTitle": "Expected visual direction",
+        "designHelp": "A direction fitted to your field and style; you can change it freely in the editor afterwards.",
+        "designPalette": "Colours",
+        "designShape": "Corners",
+        "designDensity": "Spacing",
+        "sectionsOf": "Sections",
+        "shape": {
+          "sharp": "Sharp",
+          "soft": "Soft",
+          "round": "Round"
+        },
+        "density": {
+          "tight": "Tight",
+          "normal": "Balanced",
+          "airy": "Airy"
         }
       }
     },
@@ -694,6 +710,22 @@
         "reviewAgain": "Revoir le résumé",
         "warn": {
           "contacts_in_text": "La description contient un téléphone ou un e-mail."
+        },
+        "designTitle": "Direction visuelle prévue",
+        "designHelp": "Une direction adaptée à votre domaine et à votre style ; modifiable ensuite librement dans l'éditeur.",
+        "designPalette": "Couleurs",
+        "designShape": "Angles",
+        "designDensity": "Espacement",
+        "sectionsOf": "Sections",
+        "shape": {
+          "sharp": "Nets",
+          "soft": "Doux",
+          "round": "Arrondis"
+        },
+        "density": {
+          "tight": "Serré",
+          "normal": "Équilibré",
+          "airy": "Aéré"
         }
       }
     },
@@ -1200,6 +1232,22 @@
         "reviewAgain": "راجع الملخص من جديد",
         "warn": {
           "contacts_in_text": "الوصف يحتوي هاتفاً أو بريداً."
+        },
+        "designTitle": "الاتجاه البصري المتوقع",
+        "designHelp": "اتجاه مقترح يناسب مجالك وطابعك؛ تعدّله لاحقاً من المحرّر بحرية.",
+        "designPalette": "الألوان",
+        "designShape": "الزوايا",
+        "designDensity": "المسافات",
+        "sectionsOf": "الأقسام",
+        "shape": {
+          "sharp": "حادة",
+          "soft": "ليّنة",
+          "round": "مستديرة"
+        },
+        "density": {
+          "tight": "مضغوطة",
+          "normal": "متوازنة",
+          "airy": "واسعة"
         }
       }
     },

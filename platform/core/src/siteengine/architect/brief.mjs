@@ -11,6 +11,7 @@ import { stateToInput, REQUIRED_IDS, nextQuestions, assertState } from "./questi
 import { analyzeDescription } from "./extract.mjs";
 import { draftStrategy, toPromptStrategy } from "./strategy.mjs";
 import { buildSpec } from "./spec.mjs";
+import { pickDesign, resolveDesign } from "./design.mjs";
 
 export const BRIEF_VERSION = 1;
 const DEFAULT_NEEDS = ["phone", "email"];
@@ -44,8 +45,9 @@ export function composeBrief(state, { manifest = DEFAULT_MANIFEST } = {}) {
   add(L.missing, missing.map((m) => m.label).join(lang === "ar" ? "، " : ", "));
   lines.push(`${w(L.words)}:`, `"${b.summary}"`);
   const text = lines.join(nl), warnings = analyzeDescription(b.summary, { lang }).warnings;
-  const briefHash = sha256(stable({ briefVersion: BRIEF_VERSION, text, specHash: spec.meta.specHash }));
-  return { text, language: lang, dir: DIR[lang], strategy, missing, warnings, disclosure: DISCLOSURE[lang], briefHash, spec: { meta: spec.meta }, profileRefs: spec.meta.profile };
+  const design = pickDesign({ allowed: profile.design.directions, preset: d.style.preset || "", presets: manifest.presets }), dsn = resolveDesign(design);
+  const briefHash = sha256(stable({ briefVersion: BRIEF_VERSION, text, specHash: spec.meta.specHash, design: { direction: dsn.direction, palette: dsn.palette } }));
+  return { text, language: lang, dir: DIR[lang], strategy, missing, warnings, disclosure: DISCLOSURE[lang], briefHash, design, spec: { meta: spec.meta }, profileRefs: spec.meta.profile };
 }
 /** مقارنة بصمتين بزمن ثابت. */
 export function sameHash(a, b) { const x = Buffer.from(String(a ?? ""), "utf8"), y = Buffer.from(String(b ?? ""), "utf8"); return x.length === y.length && timingSafeEqual(x, y); }

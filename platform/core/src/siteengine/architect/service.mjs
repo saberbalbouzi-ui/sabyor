@@ -99,8 +99,8 @@ export function createArchitectService({ provider = null, manifest = DEFAULT_MAN
     async generate({ state, briefHash, confirm, year, seed = 1 }) {
       if (!provider) throw new CoreError("architect_not_configured", "خدمة الإنشاء من الوصف غير مفعّلة بعد");
       const s = canonState(state), { sealed } = confirmGenerationSealed(s, { briefHash, confirm }, { manifest }), rawInput = stateToInput(s);
-      const pages = composeBrief(s, { manifest }).strategy.pages.map((p) => p.id);
-      let r; try { r = await runArchitect({ sealed, rawInput, strategyPages: pages, provider, manifest, contact: contactOf(rawInput.facts), year, seed }); }
+      const cb = composeBrief(s, { manifest }), pages = cb.strategy.pages.map((p) => p.id);
+      let r; try { r = await runArchitect({ sealed, rawInput, strategyPages: pages, provider, manifest, contact: contactOf(rawInput.facts), year, seed, design: cb.design }); }
       catch (e) { if (e instanceof CoreError && /^(simulation_|bad_provider)/.test(e.code)) throw e; throw new CoreError("architect_failed", "تعذّر الاتصال بخدمة الإنشاء", { details: { stage: "provider", code: "ai_failed", retryable: true, offerTemplate: true } }); }
       /* تفاصيل الفشل: رموز بنيوية فقط. وإن ظهر فيها أي سطر سرّي رغم ذلك تُختزل إلى المرحلة والرمز. */
       if (!r.ok) {

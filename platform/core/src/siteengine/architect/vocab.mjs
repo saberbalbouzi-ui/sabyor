@@ -59,3 +59,19 @@ export const DISCLOSURE = Object.freeze(t(
 /** قدرات مموذج الموقع الممكنة اليوم (ثابتة بلا خادم) وخدمات غير موصولة لا يجوز الادّعاء بها (D18). */
 export const MODEL_CAPABILITIES = Object.freeze(["contact-cta", "phone-link", "whatsapp-link", "map-link", "gallery", "faq", "steps"]);
 export const MODEL_UNCONNECTED = Object.freeze(["online-booking", "online-payment", "live-availability", "listing-search", "user-accounts", "course-enrollment", "cms-blog"]);
+
+/** اتجاهات التصميم للعميل: اسم + سطر وصف (ثلاثي اللغات). لا قيم CSS ولا نص برومبت. */
+export const DIRECTION_LABELS = Object.freeze({
+  classic: { label: t("كلاسيكي رسمي", "Classique formel", "Classic formal"), blurb: t("زوايا حادة وتنظيم هادئ يوحي بالثقة والرسمية.", "Angles nets et mise en page posée : confiance et sérieux.", "Sharp corners and calm structure that signal trust and formality.") },
+  editorial: { label: t("افتتاحي تحريري", "Éditorial", "Editorial"), blurb: t("عناوين كبيرة ومساحات واسعة وإيقاع يشبه المجلات.", "Grands titres, beaucoup d'espace, un rythme de magazine.", "Large headlines, generous space and a magazine-like rhythm.") },
+  modern: { label: t("عصري هادئ", "Moderne et calme", "Modern and calm"), blurb: t("زوايا مستديرة وظلال خفيفة وبطاقات واضحة.", "Coins arrondis, ombres légères, cartes lisibles.", "Rounded corners, soft shadows and clear cards.") },
+  soft: { label: t("ناعم دافئ", "Doux et chaleureux", "Soft and warm"), blurb: t("ألوان دافئة ومسافات مريحة تناسب الضيافة والعناية.", "Tons chauds et espaces confortables, idéal pour l'accueil et le soin.", "Warm colours and comfortable spacing, suited to hospitality and care.") },
+  bold: { label: t("جريء مباشر", "Audacieux et direct", "Bold and direct"), blurb: t("تباين قوي وعناوين كبيرة ودعوة واضحة للإجراء.", "Fort contraste, grands titres, appel à l'action net.", "Strong contrast, big headlines and a clear call to action.") },
+});
+/** أنواع الأقسام كما يراها العميل في مراجعة الاستراتيجية. */
+export const KIND_LABELS = Object.freeze({
+  hero: t("واجهة رئيسية", "Bannière d'accueil", "Hero"), features: t("مزايا", "Atouts", "Features"), cards: t("بطاقات", "Cartes", "Cards"), list: t("قائمة", "Liste", "List"),
+  text: t("نص", "Texte", "Text"), steps: t("خطوات", "Étapes", "Steps"), gallery: t("معرض صور", "Galerie", "Gallery"), testimonials: t("آراء", "Avis", "Testimonials"),
+  faq: t("أسئلة شائعة", "Questions fréquentes", "FAQ"), cta: t("دعوة للإجراء", "Appel à l'action", "Call to action"), contact: t("تواصل", "Contact", "Contact"),
+  about: t("من نحن", "À propos", "About"), booking: t("حجز", "Réservation", "Booking"), stats: t("أرقام", "Chiffres", "Stats"), pricing: t("أسعار", "Tarifs", "Pricing"), team: t("الفريق", "Équipe", "Team"), map: t("موقع", "Localisation", "Location"),
+});

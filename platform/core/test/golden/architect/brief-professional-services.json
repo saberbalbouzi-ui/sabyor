@@ -1,6 +1,6 @@
 {
   "text": "# Description du projet\nActivité: Cabinet Exemple\nDomaine: Services professionnels\nCe qu'il propose: Consultation initiale, Préparation de dossiers\nPublic: Non précisé\nZone: Non précisé\nObjectif: Recevoir des demandes de renseignements\nStyle: Professionnel, clair, rassurant sans promesses excessives\nType de site: Présentation de services\nPages proposées:\n- Accueil (essentielle)\n- Services (suggéré)\n- À propos (suggéré)\n- Questions fréquentes (suggéré)\n- Contact (essentielle)\nDétails supplémentaires:\n- Comment recevez-vous vos clients ? online\nInformations disponibles: l'e-mail\nInformations manquantes: le téléphone, l'adresse, Public, Zone\nAvec vos mots:\n\"Cabinet de conseil pour petites entreprises.\"",
-  "briefHash": "5ed4e026901f66ceb349560d333555044f751013d61c135a5fb069ef76742300",
+  "briefHash": "550f0cb60756296c5233c5e7b74c7defe09ddc776383dbdc3b70ff2f215bf05b",
   "missing": [
     {
       "id": "fact:phone",

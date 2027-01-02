@@ -49,7 +49,7 @@ test("3.4 كل ما يراه العميل خالٍ من أسطر البرومب�
   for (const p of ALL) for (const l of LANGS) {
     const s = state(p, l), h = sealed(s).sealed, b = A.composeBrief(s), c = A.toClientBrief(b);
     for (const [what, v] of [["brief", b], ["clientBrief", c], ["questions", A.questionsFor(s)], ["next", A.nextQuestions(s)], ["analyze", A.analyzeDescription(SUMMARY[l], { lang: l })], ["state", s], ["profiles", A.PROFILES], ["vocab", [A.PAGES, A.BRIEF_LABELS, A.DISCLOSURE, A.FACT_LABELS]]]) assert.equal(A.leakCount(h, v), 0, `${p}/${l}/${what}`);
-    assert.deepEqual(Object.keys(c).sort(), ["briefHash", "dir", "disclosure", "language", "missing", "pages", "rationale", "siteType", "text", "warnings"]);
+    assert.deepEqual(Object.keys(c).sort(), ["briefHash", "design", "dir", "disclosure", "language", "missing", "pages", "rationale", "siteType", "text", "warnings"]);
     assert.ok(!("spec" in c) && !("strategy" in c) && !("profileRefs" in c));
   }
 });

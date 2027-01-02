@@ -1,6 +1,6 @@
 {
   "text": "# Project brief\nBusiness: Example Studio\nField: Health and beauty\nWhat it offers: Cut and styling\nAudience: Not specified\nArea: Not specified\nGoal: Take appointments or reservations\nStyle: Calm, caring and trustworthy, with no treatment promises\nSite type: Single landing page\nProposed pages:\n- Home (required)\nExtra details:\n- How does a client book? whatsapp\nInformation provided: WhatsApp\nMissing information: phone, address, opening hours, Audience, Area\nIn your words:\n\"A calm beauty studio.\"",
-  "briefHash": "c80e74a931dc068459d7066074ec71a2f4144f49d415c284ac266810e741aed3",
+  "briefHash": "7fa191374fd4474630003ef4573b813d1aca4c01b6a659e01193ac20f00a74c8",
   "missing": [
     {
       "id": "fact:phone",

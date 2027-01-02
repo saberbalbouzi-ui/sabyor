@@ -215,11 +215,22 @@
       b.pages.forEach(function (p) {
         var li = el("li"), lb = el("label", "fd-pg"), cb = el("input"); cb.type = "checkbox"; cb.checked = true; cb.value = p.id; cb.setAttribute("data-page", p.id); if (p.id === "index") cb.disabled = true;
         cb.addEventListener("change", function () { want[p.id] = cb.checked; refreshPages(); });
-        lb.appendChild(cb); lb.appendChild(el("span", "", p.title || p.id)); if (p.suggested) lb.appendChild(el("em", "fd-sugb", t("suggested"))); li.appendChild(lb); ul.appendChild(li);
+        lb.appendChild(cb); lb.appendChild(el("span", "", p.title || p.id)); if (p.suggested) lb.appendChild(el("em", "fd-sugb", t("suggested"))); li.appendChild(lb);
+        if (p.sections && p.sections.length) { var sl = el("ul", "fd-secs"); sl.setAttribute("aria-label", t("sectionsOf")); p.sections.forEach(function (x) { sl.appendChild(el("li", "", x.label)); }); li.appendChild(sl); }
+        ul.appendChild(li);
       }); pc.appendChild(ul); host.appendChild(pc);
       function refreshPages() {
         var ids = Object.keys(want).filter(function (k) { return want[k]; }); c.flash("");
         api("POST", "/v1/architect/step", { state: S.state, action: "pages", ids: ids }).then(function (r) { S.state = r.state; return review(); }, function (e) { c.flash(failMsg(e)); });
+      }
+      if (b.design) {
+        var dc0 = c.card(t("designTitle")); dc0.setAttribute("data-fd-design", b.design.direction); dc0.appendChild(c.help(t("designHelp")));
+        dc0.appendChild(el("h3", "fd-dir", b.design.label)); if (b.design.blurb) dc0.appendChild(el("p", "bld-help", b.design.blurb));
+        var sw = el("div", "fd-sw"); sw.setAttribute("role", "img"); sw.setAttribute("aria-label", t("designPalette"));
+        ["primary", "accent", "dark", "bg", "text"].forEach(function (k) { var i = el("i"); i.style.background = b.design.palette[k]; i.title = b.design.palette[k]; sw.appendChild(i); });
+        dc0.appendChild(sw);
+        var tg = el("p", "fd-tags"); tg.appendChild(el("span", "", t("designShape") + ": " + t("shape." + b.design.shape))); tg.appendChild(el("span", "", t("designDensity") + ": " + t("density." + b.design.density))); dc0.appendChild(tg);
+        host.appendChild(dc0);
       }
       if (b.missing && b.missing.length) { var mc = c.card(t("missingTitle")); mc.appendChild(c.help(t("missingHelp"))); var ml = el("ul", "fd-missing"); b.missing.forEach(function (m) { ml.appendChild(el("li", "", m.label)); }); mc.appendChild(ml); host.appendChild(mc); }
       if (b.warnings && b.warnings.length) b.warnings.forEach(function (w) { host.appendChild(el("p", "bld-flash warn", t("warn." + w) || w)); });
